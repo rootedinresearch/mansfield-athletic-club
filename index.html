@@ -1132,8 +1132,8 @@
             document.getElementById('selectedCountLabel').textContent = `${selectedSportTags.size} Selected`;
         }
 
-        // Paste your deployed Google Apps Script Web App URL here to send every signup to Google Sheets
-        const GOOGLE_SHEET_WEBHOOK_URL = '';
+        // Public signup receiver; never put Google credentials or tokens here.
+        const GOOGLE_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycby-xuUUpPkc55SvUePzDBiZXWAL92oE5l46CqhZEy8i-kY-vgkDnULP355alxt2YhSZWg/exec';
 
         async function submitRosterForm(event) {
             event.preventDefault();
@@ -1164,7 +1164,8 @@
                     await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
                         method: 'POST',
                         mode: 'no-cors',
-                        headers: { 'Content-Type': 'application/json' },
+                        // A CORS-safelisted content type; Apps Script parses the JSON body.
+                        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
                         body: JSON.stringify({
                             submittedAt: new Date().toISOString(),
                             name,
