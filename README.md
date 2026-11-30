@@ -50,3 +50,4 @@ Run `node --test tests/signup.test.mjs`. Unit tests mock database writes; a depl
 4. cancel_url `/join?checkout=cancel` returns to the form with a "payment not completed" note; resubmitting reuses the saved request ID (no duplicate row).
 5. Without `STRIPE_SECRET_KEY` + `STRIPE_PRICE_ID`, the welcome email is sent on signup and the confirmation page shows immediately.
 6. The sign-up flow lives on `/join` (join.html); the homepage "See If You Qualify" CTA and nav "Join Roster" link there. Optional SMS opt-in (`sms_consent`, `sms_consent_at`) sits under the phone field; full Terms at `/terms`.
+7. Promo codes: when the founding coupon isn't auto-applied (unset, exhausted, or `FOUNDING_MODE=code`), Checkout sets `allow_promotion_codes=true` so members can type a code such as `FOUNDING20`. Stripe can't combine an auto-applied coupon with the promo field.
