@@ -13,12 +13,14 @@ export default {
         (request_id, full_name, phone, email, competitions, utm_source,
          utm_campaign, page_url, rules_confirmed, environment,
          date_of_birth, quiz_answers, qualified,
-         terms_accepted, terms_accepted_at, terms_version, payment_status)
+         terms_accepted, terms_accepted_at, terms_version, payment_status,
+         sms_consent, sms_consent_at)
       VALUES (${entry.requestId}, ${entry.name}, ${entry.phone}, ${entry.email},
         ${entry.competitions}, ${entry.utmSource || 'direct'}, ${entry.utmCampaign},
         ${entry.pageUrl}, ${entry.rulesConfirmed}, ${process.env.VERCEL_ENV || 'development'},
         ${entry.dob}, ${JSON.stringify(entry.quizAnswers)}::jsonb, ${entry.qualified},
-        ${entry.termsAccepted}, now(), ${entry.termsVersion}, ${entry.paymentStatus})
+        ${entry.termsAccepted}, now(), ${entry.termsVersion}, ${entry.paymentStatus},
+        ${entry.smsConsent}, ${entry.smsConsent ? new Date().toISOString() : null})
       ON CONFLICT (request_id) DO UPDATE SET request_id = EXCLUDED.request_id
       RETURNING id, (xmax = 0) AS inserted`;
     if (!rows[0]) return null;

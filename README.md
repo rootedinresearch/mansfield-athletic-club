@@ -46,6 +46,7 @@ Run `node --test tests/signup.test.mjs`. Unit tests mock database writes; a depl
 ## Intake v3 flow (quiz → contact/DOB/terms → save → Stripe → confirmation)
 1. `/api/signup` validates (terms required), then INSERTs the row first (`payment_status = 'pending'` when Stripe is configured, else `'none'`), storing `terms_accepted`, `terms_accepted_at`, `terms_version`.
 2. Qualified + Stripe configured: creates a Checkout Session (subscription + founding coupon) and the browser redirects. `stripe_checkout_session_id` is stored.
-3. success_url `/?checkout=success&session_id=...` calls `/api/checkout-status`, which marks the row `paid` (+ customer/subscription ids, `paid_at`) and sends the welcome email once. `/api/stripe-webhook` (needs `STRIPE_WEBHOOK_SECRET`; events `checkout.session.completed`, `checkout.session.async_payment_succeeded`) does the same server-side.
-4. cancel_url `/?checkout=cancel` returns to the form with a "payment not completed" note; resubmitting reuses the saved request ID (no duplicate row).
+3. success_url `/join?checkout=success&session_id=...` calls `/api/checkout-status`, which marks the row `paid` (+ customer/subscription ids, `paid_at`) and sends the welcome email once. `/api/stripe-webhook` (needs `STRIPE_WEBHOOK_SECRET`; events `checkout.session.completed`, `checkout.session.async_payment_succeeded`) does the same server-side.
+4. cancel_url `/join?checkout=cancel` returns to the form with a "payment not completed" note; resubmitting reuses the saved request ID (no duplicate row).
 5. Without `STRIPE_SECRET_KEY` + `STRIPE_PRICE_ID`, the welcome email is sent on signup and the confirmation page shows immediately.
+6. The sign-up flow lives on `/join` (join.html); the homepage "See If You Qualify" CTA and nav "Join Roster" link there. Optional SMS opt-in (`sms_consent`, `sms_consent_at`) sits under the phone field; full Terms at `/terms`.

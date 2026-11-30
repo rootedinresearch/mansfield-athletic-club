@@ -35,7 +35,9 @@ async function setup() {
     ADD COLUMN IF NOT EXISTS stripe_checkout_session_id TEXT,
     ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT,
     ADD COLUMN IF NOT EXISTS stripe_subscription_id TEXT,
-    ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ`;
+    ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS sms_consent BOOLEAN NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS sms_consent_at TIMESTAMPTZ`;
   console.log('Neon roster_signups table ready.');
 
   const headers = { Authorization: `Bearer ${process.env.AGENTMAIL_API_KEY}`, 'Content-Type': 'application/json' };

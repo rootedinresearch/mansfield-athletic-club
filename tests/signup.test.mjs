@@ -48,7 +48,7 @@ test('SQL parameterization, deduplication and build schema are present', async (
 });
 
 test('form retains inputs and submission ID on failure, confirms only success', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /data-carousel-pause|Pause slideshow|no-cors/);
   const code = html.slice(html.indexOf('function formatDobInput'), html.indexOf('function resetRosterForm'));
   const elements = new Map();
@@ -129,14 +129,14 @@ test('stripe checkout applies founding coupon, falls back when exhausted', async
   const a = await createCheckout({ signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' }, env, fake(false));
   assert.equal(a.url, 'https://checkout/free'); assert.equal(a.foundingFreeMonth, true);
   assert.match(calls[0].get('success_url'), /session_id=\{CHECKOUT_SESSION_ID\}/);
-  assert.match(calls[0].get('cancel_url'), /checkout=cancel/);
+  assert.match(calls[0].get('cancel_url'), /\/join\?checkout=cancel$/); assert.match(calls[0].get('success_url'), /\/join\?checkout=success/);
   assert.equal(calls[0].get('mode'), 'subscription');
   const b = await createCheckout({ signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' }, env, fake(true));
   assert.equal(b.url, 'https://checkout/full'); assert.equal(b.foundingFreeMonth, false);
 });
 
 test('quiz comes first; DOB is a DD/MM/YYYY text field converted to ISO', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   const form = html.slice(html.indexOf('<form id="rosterForm"'));
   assert.ok(form.indexOf('id="quiz_man"') < form.indexOf('id="fullName"'));
   assert.ok(form.indexOf('id="quiz_commit"') < form.indexOf('id="dateOfBirth"'));
@@ -173,7 +173,7 @@ test('webhook signature and paid detection', async () => {
 });
 
 test('terms block replaces the 3 rules and is required', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /ruleCheck|Confirm All 3 Rules/);
   assert.match(html, /id="termsCheck" required/);
   assert.match(html, /This is a monthly subscription\./);
@@ -184,7 +184,7 @@ test('terms block replaces the 3 rules and is required', async () => {
 });
 
 test('6-question tap quiz, cancel/contact pages, workouts messaging', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   const { QUIZ, scoreQuiz } = await import('../lib/qualify.mjs');
   assert.equal(QUIZ.length, 6);
   assert.deepEqual(scoreQuiz({ ...payload.quiz, afford: 'no' }, '1990-05-01', new Date('2026-11-30')).reasons, ['afford']);
@@ -202,4 +202,22 @@ test('6-question tap quiz, cancel/contact pages, workouts messaging', async () =
   const cancel = await readFile(new URL('../cancel.html', import.meta.url), 'utf8');
   assert.match(cancel, /mailto:mansfield-athletic-club-76063@agentmail\.to\?subject=Cancel%20my%20membership/);
   assert.match(cancel, /end of your current billing cycle/);
+});
+
+test('homepage has no form; CTAs go to /join; SMS consent optional and stored', async () => {
+  const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(home, /id="rosterForm"|id="roster"/);
+  assert.match(home, /href="\/join"[^>]*>\s*<span aria-hidden="true" class="text-xs">◆<\/span> See If You Qualify/);
+  assert.doesNotMatch(home, /href="#roster"/);
+  assert.doesNotMatch(home, /gym squad|10:00|10-minute|7 days/i);
+  const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
+  assert.match(join, /<input type="checkbox" id="smsConsent" class=/);
+  assert.doesNotMatch(join, /id="smsConsent"[^>]*(required|checked)/);
+  assert.match(join, /Reply STOP to opt out or HELP for help\. Consent is not a condition of membership\./);
+  const terms = await readFile(new URL('../terms.html', import.meta.url), 'utf8');
+  assert.match(terms, /SMS \/ Text Messages/);
+  let saved;
+  const handler = createSignupHandler(async clean => { saved = clean; return 5; });
+  await handler(request({ ...payload, requestId: randomUUID() })); assert.equal(saved.smsConsent, false);
+  await handler(request({ ...payload, requestId: randomUUID(), smsConsent: true })); assert.equal(saved.smsConsent, true);
 });
