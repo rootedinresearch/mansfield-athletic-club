@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mansfield Athletic Club | 76063 — Former Athletes Only</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Oswald:wght@600;700&amp;display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                    },
+                    colors: {
+                        void: '#08080A',
+                        card: '#111114',
+                        edge: '#232329',
+                        bone: '#F4F4F6',
+                        ash: '#9A9AA3',
+                        gold: '#D9A441',
+                        goldbright: '#F5B841',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #08080A;
+            color: #F4F4F6;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Obsidian & Gold architectural photo frame */
+        .photo-slot {
+            background:
+                radial-gradient(circle at 25% 20%, rgba(217, 164, 65, 0.16), transparent 60%),
+                linear-gradient(135deg, #151519 0%, #08080A 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .photo-slot img {
+            filter: grayscale(85%) contrast(1.12) brightness(0.86);
+            transition: transform 0.5s ease, filter 0.35s ease;
+        }
+        .group:hover .photo-slot img {
+            transform: scale(1.025);
+            filter: grayscale(40%) contrast(1.08) brightness(0.94);
+        }
+        /* Live Edit Mode Styles */
+        body.edit-mode-active [data-edit-text] {
+            outline: 1px dashed rgba(217, 164, 65, 0.75);
+            outline-offset: 4px;
+            border-radius: 2px;
+            cursor: text;
+            transition: background-color 0.2s ease, outline-color 0.2s ease;
+        }
+        body.edit-mode-active [data-edit-text]:hover,
+        body.edit-mode-active [data-edit-text]:focus {
+            background-color: rgba(217, 164, 65, 0.12);
+            outline: 2px solid #F5B841;
+        }
+        body.edit-mode-active [data-edit-img-slot] {
+            outline: 2px dashed #D9A441;
+            outline-offset: -2px;
+            cursor: pointer;
+        }
+        body.edit-mode-active [data-edit-img-slot]:hover {
+            outline-color: #F5B841;
+        }
+        .img-edit-badge {
+            display: none;
+        }
+        body.edit-mode-active .img-edit-badge {
+            display: flex;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #D9A441;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-20{bottom:5rem}.bottom-3{bottom:0.75rem}.bottom-4{bottom:1rem}.left-3{left:0.75rem}.right-4{right:1rem}.top-0{top:0px}.top-3{top:0.75rem}.z-40{z-index:40}.z-50{z-index:50}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-10{margin-bottom:2.5rem}.mb-12{margin-bottom:3rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-7{margin-bottom:1.75rem}.mb-8{margin-bottom:2rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-48{height:12rem}.h-56{height:14rem}.h-80{height:20rem}.h-full{height:100%}.max-h-\[90vh\]{max-height:90vh}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-4{width:1rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-6xl{max-width:72rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.resize-none{resize:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-7{gap:1.75rem}.gap-8{gap:2rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-edge > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(35 35 41 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.overflow-x-hidden{overflow-x:hidden}.scroll-smooth{scroll-behavior:smooth}.rounded-full{border-radius:9999px}.rounded-sm{border-radius:0.125rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-l-4{border-left-width:4px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-edge{--tw-border-opacity:1;border-color:rgb(35 35 41 / var(--tw-border-opacity, 1))}.border-gold{--tw-border-opacity:1;border-color:rgb(217 164 65 / var(--tw-border-opacity, 1))}.border-gold\/35{border-color:rgb(217 164 65 / 0.35)}.border-gold\/40{border-color:rgb(217 164 65 / 0.4)}.border-gold\/50{border-color:rgb(217 164 65 / 0.5)}.border-gold\/60{border-color:rgb(217 164 65 / 0.6)}.border-gold\/70{border-color:rgb(217 164 65 / 0.7)}.bg-ash{--tw-bg-opacity:1;background-color:rgb(154 154 163 / var(--tw-bg-opacity, 1))}.bg-black\/85{background-color:rgb(0 0 0 / 0.85)}.bg-card{--tw-bg-opacity:1;background-color:rgb(17 17 20 / var(--tw-bg-opacity, 1))}.bg-card\/95{background-color:rgb(17 17 20 / 0.95)}.bg-gold{--tw-bg-opacity:1;background-color:rgb(217 164 65 / var(--tw-bg-opacity, 1))}.bg-gold\/15{background-color:rgb(217 164 65 / 0.15)}.bg-void{--tw-bg-opacity:1;background-color:rgb(8 8 10 / var(--tw-bg-opacity, 1))}.bg-void\/75{background-color:rgb(8 8 10 / 0.75)}.bg-void\/90{background-color:rgb(8 8 10 / 0.9)}.bg-void\/95{background-color:rgb(8 8 10 / 0.95)}.object-cover{object-fit:cover}.object-center{object-position:center}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-3\.5{padding:0.875rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-16{padding-top:4rem;padding-bottom:4rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-20{padding-bottom:5rem}.pb-3\.5{padding-bottom:0.875rem}.pb-5{padding-bottom:1.25rem}.pb-6{padding-bottom:1.5rem}.pr-2{padding-right:0.5rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.font-display{font-family:Oswald, sans-serif}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:Inter, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-\[0\.96\]{line-height:0.96}.leading-relaxed{line-height:1.625}.tracking-\[0\.14em\]{letter-spacing:0.14em}.tracking-\[0\.15em\]{letter-spacing:0.15em}.tracking-\[0\.16em\]{letter-spacing:0.16em}.tracking-\[0\.18em\]{letter-spacing:0.18em}.tracking-\[0\.22em\]{letter-spacing:0.22em}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-ash{--tw-text-opacity:1;color:rgb(154 154 163 / var(--tw-text-opacity, 1))}.text-bone{--tw-text-opacity:1;color:rgb(244 244 246 / var(--tw-text-opacity, 1))}.text-gold{--tw-text-opacity:1;color:rgb(217 164 65 / var(--tw-text-opacity, 1))}.text-void{--tw-text-opacity:1;color:rgb(8 8 10 / var(--tw-text-opacity, 1))}.text-zinc-200{--tw-text-opacity:1;color:rgb(228 228 231 / var(--tw-text-opacity, 1))}.text-zinc-300{--tw-text-opacity:1;color:rgb(212 212 216 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.placeholder-zinc-600::placeholder{--tw-placeholder-opacity:1;color:rgb(82 82 91 / var(--tw-placeholder-opacity, 1))}.accent-\[\#D9A441\]{accent-color:#D9A441}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_10px_35px_rgba\(0\2c 0\2c 0\2c 0\.85\)\]{--tw-shadow:0 10px 35px rgba(0,0,0,0.85);--tw-shadow-colored:0 10px 35px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-\[2px\]{--tw-backdrop-blur:blur(2px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-gold *::selection{--tw-bg-opacity:1;background-color:rgb(217 164 65 / var(--tw-bg-opacity, 1))}.selection\:text-void *::selection{--tw-text-opacity:1;color:rgb(8 8 10 / var(--tw-text-opacity, 1))}.selection\:bg-gold::selection{--tw-bg-opacity:1;background-color:rgb(217 164 65 / var(--tw-bg-opacity, 1))}.selection\:text-void::selection{--tw-text-opacity:1;color:rgb(8 8 10 / var(--tw-text-opacity, 1))}.hover\:border-gold:hover{--tw-border-opacity:1;border-color:rgb(217 164 65 / var(--tw-border-opacity, 1))}.hover\:border-gold\/40:hover{border-color:rgb(217 164 65 / 0.4)}.hover\:border-gold\/50:hover{border-color:rgb(217 164 65 / 0.5)}.hover\:border-red-500\/70:hover{border-color:rgb(239 68 68 / 0.7)}.hover\:bg-goldbright:hover{--tw-bg-opacity:1;background-color:rgb(245 184 65 / var(--tw-bg-opacity, 1))}.hover\:text-bone:hover{--tw-text-opacity:1;color:rgb(244 244 246 / var(--tw-text-opacity, 1))}.hover\:text-gold:hover{--tw-text-opacity:1;color:rgb(217 164 65 / var(--tw-text-opacity, 1))}.hover\:text-red-400:hover{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:col-span-1{grid-column:span 1 / span 1}.sm\:inline-block{display:inline-block}.sm\:flex{display:flex}.sm\:h-\[430px\]{height:430px}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-end{align-items:flex-end}.sm\:items-center{align-items:center}.sm\:p-10{padding:2.5rem}.sm\:p-5{padding:1.25rem}.sm\:p-7{padding:1.75rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-20{padding-top:5rem;padding-bottom:5rem}.sm\:py-24{padding-top:6rem;padding-bottom:6rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:flex{display:flex}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:gap-10{gap:2.5rem}}@media (min-width: 1280px){.xl\:text-7xl{font-size:4.5rem;line-height:1}}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-20{bottom:5rem}.bottom-3{bottom:0.75rem}.bottom-4{bottom:1rem}.left-3{left:0.75rem}.right-4{right:1rem}.top-0{top:0px}.top-3{top:0.75rem}.z-40{z-index:40}.z-50{z-index:50}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-10{margin-bottom:2.5rem}.mb-12{margin-bottom:3rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-7{margin-bottom:1.75rem}.mb-8{margin-bottom:2rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-48{height:12rem}.h-56{height:14rem}.h-80{height:20rem}.h-full{height:100%}.max-h-\[90vh\]{max-height:90vh}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-4{width:1rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-6xl{max-width:72rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.resize-none{resize:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-7{gap:1.75rem}.gap-8{gap:2rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-edge > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(35 35 41 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.overflow-x-hidden{overflow-x:hidden}.scroll-smooth{scroll-behavior:smooth}.rounded-full{border-radius:9999px}.rounded-sm{border-radius:0.125rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-l-4{border-left-width:4px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-edge{--tw-border-opacity:1;border-color:rgb(35 35 41 / var(--tw-border-opacity, 1))}.border-gold{--tw-border-opacity:1;border-color:rgb(217 164 65 / var(--tw-border-opacity, 1))}.border-gold\/35{border-color:rgb(217 164 65 / 0.35)}.border-gold\/40{border-color:rgb(217 164 65 / 0.4)}.border-gold\/50{border-color:rgb(217 164 65 / 0.5)}.border-gold\/60{border-color:rgb(217 164 65 / 0.6)}.border-gold\/70{border-color:rgb(217 164 65 / 0.7)}.bg-black\/85{background-color:rgb(0 0 0 / 0.85)}.bg-card{--tw-bg-opacity:1;background-color:rgb(17 17 20 / var(--tw-bg-opacity, 1))}.bg-card\/95{background-color:rgb(17 17 20 / 0.95)}.bg-gold{--tw-bg-opacity:1;background-color:rgb(217 164 65 / var(--tw-bg-opacity, 1))}.bg-gold\/15{background-color:rgb(217 164 65 / 0.15)}.bg-void{--tw-bg-opacity:1;background-color:rgb(8 8 10 / var(--tw-bg-opacity, 1))}.bg-void\/75{background-color:rgb(8 8 10 / 0.75)}.bg-void\/90{background-color:rgb(8 8 10 / 0.9)}.bg-void\/95{background-color:rgb(8 8 10 / 0.95)}.object-cover{object-fit:cover}.object-center{object-position:center}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-16{padding-top:4rem;padding-bottom:4rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-20{padding-bottom:5rem}.pb-3\.5{padding-bottom:0.875rem}.pb-5{padding-bottom:1.25rem}.pb-6{padding-bottom:1.5rem}.pr-2{padding-right:0.5rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.font-display{font-family:Oswald, sans-serif}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:Inter, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-\[0\.96\]{line-height:0.96}.leading-relaxed{line-height:1.625}.tracking-\[0\.14em\]{letter-spacing:0.14em}.tracking-\[0\.15em\]{letter-spacing:0.15em}.tracking-\[0\.16em\]{letter-spacing:0.16em}.tracking-\[0\.18em\]{letter-spacing:0.18em}.tracking-\[0\.22em\]{letter-spacing:0.22em}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-ash{--tw-text-opacity:1;color:rgb(154 154 163 / var(--tw-text-opacity, 1))}.text-bone{--tw-text-opacity:1;color:rgb(244 244 246 / var(--tw-text-opacity, 1))}.text-gold{--tw-text-opacity:1;color:rgb(217 164 65 / var(--tw-text-opacity, 1))}.text-void{--tw-text-opacity:1;color:rgb(8 8 10 / var(--tw-text-opacity, 1))}.text-zinc-200{--tw-text-opacity:1;color:rgb(228 228 231 / var(--tw-text-opacity, 1))}.text-zinc-300{--tw-text-opacity:1;color:rgb(212 212 216 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.placeholder-zinc-600::placeholder{--tw-placeholder-opacity:1;color:rgb(82 82 91 / var(--tw-placeholder-opacity, 1))}.accent-\[\#D9A441\]{accent-color:#D9A441}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_10px_35px_rgba\(0\2c 0\2c 0\2c 0\.85\)\]{--tw-shadow:0 10px 35px rgba(0,0,0,0.85);--tw-shadow-colored:0 10px 35px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-\[2px\]{--tw-backdrop-blur:blur(2px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-gold *::selection{--tw-bg-opacity:1;background-color:rgb(217 164 65 / var(--tw-bg-opacity, 1))}.selection\:text-void *::selection{--tw-text-opacity:1;color:rgb(8 8 10 / var(--tw-text-opacity, 1))}.selection\:bg-gold::selection{--tw-bg-opacity:1;background-color:rgb(217 164 65 / var(--tw-bg-opacity, 1))}.selection\:text-void::selection{--tw-text-opacity:1;color:rgb(8 8 10 / var(--tw-text-opacity, 1))}.hover\:border-gold:hover{--tw-border-opacity:1;border-color:rgb(217 164 65 / var(--tw-border-opacity, 1))}.hover\:border-gold\/40:hover{border-color:rgb(217 164 65 / 0.4)}.hover\:border-gold\/50:hover{border-color:rgb(217 164 65 / 0.5)}.hover\:border-red-500\/70:hover{border-color:rgb(239 68 68 / 0.7)}.hover\:bg-goldbright:hover{--tw-bg-opacity:1;background-color:rgb(245 184 65 / var(--tw-bg-opacity, 1))}.hover\:text-bone:hover{--tw-text-opacity:1;color:rgb(244 244 246 / var(--tw-text-opacity, 1))}.hover\:text-gold:hover{--tw-text-opacity:1;color:rgb(217 164 65 / var(--tw-text-opacity, 1))}.hover\:text-red-400:hover{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:col-span-1{grid-column:span 1 / span 1}.sm\:inline-block{display:inline-block}.sm\:flex{display:flex}.sm\:h-\[430px\]{height:430px}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-end{align-items:flex-end}.sm\:items-center{align-items:center}.sm\:p-10{padding:2.5rem}.sm\:p-5{padding:1.25rem}.sm\:p-7{padding:1.75rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-20{padding-top:5rem;padding-bottom:5rem}.sm\:py-24{padding-top:6rem;padding-bottom:6rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:flex{display:flex}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:gap-10{gap:2.5rem}}@media (min-width: 1280px){.xl\:text-7xl{font-size:4.5rem;line-height:1}}</style></head>
+<body class="font-sans selection:bg-gold selection:text-void overflow-x-hidden">
+
+    <!-- 1. TOP STICKY NAVIGATION -->
+    <header class="sticky top-0 z-40 bg-void/95 backdrop-blur-md border-b border-edge">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <a href="#" class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 bg-gold inline-block shrink-0"></span>
+                <span class="font-display text-base sm:text-xl font-bold uppercase tracking-[0.14em] text-bone">
+                    MANSFIELD ATHLETIC CLUB
+                </span>
+                <span class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-gold border border-gold/40 bg-card px-2 py-0.5 rounded-sm">
+                    76063
+                </span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7">
+                <a href="#rules" onclick="trackCtaClick('Nav The 3 Rules')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
+                    THE 3 RULES
+                </a>
+                <a href="#meetups" onclick="trackCtaClick('Nav Meetups')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
+                    MEETUPS
+                </a>
+                <a href="#lineup" onclick="trackCtaClick('Nav Lineup')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
+                    PICKUP LINEUP
+                </a>
+            </nav>
+
+            <a href="#roster" onclick="trackCtaClick('Nav Join Roster')" class="bg-gold hover:bg-goldbright text-void font-display text-xs sm:text-sm font-bold uppercase tracking-[0.15em] px-4 sm:px-5 py-2.5 rounded-sm transition shrink-0">
+                JOIN ROSTER
+            </a>
+        </div>
+    </header>
+
+    <!-- 2. HERO SECTION -->
+    <section class="relative border-b border-edge overflow-hidden">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                <!-- Left Column: Copy & CTAs -->
+                <div class="lg:col-span-7">
+                    <p class="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-4">
+                        MANSFIELD, TX • FORMER ATHLETES ONLY • AGES 30–49
+                    </p>
+
+                    <h1 class="font-display text-5xl sm:text-6xl xl:text-7xl font-bold uppercase tracking-tight text-bone leading-[0.96] mb-6">
+                        Compete For Fun. Against Former Athletes, Not Beginners.
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-zinc-300 leading-relaxed max-w-2xl mb-8">
+                        For Mansfield men in their 30s and 40s who miss real competition, high standards, and a vetted squad that actually shows up—without blowing up your career or family schedule.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 mb-8">
+                        <span class="bg-card border border-gold/40 px-3.5 py-2 font-display text-xs font-bold uppercase tracking-[0.14em] text-bone rounded-sm">
+                            ◆ Sub-10:00 Mile required</span>
+                        <span class="bg-card border border-gold/40 px-3.5 py-2 font-display text-xs font-bold uppercase tracking-[0.14em] text-bone rounded-sm">
+                            ◆ 2x/Week Gym Standard
+                        </span>
+                        <span class="bg-card border border-gold/40 px-3.5 py-2 font-display text-xs font-bold uppercase tracking-[0.14em] text-bone rounded-sm">
+                            ◆ Weekend Nap-Time Windows
+                        </span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+                        <a href="#roster" onclick="trackCtaClick('Hero Claim Roster Spot')" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-sm sm:text-base px-8 py-4 rounded-sm transition text-center">
+                            CLAIM YOUR ROSTER SPOT
+                        </a>
+                        <a href="#rules" onclick="trackCtaClick('Hero See 3 Rules')" class="bg-card hover:border-gold border border-edge text-bone font-display font-bold uppercase tracking-[0.16em] text-xs sm:text-sm px-6 py-4 rounded-sm transition text-center">
+                            SEE THE 3 RULES
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Column: Editable Hero Photo Slot -->
+                <div class="lg:col-span-5">
+                    <div class="group photo-slot h-80 sm:h-[430px] border border-gold/40 rounded-sm flex items-center justify-center">
+                        <img id="img_hero_img" src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&amp;fit=crop&amp;w=1000&amp;q=80" onerror="this.style.display='none'; document.getElementById('placeholder_hero_img').classList.remove('hidden');" alt="Mansfield Athletic Club Squad" class="w-full h-full object-cover object-center" style="display: block;">
+
+                        <!-- Architectural Fallback / Upload Prompt -->
+                        <div id="placeholder_hero_img" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+                            <span class="w-10 h-10 border border-gold/60 flex items-center justify-center text-gold font-display text-lg font-bold mb-3">+</span>
+                            <p class="font-display text-sm font-bold uppercase tracking-[0.16em] text-bone">Click To Upload Your Photo</p>
+                            <p class="text-xs text-ash mt-1">Recommended: c5209249.jpeg</p>
+                        </div>
+
+                        <!-- Corner Tag -->
+                        <span class="absolute bottom-3 left-3 bg-void/90 border border-gold/40 px-3 py-1 font-display text-[11px] font-bold uppercase tracking-[0.16em] text-gold rounded-sm pointer-events-none">
+                            76063 // FOUNDING ROSTER
+                        </span>
+
+                        <!-- Edit Mode Overlay -->
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. SECTION 01 — THE 3 RULES -->
+    <section id="rules" class="py-16 sm:py-24 bg-void border-b border-edge">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="mb-12">
+                <p class="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-2">THE ENTRY STANDARD
+                </p>
+                <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-bone">
+                    Three Rules for Membership</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- RULE 01 -->
+                <article class="group bg-card border border-edge hover:border-gold/50 transition flex flex-col overflow-hidden rounded-sm">
+                    <div class="photo-slot h-56 border-b border-edge flex items-center justify-center">
+                        <img id="img_rule_1_img" src="https://images.unsplash.com/photo-1571008887538-b36bb32f4571?auto=format&amp;fit=crop&amp;w=900&amp;q=80" onerror="this.style.display='none'; document.getElementById('placeholder_rule_1_img').classList.remove('hidden');" alt="Sub-13:00 Mile Trail Run Standard" class="w-full h-full object-cover object-center" style="display: block;">
+
+                        <div id="placeholder_rule_1_img" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center pointer-events-none">
+                            <p class="font-display text-xs font-bold uppercase tracking-[0.16em] text-gold">Click to Upload Your Photo</p>
+                            <p class="text-[11px] text-ash mt-1">Suggested: e876d11e.jpeg</p>
+                        </div>
+
+                        <span class="absolute top-3 left-3 bg-void/95 border border-gold/50 px-3 py-1 font-display text-xs font-bold uppercase tracking-[0.16em] text-gold rounded-sm pointer-events-none">
+                            RULE 01 // SUB-13:00 MILE
+                        </span>
+
+
+                    </div>
+
+                    <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-display text-2xl font-bold uppercase text-bone mb-3">
+                                Can you run a 10-minute mile?
+                            </h3>
+                            <p class="text-sm text-ash leading-relaxed">
+                                No receipts, no membership. Screenshot your sub-10:00 mile from Strava, Apple Fitness, or Garmin. It keeps the pace sharp and ensures everyone on the roster can actually compete.
+                            </p>
+                        </div>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold mt-6 pt-4 border-t border-edge">
+                            No Receipts. No Entry.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- RULE 02 -->
+                <article class="group bg-card border border-edge hover:border-gold/50 transition flex flex-col overflow-hidden rounded-sm">
+                    <div class="photo-slot h-56 border-b border-edge flex items-center justify-center">
+                        <img id="img_rule_2_img" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&amp;fit=crop&amp;w=900&amp;q=80" onerror="this.style.display='none'; document.getElementById('placeholder_rule_2_img').classList.remove('hidden');" alt="2 Workouts Per Week Gym Standard" class="w-full h-full object-cover object-center" style="display: block;">
+
+                        <div id="placeholder_rule_2_img" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center pointer-events-none">
+                            <p class="font-display text-xs font-bold uppercase tracking-[0.16em] text-gold">Click to Upload Your Photo</p>
+                            <p class="text-[11px] text-ash mt-1">Suggested: e82383f9.jpeg</p>
+                        </div>
+
+                        <span class="absolute top-3 left-3 bg-void/95 border border-gold/50 px-3 py-1 font-display text-xs font-bold uppercase tracking-[0.16em] text-gold rounded-sm pointer-events-none">
+                            RULE 02 // 2X PER WEEK
+                        </span>
+
+
+                    </div>
+
+                    <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-display text-2xl font-bold uppercase text-bone mb-3">
+                                Can you find time for 2 workouts per week on your own time?
+                            </h3>
+                            <p class="text-sm text-ash leading-relaxed">
+                                168 hours in a week. Give yourself two. Hit 24 Hour Fitness, LA Fitness, Planet Fitness, a run, or a weekend session. You're busy, not dead. We expect you to carve out time for yourself.</p>
+                        </div>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold mt-6 pt-4 border-t border-edge">
+                            168 Hours. Give yourself Two.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- RULE 03 -->
+                <article class="group bg-card border border-edge hover:border-gold/50 transition flex flex-col overflow-hidden rounded-sm">
+                    <div class="photo-slot h-56 border-b border-edge flex items-center justify-center">
+                        <img id="img_rule_3_img" src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&amp;fit=crop&amp;w=900&amp;q=80" onerror="this.style.display='none'; document.getElementById('placeholder_rule_3_img').classList.remove('hidden');" alt="Mansfield Athletic Club Brotherhood" class="w-full h-full object-cover object-center" style="display: block;">
+
+                        <div id="placeholder_rule_3_img" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center pointer-events-none">
+                            <p class="font-display text-xs font-bold uppercase tracking-[0.16em] text-gold">Click to Upload Your Photo</p>
+                            <p class="text-[11px] text-ash mt-1">Suggested: c5209249.jpeg</p>
+                        </div>
+
+                        <span class="absolute top-3 left-3 bg-void/95 border border-gold/50 px-3 py-1 font-display text-xs font-bold uppercase tracking-[0.16em] text-gold rounded-sm pointer-events-none">
+                            RULE 03 // BROTHERHOOD
+                        </span>
+
+
+                    </div>
+
+                    <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-display text-2xl font-bold uppercase text-bone mb-3">
+                                Do you want to join a brotherhood of other athletes and stay healthy?
+                            </h3>
+                            <p class="text-sm text-ash leading-relaxed">
+                                Leave the fragile egos at home. Show up, push the guy next to you, talk some trash, and build real camaraderie with Mansfield men holding the same standard.
+                            </p>
+                        </div>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold mt-6 pt-4 border-t border-edge">
+                            Leave Fragile Egos At Home.
+                        </p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. SECTION 02 — WEEKEND NAP-TIME MEETUPS & GYM SQUADS -->
+    <section id="meetups" class="py-16 sm:py-24 bg-card border-b border-edge">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="mb-10">
+                <p class="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-2">WEEKEND NAP-TIME MEETUPS &amp; GYM SQUADS
+                </p>
+                <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-bone">
+                    Built Around Tight Schedules.
+                </h2>
+
+                <!-- Banner Quote -->
+                <div class="mt-5 bg-void border-l-4 border-gold px-5 py-4 rounded-sm max-w-3xl">
+                    <p class="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-bone">
+                        "Put the wife and kids down for a nap, then head to the meetup. 75 minutes of movement minimum<span style="color: rgb(154, 154, 163); font-family: Inter, sans-serif; font-size: 14px; font-weight: 400; letter-spacing: normal; text-transform: none;">&nbsp;&nbsp;</span></p>
+                </div>
+            </div>
+
+            <!-- 4 Meetup RSVP Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Meetup 1 -->
+                <div class="group bg-void border border-edge hover:border-gold/50 transition flex flex-col overflow-hidden rounded-sm">
+                    <div class="photo-slot h-48 border-b border-edge flex items-center justify-center">
+                        <img id="img_meetup_1_img" src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.style.display='none';" alt="Katherine Rose Park Trail Run" class="w-full h-full object-cover object-center" style="display: block;">
+                        <span class="absolute top-3 left-3 bg-gold text-void px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-[0.14em] rounded-sm pointer-events-none">
+                            Sat / Sun • 1:30 PM
+                        </span>
+
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold mb-1">
+                                Sat / Sun • 2:30 PM&nbsp;</p><div>75 minutes</div><p></p>
+                            <h3 class="font-display text-xl font-bold uppercase text-bone mb-2">
+                                Katherine Rose Park Trail Run
+                            </h3>
+                            <p class="text-sm text-ash leading-relaxed"></p><div><span style="font-size: 0.875rem;">We start together and end together. Who you let beat you in the middle is your business</span></div><p></p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-edge flex items-center justify-between gap-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-ash">
+                                <span id="rsvpCount0" class="text-gold">9</span> Locked In
+                            </span>
+                            <button type="button" onclick="toggleRsvp(0, this)" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-2.5 rounded-sm transition cursor-pointer">
+                                I'M IN
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meetup 2 -->
+                <div class="group bg-void border border-edge hover:border-gold/50 transition flex flex-col overflow-hidden rounded-sm">
+                    <div class="photo-slot h-48 border-b border-edge flex items-center justify-center">
+                        <img id="img_meetup_2_img" src="https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.style.display='none';" alt="Full-Court and 3v3 Pickup Hoops" class="w-full h-full object-cover object-center" style="display: block;">
+                        <span class="absolute top-3 left-3 bg-gold text-void px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-[0.14em] rounded-sm pointer-events-none">
+                            Afternoon Heat
+                        </span>
+
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold mb-1">
+                                Mansfield Parks •&nbsp;</p><div>&nbsp;75 minutes</div><p></p>
+                            <h3 class="font-display text-xl font-bold uppercase text-bone mb-2">
+                                Full-Court &amp; 3v3 Pickup Hoops
+                            </h3>
+                            <p class="text-sm text-ash leading-relaxed">
+                                Fast rotations against former athletes who actually play defense and pass. Games to 15; winners stay on.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-edge flex items-center justify-between gap-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-ash">
+                                <span id="rsvpCount1" class="text-gold">11</span> Locked In
+                            </span>
+                            <button type="button" onclick="toggleRsvp(1, this)" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-2.5 rounded-sm transition cursor-pointer">
+                                I'M IN
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meetup 3 -->
+                <div class="group bg-void border border-edge hover:border-gold/50 transition flex flex-col overflow-hidden rounded-sm">
+                    <div class="photo-slot h-48 border-b border-edge flex items-center justify-center">
+                        <img id="img_meetup_3_img" src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.style.display='none';" alt="Cedar Hill Ridge Ruck" class="w-full h-full object-cover object-center" style="display: block;">
+                        <span class="absolute top-3 left-3 bg-gold text-void px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-[0.14em] rounded-sm pointer-events-none">
+                            Weighted Vests
+                        </span>
+
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold mb-1">
+                                Weighted Vests • North Texas Limestone Trails
+                            </p>
+                            <h3 class="font-display text-xl font-bold uppercase text-bone mb-2">
+                                Cedar Hill Ridge Ruck
+                            </h3>
+                            <p class="text-sm text-ash leading-relaxed">
+                                Strap on a 20–40 lb weighted vest and cover North Texas wooded limestone trails. High conditioning with zero joint pounding.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-edge flex items-center justify-between gap-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-ash">
+                                <span id="rsvpCount2" class="text-gold">8</span> Locked In
+                            </span>
+                            <button type="button" onclick="toggleRsvp(2, this)" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-2.5 rounded-sm transition cursor-pointer">
+                                I'M IN
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meetup 4 -->
+                <div class="group bg-void border border-edge hover:border-gold/50 transition flex flex-col overflow-hidden rounded-sm">
+                    <div class="photo-slot h-48 border-b border-edge flex items-center justify-center">
+                        <img id="img_meetup_4_img" src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.style.display='none';" alt="2x/Week Local Gym Squads" class="w-full h-full object-cover object-center" style="display: block;">
+                        <span class="absolute top-3 left-3 bg-gold text-void px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-[0.14em] rounded-sm pointer-events-none">
+                            Mon–Fri • 2x/Week
+                        </span>
+
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold mb-1">
+                                24 Hour Fitness • LA Fitness • Planet Fitness
+                            </p>
+                            <h3 class="font-display text-xl font-bold uppercase text-bone mb-2">
+                                2x/Week Local Gym Squads
+                            </h3>
+                            <p class="text-sm text-ash leading-relaxed">
+                                Sync up before work or at lunch across Mansfield gyms so your 2x/week minimum is locked in before Friday afternoon.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-edge flex items-center justify-between gap-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-ash">
+                                <span id="rsvpCount3" class="text-gold">15</span> Locked In
+                            </span>
+                            <button type="button" onclick="toggleRsvp(3, this)" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-2.5 rounded-sm transition cursor-pointer">
+                                I'M IN
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. SECTION 03 — DROP-A-PIN PICKUP LINEUP (15 SPONTANEOUS COMPETITIONS) -->
+    <section id="lineup" class="py-16 sm:py-24 bg-void border-b border-edge">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-2">
+                        SECTION 03 // DROP-A-PIN PICKUP LINEUP
+                    </p>
+                    <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-bone">
+                        15 Ways We Keep Score.
+                    </h2>
+                </div>
+                <p class="text-xs sm:text-sm text-ash max-w-md">
+                    Spontaneous text dispatch: we drop a Mansfield park pin, name the format, and compete whether 4 men or 16 men show up.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">01</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Strava Segment CR/KOM Challenges</h3>
+                        <p class="text-xs text-ash mt-0.5">Attack designated Mansfield road &amp; trail segments on your schedule.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">02</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Softball</h3>
+                        <p class="text-xs text-ash mt-0.5">Competitive pickup innings and situational scrimmages.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">03</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Pickup Flag Football</h3>
+                        <p class="text-xs text-ash mt-0.5">Crisp routes and tight 5v5 or 7v7 matchups on local turf.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">04</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Endurance Runs</h3>
+                        <p class="text-xs text-ash mt-0.5">Start together, push your own threshold in the middle, finish together.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">05</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Pickleball (King of the Court)</h3>
+                        <p class="text-xs text-ash mt-0.5">Winner-stays-on court rotations at Mansfield Sports Park.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">06</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Ultimate Frisbee</h3>
+                        <p class="text-xs text-ash mt-0.5">High-tempo non-contact sprint conditioning from 3v3 to 7v7.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">07</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">2v2 / 3v3 Sand Volleyball</h3>
+                        <p class="text-xs text-ash mt-0.5">Explosive lateral movement and jumps without concrete impact.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">08</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Disc Golf (Skins / Match Play)</h3>
+                        <p class="text-xs text-ash mt-0.5">Hole-by-hole skins across North Texas wooded courses.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">09</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Small-Sided Pickup Soccer</h3>
+                        <p class="text-xs text-ash mt-0.5">4v4 or 5v5 with pop-up goals—nonstop touches and cardio.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">10</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Spikeball (Roundnet)</h3>
+                        <p class="text-xs text-ash mt-0.5">2-minute grass setup, fast 2v2 doubles rallies.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">11</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">2v2 Wiffle Ball / Blitzball</h3>
+                        <p class="text-xs text-ash mt-0.5">Fast baseball competition when 4 to 6 guys have an hour free.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">12</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">3v3 Half-Court Basketball</h3>
+                        <p class="text-xs text-ash mt-0.5">Games to 15 or 21, winners stay, zero wasted waiting.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">13</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Hill Sprints / Stadium Stairs</h3>
+                        <p class="text-xs text-ash mt-0.5">Zero equipment—head-to-head sprint heats and elimination rounds.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">14</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Tug-of-War / Grip &amp; Strength Combines</h3>
+                        <p class="text-xs text-ash mt-0.5">Heavy rope pulls, farmer's carry relays, and kettlebell finishers.</p>
+                    </div>
+                </div>
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                    <span class="font-display text-sm font-bold text-gold">15</span>
+                    <div>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Weighted Vest Rucks</h3>
+                        <p class="text-xs text-ash mt-0.5">Brisk 3-to-5-mile weighted marches on North Texas limestone trails.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. SECTION 04 — FOUNDING ROSTER OPT-IN -->
+    <section id="roster" class="py-16 sm:py-24 bg-card">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6">
+            <div class="bg-void border border-gold/40 p-6 sm:p-10 rounded-sm">
+                <!-- FORM VIEW -->
+                <div id="rosterFormContainer">
+                    <div class="border-b border-edge pb-6 mb-7">
+                        <p class="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-2">
+                            SECTION 04 // FOUNDING ROSTER OPT-IN
+                        </p>
+                        <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-bone">
+                            Claim Your Roster Spot.
+                        </h2>
+                        <p class="text-sm text-ash mt-2">
+                            Get added to the Mansfield pin-drop text list for weekend nap-time runs, pickup competitions, and 2x/week gym accountability.
+                        </p>
+                    </div>
+
+                    <form id="rosterForm" onsubmit="submitRosterForm(event)" class="space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="fullName" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Full Name *</label>
+                                <input type="text" id="fullName" required="" placeholder="JAKE MERCER" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
+                            </div>
+                            <div>
+                                <label for="mobileNumber" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Mobile Number (Pickup Texts) *</label>
+                                <input type="tel" id="mobileNumber" required="" placeholder="(817) 555-0148" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="emailAddress" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Email Address *</label>
+                            <input type="email" id="emailAddress" required="" placeholder="jake@domain.com" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
+                        </div>
+
+                        <!-- Selectable Sport/Workout Pills (All 15 Competitions) -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300">
+                                    Select Competitions &amp; Workouts (Tap All That Apply)
+                                </span>
+                                <span class="text-[11px] text-gold font-semibold" id="selectedCountLabel">3 Selected</span>
+                            </div>
+                            <div id="sportTagsContainer" class="flex flex-wrap gap-2">
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="Strava Segment CR/KOM Challenges" class="sport-tag bg-gold text-void border border-gold px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    Strava Segment CR/KOM Challenges
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="Softball" class="sport-tag bg-card text-ash hover:text-bone border border-edge px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    Softball
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="Pickup Flag Football" class="sport-tag bg-card text-ash hover:text-bone border border-edge px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    Pickup Flag Football
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="Endurance Runs" class="sport-tag bg-gold text-void border border-gold px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    Endurance Runs
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="Pickleball (King of the Court)" class="sport-tag bg-card text-ash hover:text-bone border border-edge px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    Pickleball (King of the Court)
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="Ultimate Frisbee" class="sport-tag bg-card text-ash hover:text-bone border border-edge px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    Ultimate Frisbee
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="2v2/3v3 Sand Volleyball" class="sport-tag bg-card text-ash hover:text-bone border border-edge px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    2v2/3v3 Sand Volleyball
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="Disc Golf (Skins/Match Play)" class="sport-tag bg-card text-ash hover:text-bone border border-edge px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    Disc Golf (Skins/Match Play)
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="Small-Sided Pickup Soccer" class="sport-tag bg-card text-ash hover:text-bone border border-edge px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    Small-Sided Pickup Soccer
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="Spikeball (Roundnet)" class="sport-tag bg-card text-ash hover:text-bone border border-edge px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    Spikeball (Roundnet)
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="2v2 Wiffle Ball / Blitzball" class="sport-tag bg-card text-ash hover:text-bone border border-edge px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    2v2 Wiffle Ball / Blitzball
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="3v3 Half-Court Basketball" class="sport-tag bg-gold text-void border border-gold px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    3v3 Half-Court Basketball
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="Hill Sprints / Stadium Stairs" class="sport-tag bg-card text-ash hover:text-bone border border-edge px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    Hill Sprints / Stadium Stairs
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="Tug-of-War / Grip &amp; Strength Combines" class="sport-tag bg-card text-ash hover:text-bone border border-edge px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    Tug-of-War / Grip &amp; Strength Combines
+                                </button>
+                                <button type="button" onclick="toggleSportTag(this)" data-tag="Weighted Vest Rucks" class="sport-tag bg-card text-ash hover:text-bone border border-edge px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer">
+                                    Weighted Vest Rucks
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 3 Required Rule Checkboxes -->
+                        <div class="bg-card border border-gold/35 p-4 sm:p-5 space-y-3 rounded-sm">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
+                                Confirm All 3 Rules To Join
+                            </p>
+                            <label class="flex items-start gap-3 text-xs sm:text-sm text-bone cursor-pointer">
+                                <input type="checkbox" id="ruleCheck1" required="" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
+                                <span><strong class="text-gold uppercase font-display tracking-wider mr-1">01.</strong> I can run a 13-minute mile or faster and will send my Strava, Apple Fitness, or Garmin screenshot.</span>
+                            </label>
+                            <label class="flex items-start gap-3 text-xs sm:text-sm text-bone cursor-pointer">
+                                <input type="checkbox" id="ruleCheck2" required="" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
+                                <span><strong class="text-gold uppercase font-display tracking-wider mr-1">02.</strong> I commit to 2 workouts per week out of my 168 hours.</span>
+                            </label>
+                            <label class="flex items-start gap-3 text-xs sm:text-sm text-bone cursor-pointer">
+                                <input type="checkbox" id="ruleCheck3" required="" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
+                                <span><strong class="text-gold uppercase font-display tracking-wider mr-1">03.</strong> I want to join a no-ego brotherhood of former athletes in Mansfield and stay healthy.</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base py-4 rounded-sm transition cursor-pointer">
+                            CLAIM YOUR ROSTER SPOT →
+                        </button>
+                    </form>
+                </div>
+
+                <!-- CONFIRMATION VIEW -->
+                <div id="rosterConfirmationContainer" class="hidden space-y-6">
+                    <div class="border-b border-edge pb-5">
+                        <span class="inline-block bg-gold/15 border border-gold text-gold font-display text-[11px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-sm mb-3">
+                            ✓ Roster Spot Reserved
+                        </span>
+                        <h3 class="font-display text-3xl sm:text-4xl font-bold uppercase text-bone">
+                            You're In, <span id="confirmedName" class="text-gold">Athlete</span>.
+                        </h3>
+                        <p id="confirmedSubtext" class="text-sm text-ash mt-2">
+                            Copy the SMS verification message below and text it along with your sub-13:00 mile screenshot to lock in your spot.
+                        </p>
+                    </div>
+
+                    <div class="bg-card border border-edge p-4 space-y-3 rounded-sm">
+                        <label for="smsVerificationText" class="block text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
+                            One-Click SMS Verification Message
+                        </label>
+                        <textarea id="smsVerificationText" readonly="" rows="3" class="w-full bg-void border border-edge p-3 text-xs text-zinc-200 font-mono resize-none rounded-sm"></textarea>
+                        <button type="button" onclick="copyVerificationText()" id="copyProofBtn" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs sm:text-sm py-3.5 rounded-sm transition cursor-pointer">
+                            Copy SMS Verification Message
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="resetRosterForm()" class="text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold underline underline-offset-4 cursor-pointer">
+                        Submit Another Entry
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. FOOTER WITH AD TEST STATS MODAL TRIGGER -->
+    <footer class="bg-void border-t border-edge py-8 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="w-2.5 h-2.5 bg-gold inline-block shrink-0"></span>
+                <div>
+                    <p class="font-display text-sm font-bold uppercase tracking-[0.16em] text-bone">
+                        MANSFIELD ATHLETIC CLUB • 76063
+                    </p>
+                    <p class="text-xs text-ash mt-0.5">
+                        Compete For Fun. Against Former Athletes, Not Beginners.
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="toggleAdStatsModal()" class="border border-edge hover:border-gold bg-card px-3.5 py-2 font-display text-[11px] font-bold uppercase tracking-[0.16em] text-ash hover:text-gold rounded-sm transition cursor-pointer">
+                Ad Test Stats [<span id="footerLeadCount" class="text-gold">0</span>]
+            </button>
+        </div>
+    </footer>
+
+    <!-- AD TEST STATS MODAL (?utm_source=facebook tracking) -->
+    <div id="adStatsModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-card border border-gold/50 max-w-lg w-full p-6 space-y-5 rounded-sm max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-edge pb-3.5">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Facebook Ad Funnel Tracker // 76063</p>
+                    <h3 class="font-display text-xl font-bold uppercase text-bone">Conversion &amp; UTM Metrics</h3>
+                </div>
+                <button type="button" onclick="toggleAdStatsModal()" class="text-ash hover:text-gold font-display text-sm uppercase tracking-wider px-2 py-1 cursor-pointer">
+                    [Close]
+                </button>
+            </div>
+
+            <div class="bg-void border border-edge px-3.5 py-2.5 rounded-sm flex items-center justify-between text-xs">
+                <span class="text-ash uppercase font-bold tracking-wider">Detected Source:</span>
+                <span id="detectedUtmBadge" class="font-mono text-gold font-semibold">direct / organic</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                <div class="bg-void border border-edge p-3 rounded-sm">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-ash">Total Views</p>
+                    <p id="statViews" class="font-display text-2xl font-bold text-bone mt-1">1</p>
+                </div>
+                <div class="bg-void border border-edge p-3 rounded-sm">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-ash">FB Ad Visits</p>
+                    <p id="statFbVisits" class="font-display text-2xl font-bold text-gold mt-1">0</p>
+                </div>
+                <div class="bg-void border border-edge p-3 rounded-sm">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-ash">CTA Clicks</p>
+                    <p id="statCtas" class="font-display text-2xl font-bold text-bone mt-1">0</p>
+                </div>
+                <div class="bg-void border border-edge p-3 rounded-sm">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-ash">Signups</p>
+                    <p id="statLeads" class="font-display text-2xl font-bold text-gold mt-1">0</p>
+                </div>
+                <div class="bg-void border border-edge p-3 rounded-sm col-span-2 sm:col-span-1">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-ash">Conv. Rate</p>
+                    <p id="statConvRate" class="font-display text-2xl font-bold text-gold mt-1">0.0%</p>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Captured Roster Leads</p>
+                    <button type="button" onclick="clearStoredStats()" class="text-[10px] font-bold uppercase tracking-wider text-ash hover:text-gold underline cursor-pointer">
+                        Clear Stats
+                    </button>
+                </div>
+                <div id="statsLeadList" class="bg-void border border-edge divide-y divide-edge text-xs rounded-sm"><div class="p-3.5 text-ash">No Founding Roster applications captured yet.</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- IMAGE SWAP MODAL (Triggered when clicking any image in Edit Mode) -->
+
+
+    <!-- FLOATING LIVE CLICK-TO-EDIT TOOLBAR (Bottom-Right Corner) -->
+
+
+    <!-- TOAST NOTIFICATION BANNER -->
+
+
+    <script>
+        const CONTENT_STORAGE_KEY = 'mac_76063_live_edits_v1';
+        const STATS_STORAGE_KEY = 'mac_76063_ad_stats_v1';
+
+        const DEFAULT_IMAGES = {
+            hero_img: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1000&q=80',
+            rule_1_img: 'https://images.unsplash.com/photo-1571008887538-b36bb32f4571?auto=format&fit=crop&w=900&q=80',
+            rule_2_img: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80',
+            rule_3_img: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=900&q=80',
+            meetup_1_img: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=800&q=80',
+            meetup_2_img: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80',
+            meetup_3_img: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800&q=80',
+            meetup_4_img: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80'
+        };
+
+        let isEditMode = false;
+        let activeImageSlotKey = null;
+        let pendingResetConfirm = false;
+
+        function showToast(msg) {
+            const toast = document.getElementById('editorToast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2200);
+        }
+
+        function loadSavedEdits() {
+            try {
+                const raw = localStorage.getItem(CONTENT_STORAGE_KEY);
+                if (!raw) return { texts: {}, images: {} };
+                const parsed = JSON.parse(raw);
+                return {
+                    texts: parsed.texts || {},
+                    images: parsed.images || {}
+                };
+            } catch (e) {
+                return { texts: {}, images: {} };
+            }
+        }
+
+        function saveEditsState(state) {
+            try {
+                localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast('Storage Full — Try Smaller Image');
+            }
+        }
+
+        const savedEdits = loadSavedEdits();
+
+        // Hydrate saved text & images on load
+        function applySavedEditsToDom() {
+            document.querySelectorAll('[data-edit-text]').forEach(el => {
+                const key = el.getAttribute('data-edit-text');
+                if (savedEdits.texts[key] !== undefined) {
+                    el.innerHTML = savedEdits.texts[key];
+                }
+            });
+
+            Object.keys(DEFAULT_IMAGES).forEach(slotKey => {
+                const imgEl = document.getElementById(`img_${slotKey}`);
+                const placeholderEl = document.getElementById(`placeholder_${slotKey}`);
+                if (!imgEl) return;
+                const chosenSrc = savedEdits.images[slotKey] || DEFAULT_IMAGES[slotKey];
+                imgEl.src = chosenSrc;
+                imgEl.style.display = 'block';
+                if (placeholderEl) placeholderEl.classList.add('hidden');
+            });
+        }
+
+        // Toggle Live Click-to-Edit Mode
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const body = document.body;
+            const btn = document.getElementById('toggleEditBtn');
+            const btnText = document.getElementById('toggleEditBtnText');
+            const dot = document.getElementById('editStatusDot');
+            const label = document.getElementById('editStatusLabel');
+
+            if (isEditMode) {
+                body.classList.add('edit-mode-active');
+                btn.className = 'bg-gold text-void font-display text-xs font-bold uppercase tracking-[0.14em] px-3.5 py-2 rounded-sm transition cursor-pointer flex items-center gap-1.5';
+                btnText.textContent = 'Edit Page: ON';
+                dot.className = 'w-2 h-2 rounded-full bg-gold animate-pulse';
+                label.className = 'font-display text-[11px] font-bold uppercase tracking-[0.14em] text-gold';
+                label.textContent = 'Editing Active';
+
+                document.querySelectorAll('[data-edit-text]').forEach(el => {
+                    el.setAttribute('contenteditable', 'true');
+                });
+                showToast('Edit Mode ON — Click Any Text or Photo');
+            } else {
+                body.classList.remove('edit-mode-active');
+                btn.className = 'bg-void hover:border-gold border border-edge text-bone font-display text-xs font-bold uppercase tracking-[0.14em] px-3.5 py-2 rounded-sm transition cursor-pointer flex items-center gap-1.5';
+                btnText.textContent = 'Edit Page: OFF';
+                dot.className = 'w-2 h-2 rounded-full bg-ash';
+                label.className = 'font-display text-[11px] font-bold uppercase tracking-[0.14em] text-ash';
+                label.textContent = 'View Mode';
+
+                document.querySelectorAll('[data-edit-text]').forEach(el => {
+                    el.removeAttribute('contenteditable');
+                });
+                showToast('View Mode Active');
+            }
+        }
+
+        // Prevent link navigation when clicking editable text inside links during Edit Mode
+        document.addEventListener('click', function (e) {
+            if (!isEditMode) return;
+            const editableText = e.target.closest('[data-edit-text]');
+            if (editableText && editableText.closest('a')) {
+                e.preventDefault();
+            }
+        });
+
+        // Auto-save inline text edits on input/blur
+        document.querySelectorAll('[data-edit-text]').forEach(el => {
+            el.addEventListener('input', () => {
+                const key = el.getAttribute('data-edit-text');
+                savedEdits.texts[key] = el.innerHTML;
+                saveEditsState(savedEdits);
+            });
+            el.addEventListener('blur', () => {
+                if (isEditMode) {
+                    const key = el.getAttribute('data-edit-text');
+                    savedEdits.texts[key] = el.innerHTML;
+                    saveEditsState(savedEdits);
+                    showToast('Text Saved');
+                }
+            });
+        });
+
+        // Image Slot Click Handler
+        function handleImageSlotClick(slotEl) {
+            if (!isEditMode) return;
+            activeImageSlotKey = slotEl.getAttribute('data-edit-img-slot');
+            const label = slotEl.getAttribute('data-img-label') || 'Swap Photo';
+            document.getElementById('imageModalTitle').textContent = label;
+            document.getElementById('imageUrlInput').value = savedEdits.images[activeImageSlotKey] && !savedEdits.images[activeImageSlotKey].startsWith('data:')
+                ? savedEdits.images[activeImageSlotKey]
+                : '';
+            document.getElementById('imageFileInput').value = '';
+            document.getElementById('imageSwapModal').classList.remove('hidden');
+        }
+
+        function closeImageSwapModal() {
+            document.getElementById('imageSwapModal').classList.add('hidden');
+            activeImageSlotKey = null;
+        }
+
+        function setSlotImage(slotKey, src) {
+            const imgEl = document.getElementById(`img_${slotKey}`);
+            const placeholderEl = document.getElementById(`placeholder_${slotKey}`);
+            if (imgEl) {
+                imgEl.src = src;
+                imgEl.style.display = 'block';
+            }
+            if (placeholderEl) {
+                placeholderEl.classList.add('hidden');
+            }
+            savedEdits.images[slotKey] = src;
+            saveEditsState(savedEdits);
+            showToast('Photo Updated & Saved');
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file || !activeImageSlotKey) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                setSlotImage(activeImageSlotKey, e.target.result);
+                closeImageSwapModal();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function applyImageUrl() {
+            const url = document.getElementById('imageUrlInput').value.trim();
+            if (!url || !activeImageSlotKey) return;
+            setSlotImage(activeImageSlotKey, url);
+            closeImageSwapModal();
+        }
+
+        function resetSingleImage() {
+            if (!activeImageSlotKey) return;
+            delete savedEdits.images[activeImageSlotKey];
+            saveEditsState(savedEdits);
+            const imgEl = document.getElementById(`img_${activeImageSlotKey}`);
+            if (imgEl) {
+                imgEl.src = DEFAULT_IMAGES[activeImageSlotKey];
+                imgEl.style.display = 'block';
+            }
+            showToast('Restored Default Photo');
+            closeImageSwapModal();
+        }
+
+        // Two-tap Reset confirmation without using browser confirm()/alert()
+        function confirmResetEdits() {
+            const btn = document.getElementById('resetEditsBtn');
+            if (!pendingResetConfirm) {
+                pendingResetConfirm = true;
+                btn.textContent = 'Click Again To Confirm';
+                btn.classList.add('border-red-500', 'text-red-400');
+                setTimeout(() => {
+                    pendingResetConfirm = false;
+                    btn.textContent = 'Reset';
+                    btn.classList.remove('border-red-500', 'text-red-400');
+                }, 3000);
+                return;
+            }
+            pendingResetConfirm = false;
+            btn.textContent = 'Reset';
+            btn.classList.remove('border-red-500', 'text-red-400');
+            localStorage.removeItem(CONTENT_STORAGE_KEY);
+            window.location.reload();
+        }
+
+        // Export Clean Standalone Production HTML (Strips Editor Toolbar & Modals)
+        function exportStandaloneHtml() {
+            const clone = document.documentElement.cloneNode(true);
+            const bodyClone = clone.querySelector('body');
+            bodyClone.classList.remove('edit-mode-active', 'pb-20');
+
+            // Remove editor-only UI elements
+            ['liveEditorToolbar', 'imageSwapModal', 'editorToast'].forEach(id => {
+                const el = clone.querySelector(`#${id}`);
+                if (el) el.remove();
+            });
+            clone.querySelectorAll('.img-edit-badge').forEach(el => el.remove());
+
+            // Clean editor attributes from elements
+            clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+            clone.querySelectorAll('[data-edit-text]').forEach(el => el.removeAttribute('data-edit-text'));
+            clone.querySelectorAll('[data-edit-img-slot]').forEach(el => {
+                el.removeAttribute('data-edit-img-slot');
+                el.removeAttribute('data-img-label');
+                el.removeAttribute('onclick');
+            });
+
+            const finalHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+            const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+            const downloadUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(downloadUrl);
+            showToast('Exported Clean index.html');
+        }
+
+        // --- MEETUP RSVPs, SPORT TAGS, ROSTER OPT-IN & AD TEST STATS ---
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const utmSource = urlParams.get('utm_source') || '';
+        const isFacebookTraffic = utmSource.toLowerCase() === 'facebook' || utmSource.toLowerCase() === 'fb';
+
+        function loadAdStats() {
+            try {
+                const raw = localStorage.getItem(STATS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        views: Number(parsed.views) || 0,
+                        fbVisits: Number(parsed.fbVisits) || 0,
+                        clicks: Number(parsed.clicks) || 0,
+                        leads: Array.isArray(parsed.leads) ? parsed.leads : []
+                    };
+                }
+            } catch (e) {}
+            return { views: 0, fbVisits: 0, clicks: 0, leads: [] };
+        }
+
+        function saveAdStats(stats) {
+            try {
+                localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(stats));
+            } catch (e) {}
+        }
+
+        const adStats = loadAdStats();
+        adStats.views += 1;
+        if (isFacebookTraffic) {
+            adStats.fbVisits += 1;
+        }
+        saveAdStats(adStats);
+
+        function trackCtaClick() {
+            adStats.clicks += 1;
+            saveAdStats(adStats);
+            updateAdStatsUI();
+        }
+
+        const meetupCounts = [9, 11, 8, 15];
+        const meetupJoined = [false, false, false, false];
+
+        function toggleRsvp(idx, btn) {
+            adStats.clicks += 1;
+            meetupJoined[idx] = !meetupJoined[idx];
+            if (meetupJoined[idx]) {
+                meetupCounts[idx] += 1;
+                btn.textContent = "LOCKED IN ✓";
+                btn.className = "bg-bone text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-2.5 rounded-sm transition cursor-pointer";
+            } else {
+                meetupCounts[idx] -= 1;
+                btn.textContent = "I'M IN";
+                btn.className = "bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-2.5 rounded-sm transition cursor-pointer";
+            }
+            document.getElementById(`rsvpCount${idx}`).textContent = meetupCounts[idx];
+            saveAdStats(adStats);
+            updateAdStatsUI();
+        }
+
+        const selectedSportTags = new Set([
+            "Strava Segment CR/KOM Challenges",
+            "Endurance Runs",
+            "3v3 Half-Court Basketball"
+        ]);
+
+        function toggleSportTag(btn) {
+            const tag = btn.getAttribute('data-tag');
+            if (selectedSportTags.has(tag)) {
+                selectedSportTags.delete(tag);
+                btn.className = "sport-tag bg-card text-ash hover:text-bone border border-edge px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer";
+            } else {
+                selectedSportTags.add(tag);
+                btn.className = "sport-tag bg-gold text-void border border-gold px-3 py-2 font-display text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer";
+            }
+            document.getElementById('selectedCountLabel').textContent = `${selectedSportTags.size} Selected`;
+        }
+
+        // Paste your deployed Google Apps Script Web App URL here to send every signup to Google Sheets
+        const GOOGLE_SHEET_WEBHOOK_URL = '';
+
+        async function submitRosterForm(event) {
+            event.preventDefault();
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const originalBtnText = submitBtn ? submitBtn.textContent : 'CLAIM YOUR ROSTER SPOT →';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'LOCKING IN SPOT...';
+            }
+
+            const name = document.getElementById('fullName').value.trim();
+            const phone = document.getElementById('mobileNumber').value.trim();
+            const email = document.getElementById('emailAddress').value.trim();
+            const tagsList = selectedSportTags.size > 0 ? Array.from(selectedSportTags).join(', ') : 'All Pickup Competitions';
+            const firstName = name.split(' ')[0];
+
+            const newLead = {
+                name,
+                phone,
+                email,
+                sports: tagsList,
+                source: utmSource || 'direct',
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            if (GOOGLE_SHEET_WEBHOOK_URL) {
+                try {
+                    await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            submittedAt: new Date().toISOString(),
+                            name,
+                            phone,
+                            email,
+                            competitions: tagsList,
+                            utmSource: utmSource || 'direct',
+                            utmCampaign: urlParams.get('utm_campaign') || '',
+                            pageUrl: window.location.href
+                        })
+                    });
+                } catch (err) {
+                    console.error('Webhook post failed:', err);
+                }
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalBtnText;
+            }
+
+            adStats.clicks += 1;
+            adStats.leads.unshift(newLead);
+            saveAdStats(adStats);
+            updateAdStatsUI();
+
+            document.getElementById('confirmedName').textContent = firstName;
+            document.getElementById('confirmedSubtext').textContent =
+                `Logged ${phone} and ${email}. Copy the SMS verification message below and text it with your sub-13:00 mile screenshot to lock in your spot.`;
+
+            document.getElementById('smsVerificationText').value =
+                `MANSFIELD ATHLETIC CLUB // ${name.toUpperCase()} (${phone}) | Competitions: ${tagsList}. All 3 rules confirmed — sending my sub-13:00 mile screenshot.`;
+
+            document.getElementById('rosterFormContainer').classList.add('hidden');
+            document.getElementById('rosterConfirmationContainer').classList.remove('hidden');
+        }
+
+        function copyVerificationText() {
+            const textarea = document.getElementById('smsVerificationText');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+            } catch (e) {}
+            const btn = document.getElementById('copyProofBtn');
+            btn.textContent = "Copied To Clipboard ✓";
+            setTimeout(() => {
+                btn.textContent = "Copy SMS Verification Message";
+            }, 2200);
+        }
+
+        function resetRosterForm() {
+            document.getElementById('rosterForm').reset();
+            document.getElementById('rosterConfirmationContainer').classList.add('hidden');
+            document.getElementById('rosterFormContainer').classList.remove('hidden');
+        }
+
+        function updateAdStatsUI() {
+            const views = Math.max(1, adStats.views);
+            const leadsCount = adStats.leads.length;
+            const convRate = ((leadsCount / views) * 100).toFixed(1);
+
+            document.getElementById('footerLeadCount').textContent = leadsCount;
+            document.getElementById('detectedUtmBadge').textContent = utmSource ? `utm_source=${utmSource}` : 'direct / organic';
+            document.getElementById('statViews').textContent = views;
+            document.getElementById('statFbVisits').textContent = adStats.fbVisits;
+            document.getElementById('statCtas').textContent = adStats.clicks;
+            document.getElementById('statLeads').textContent = leadsCount;
+            document.getElementById('statConvRate').textContent = `${convRate}%`;
+
+            const listEl = document.getElementById('statsLeadList');
+            if (leadsCount === 0) {
+                listEl.innerHTML = `<div class="p-3.5 text-ash">No Founding Roster applications captured yet.</div>`;
+            } else {
+                listEl.innerHTML = adStats.leads.map(item => `
+                    <div class="p-3 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-display font-bold uppercase text-bone">${escapeHTML(item.name)}</span>
+                            <span class="text-gold font-mono text-[11px]">${escapeHTML(item.phone)} &bull; ${escapeHTML(item.source)} &bull; ${escapeHTML(item.timestamp)}</span>
+                        </div>
+                        <p class="text-ash">${escapeHTML(item.sports)}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function toggleAdStatsModal() {
+            document.getElementById('adStatsModal').classList.toggle('hidden');
+            updateAdStatsUI();
+        }
+
+        function clearStoredStats() {
+            adStats.views = 1;
+            adStats.fbVisits = isFacebookTraffic ? 1 : 0;
+            adStats.clicks = 0;
+            adStats.leads = [];
+            saveAdStats(adStats);
+            updateAdStatsUI();
+            showToast('Ad Stats Cleared');
+        }
+
+        // Initialize saved edits & ad stats on load
+        applySavedEditsToDom();
+        updateAdStatsUI();
+    </script>
+
+</body></html>
