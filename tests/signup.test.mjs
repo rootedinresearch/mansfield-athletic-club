@@ -177,7 +177,8 @@ test('terms block replaces the 3 rules and is required', async () => {
   assert.doesNotMatch(html, /ruleCheck|Confirm All 3 Rules/);
   assert.match(html, /id="termsCheck" required/);
   assert.match(html, /This is a monthly subscription\./);
-  assert.match(html, /at least 7 days before your next billing date/);
+  assert.match(html, /You can cancel anytime by <a id="termsCancelEmail"[^>]*href="mailto:mansfield-athletic-club-76063@agentmail\.to\?subject=Cancel%20my%20membership">emailing us<\/a>\./);
+  assert.doesNotMatch(html, /7 days/i);
   assert.doesNotMatch(html, /gym squad/i);
   assert.doesNotMatch(html, /10:00|10-minute/);
 });
