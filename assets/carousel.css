@@ -8,7 +8,6 @@
 .hero-eyebrow { font-size: 10px; letter-spacing: .18em; font-weight: 700; color: #f5b841; }
 .hero-slide h2 { font-family: Oswald, sans-serif; font-weight: 700; font-size: 30px; line-height: 1.15; text-transform: uppercase; margin: 10px 0 8px; }
 .hero-slide figcaption p { font-size: 13px; margin: 0 0 12px; }
-.hero-slide figcaption a { color: #d2d2d8; font-size: 10px; text-decoration: underline; text-underline-offset: 3px; }
 .hero-carousel-controls { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; padding: 10px 8px; border-top: 1px solid #34302a; }
 .hero-carousel-navigation, .hero-carousel-dots { display: flex; align-items: center; gap: 2px; }
 .hero-carousel button { min-width: 36px; min-height: 44px; border: 1px solid transparent; border-radius: 3px; background: transparent; color: #c8c8ce; cursor: pointer; font-size: 12px; font-weight: 700; }
@@ -17,7 +16,6 @@
 .hero-carousel button[data-carousel-pause] { font-size: 11px; padding: 0 8px; }
 .hero-carousel button:focus-visible, .hero-carousel a:focus-visible { outline: 2px solid #f5b841; outline-offset: -2px; }
 .hero-photo-error { position: absolute; top: 25%; left: 10%; right: 10%; text-align: center; color: #d9a441; font-size: 14px; }
-.stock-photo-note { position: absolute; bottom: 8px; right: 8px; padding: 3px 6px; color: #f4f4f6; background: rgba(8,8,10,.85); font-size: 9px; }
 @media (max-width: 639px) {
   .hero-slide { height: 380px; }
   .hero-slide figcaption { padding: 20px; }
@@ -26,3 +24,5 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-carousel *, .hero-carousel *::before, .hero-carousel *::after { scroll-behavior: auto; transition: none; }
 }
+
+.lineup-photo { display: block; width: 100%; height: 130px; object-fit: cover; border-radius: 2px; margin-bottom: 12px; }
