@@ -177,8 +177,7 @@ test('terms block replaces the 3 rules and is required', async () => {
   assert.doesNotMatch(html, /ruleCheck|Confirm All 3 Rules/);
   assert.match(html, /id="termsCheck" required/);
   assert.match(html, /This is a monthly subscription\./);
-  assert.match(html, /You can cancel anytime by <a id="termsCancelEmail"[^>]*href="mailto:mansfield-athletic-club-76063@agentmail\.to\?subject=Cancel%20my%20membership">emailing us<\/a>\./);
-  assert.doesNotMatch(html, /7 days/i);
+  assert.match(html, /cancel anytime by <a id="termsCancelEmail"[^>]*href="mailto:mansfield-athletic-club-76063@agentmail\.to\?subject=Cancel%20my%20membership">emailing us<\/a> at least 7 days before your next billing date/);
   assert.doesNotMatch(html, /gym squad/i);
   assert.doesNotMatch(html, /10:00|10-minute/);
 });
@@ -243,12 +242,12 @@ test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MOD
   assert.match(join, /Have a promo code\? You can enter it at checkout\./);
 });
 
-test('terms v3: flat 14-day refund; founding offer is first month free', async () => {
+test('terms v4: flat 14-day refund; founding offer is first month free', async () => {
   const { TERMS_VERSION } = await import('../lib/signup-handler.mjs');
-  assert.equal(TERMS_VERSION, '2026-11-30-v3');
+  assert.equal(TERMS_VERSION, '2026-11-30-v4');
   for (const f of ['join.html', 'terms.html']) {
     const h = await readFile(new URL(`../${f}`, import.meta.url), 'utf8');
-    assert.match(h, /Refunds are available within 14 days of your purchase date\./);
+    assert.match(h, /You have 14 days from your initial purchase to try us/);
     assert.doesNotMatch(h, /next billing cycle based on|two months free|2 months free/i);
   }
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
