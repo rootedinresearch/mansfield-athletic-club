@@ -1,0 +1,6 @@
+.vercel
+
+node_modules/
+.env*
+.vercel/
+assets/contact.json

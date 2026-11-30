@@ -159,7 +159,7 @@
 
                 <!-- Right Column: Recreational sports carousel -->
                 <div class="lg:col-span-5">
-                    <section id="heroCarousel" class="hero-carousel" aria-roledescription="carousel" aria-label="Six ways to compete together">
+                    <section id="heroCarousel" class="hero-carousel" aria-roledescription="carousel" aria-label="Six ways to compete together" tabindex="0" aria-describedby="carouselHelp">
                         <div class="hero-carousel-photos" aria-live="off">
                             <figure class="hero-slide" role="group" aria-roledescription="slide" aria-label="1 of 6: Trail running">
                                 <img src="/assets/park%20running.jpg" alt="Men running together on a park trail" width="2400" height="1792" fetchpriority="high">
@@ -221,8 +221,8 @@
                                 <button type="button" data-carousel-prev aria-label="Previous activity">&#8592;</button>
                                 <button type="button" data-carousel-next aria-label="Next activity">&#8594;</button>
                             </div>
-                            <button type="button" data-carousel-pause>Pause slideshow</button>
                         </div>
+                        <p id="carouselHelp" class="sr-only">Slideshow pauses on hover or keyboard focus. Press Space while focused here to toggle automatic cycling.</p>
                         <p class="hero-carousel-status sr-only" aria-live="polite" aria-atomic="true"></p>
                     </section>
                 </div>
@@ -630,6 +630,7 @@
                         </p>
                     </div>
 
+                    <p id="rosterError" role="alert" hidden style="color:#fca5a5; margin-bottom:16px;"></p>
                     <form id="rosterForm" onsubmit="submitRosterForm(event)" class="space-y-5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
@@ -1173,8 +1174,7 @@
             document.getElementById('selectedCountLabel').textContent = `${selectedSportTags.size} Selected`;
         }
 
-        // Public signup receiver; never put Google credentials or tokens here.
-        const GOOGLE_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycby-xuUUpPkc55SvUePzDBiZXWAL92oE5l46CqhZEy8i-kY-vgkDnULP355alxt2YhSZWg/exec';
+        let rosterRequestId = crypto.randomUUID();
 
         async function submitRosterForm(event) {
             event.preventDefault();
@@ -1185,6 +1185,8 @@
                 submitBtn.textContent = 'LOCKING IN SPOT...';
             }
 
+            const errorEl = document.getElementById('rosterError');
+            errorEl.hidden = true;
             const name = document.getElementById('fullName').value.trim();
             const phone = document.getElementById('mobileNumber').value.trim();
             const email = document.getElementById('emailAddress').value.trim();
@@ -1200,27 +1202,33 @@
                 timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             };
 
-            if (GOOGLE_SHEET_WEBHOOK_URL) {
-                try {
-                    await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        // A CORS-safelisted content type; Apps Script parses the JSON body.
-                        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-                        body: JSON.stringify({
-                            submittedAt: new Date().toISOString(),
-                            name,
-                            phone,
-                            email,
-                            competitions: tagsList,
-                            utmSource: utmSource || 'direct',
-                            utmCampaign: urlParams.get('utm_campaign') || '',
-                            pageUrl: window.location.href
-                        })
-                    });
-                } catch (err) {
-                    console.error('Webhook post failed:', err);
+            try {
+                const response = await fetch('/api/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name, phone, email, competitions: tagsList,
+                        requestId: rosterRequestId,
+                        rulesConfirmed: [1, 2, 3].every(i => document.getElementById(`ruleCheck${i}`).checked),
+                        utmSource: utmSource || 'direct',
+                        utmCampaign: urlParams.get('utm_campaign') || '',
+                        pageUrl: window.location.origin + window.location.pathname
+                    })
+                });
+                const result = await response.json();
+                if (!response.ok || result.status !== 'ok') {
+                    throw new Error(result.message || 'Your signup could not be confirmed. Please try again.');
                 }
+            } catch (err) {
+                errorEl.textContent = err instanceof TypeError
+                    ? 'Unable to reach signup service. Your entry is not confirmed; please retry.'
+                    : err.message;
+                errorEl.hidden = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalBtnText;
+                }
+                return;
             }
 
             if (submitBtn) {
@@ -1228,6 +1236,7 @@
                 submitBtn.textContent = originalBtnText;
             }
 
+            rosterRequestId = crypto.randomUUID();
             adStats.clicks += 1;
             adStats.leads.unshift(newLead);
             saveAdStats(adStats);
@@ -1235,7 +1244,7 @@
 
             document.getElementById('confirmedName').textContent = firstName;
             document.getElementById('confirmedSubtext').textContent =
-                `Logged ${phone} and ${email}. Copy the SMS verification message below and text it with your sub-13:00 mile screenshot to lock in your spot.`;
+                `Saved ${phone} and ${email} to the club roster. Copy the SMS verification message below and text it with your sub-13:00 mile screenshot to lock in your spot.`;
 
             document.getElementById('smsVerificationText').value =
                 `MANSFIELD ATHLETIC CLUB // ${name.toUpperCase()} (${phone}) | Competitions: ${tagsList}. All 3 rules confirmed — sending my sub-13:00 mile screenshot.`;
