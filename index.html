@@ -110,6 +110,9 @@
                 <a href="#lineup" onclick="trackCtaClick('Nav Lineup')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
                     PICKUP LINEUP
                 </a>
+                <a href="/about" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
+                    ABOUT
+                </a>
             </nav>
 
             <a href="#roster" onclick="trackCtaClick('Nav Join Roster')" class="bg-gold hover:bg-goldbright text-void font-display text-xs sm:text-sm font-bold uppercase tracking-[0.15em] px-4 sm:px-5 py-2.5 rounded-sm transition shrink-0">
@@ -138,7 +141,7 @@
 
                     <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 mb-8">
                         <span class="bg-card border border-gold/40 px-3.5 py-2 font-display text-xs font-bold uppercase tracking-[0.14em] text-bone rounded-sm">
-                            ◆ Sub-10:00 Mile required</span>
+                            ◆ Sub-13:00 Mile required</span>
                         <span class="bg-card border border-gold/40 px-3.5 py-2 font-display text-xs font-bold uppercase tracking-[0.14em] text-bone rounded-sm">
                             ◆ 2x/Week Gym Standard
                         </span>
@@ -261,10 +264,10 @@
                     <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
                         <div>
                             <h3 class="font-display text-2xl font-bold uppercase text-bone mb-3">
-                                Can you run a 10-minute mile?
+                                Can you run a 13-minute mile?
                             </h3>
                             <p class="text-sm text-ash leading-relaxed">
-                                No receipts, no membership. Screenshot your sub-10:00 mile from Strava, Apple Fitness, or Garmin. It keeps the pace sharp and ensures everyone on the roster can actually compete.
+                                No receipts, no membership. Screenshot your sub-13:00 mile from Strava, Apple Fitness, or Garmin. It keeps the pace sharp and ensures everyone on the roster can actually compete.
                             </p>
                         </div>
                         <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold mt-6 pt-4 border-t border-edge">
@@ -339,11 +342,11 @@
         </div>
     </section>
 
-    <!-- 4. SECTION 02 — WEEKEND NAP-TIME MEETUPS & GYM SQUADS -->
+    <!-- 4. SECTION 02 — WEEKEND NAP-TIME MEETUPS -->
     <section id="meetups" class="py-16 sm:py-24 bg-card border-b border-edge">
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
             <div class="mb-10">
-                <p class="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-2">WEEKEND NAP-TIME MEETUPS &amp; GYM SQUADS
+                <p class="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-2">WEEKEND NAP-TIME MEETUPS
                 </p>
                 <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-bone">
                     Built Around Tight Schedules.
@@ -357,7 +360,7 @@
             </div>
 
             <!-- 4 Meetup RSVP Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <!-- Meetup 1 -->
                 <div class="group bg-void border border-edge hover:border-gold/50 transition flex flex-col overflow-hidden rounded-sm">
                     <div class="photo-slot h-48 border-b border-edge flex items-center justify-center">
@@ -450,37 +453,6 @@
                     </div>
                 </div>
 
-                <!-- Meetup 4 -->
-                <div class="group bg-void border border-edge hover:border-gold/50 transition flex flex-col overflow-hidden rounded-sm">
-                    <div class="photo-slot h-48 border-b border-edge flex items-center justify-center">
-                        <img id="img_meetup_4_img" src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&amp;fit=crop&amp;w=800&amp;q=80" onerror="this.style.display='none';" alt="2x/Week Local Gym Squads" class="w-full h-full object-cover object-center" style="display: block;">
-                        <span class="absolute top-3 left-3 bg-gold text-void px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-[0.14em] rounded-sm pointer-events-none">
-                            Mon–Fri • 2x/Week
-                        </span>
-
-                    </div>
-                    <div class="p-5 flex-1 flex flex-col justify-between">
-                        <div>
-                            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold mb-1">
-                                24 Hour Fitness • LA Fitness • Planet Fitness
-                            </p>
-                            <h3 class="font-display text-xl font-bold uppercase text-bone mb-2">
-                                2x/Week Local Gym Squads
-                            </h3>
-                            <p class="text-sm text-ash leading-relaxed">
-                                Sync up before work or at lunch across Mansfield gyms so your 2x/week minimum is locked in before Friday afternoon.
-                            </p>
-                        </div>
-                        <div class="mt-6 pt-4 border-t border-edge flex items-center justify-between gap-3">
-                            <span class="text-xs font-bold uppercase tracking-wider text-ash">
-                                <span id="rsvpCount3" class="text-gold">15</span> Locked In
-                            </span>
-                            <button type="button" onclick="toggleRsvp(3, this)" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-2.5 rounded-sm transition cursor-pointer">
-                                I'M IN
-                            </button>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </section>
@@ -737,28 +709,26 @@
                             </div>
                         </div>
 
-                        <!-- 3 Required Rule Checkboxes -->
+                        <!-- Terms and Conditions (version: lib/signup-handler.mjs TERMS_VERSION) -->
                         <div class="bg-card border border-gold/35 p-4 sm:p-5 space-y-3 rounded-sm">
                             <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
-                                Confirm All 3 Rules To Join
+                                Terms and Conditions
                             </p>
-                            <label class="flex items-start gap-3 text-xs sm:text-sm text-bone cursor-pointer">
-                                <input type="checkbox" id="ruleCheck1" required="" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
-                                <span><strong class="text-gold uppercase font-display tracking-wider mr-1">01.</strong> I can run a 13-minute mile or faster and will send my Strava, Apple Fitness, or Garmin screenshot.</span>
-                            </label>
-                            <label class="flex items-start gap-3 text-xs sm:text-sm text-bone cursor-pointer">
-                                <input type="checkbox" id="ruleCheck2" required="" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
-                                <span><strong class="text-gold uppercase font-display tracking-wider mr-1">02.</strong> I commit to 2 workouts per week out of my 168 hours, on my own time. A pickup game can count as one, but doesn't have to.</span>
-                            </label>
-                            <label class="flex items-start gap-3 text-xs sm:text-sm text-bone cursor-pointer">
-                                <input type="checkbox" id="ruleCheck3" required="" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
-                                <span><strong class="text-gold uppercase font-display tracking-wider mr-1">03.</strong> I want to join a no-ego brotherhood of former athletes in Mansfield and stay healthy.</span>
+                            <ol class="space-y-2 text-xs sm:text-sm text-bone">
+                                <li><strong class="text-gold uppercase font-display tracking-wider mr-1">01.</strong> This is a monthly subscription.</li>
+                                <li><strong class="text-gold uppercase font-display tracking-wider mr-1">02.</strong> 14-day refund policy: the refund window ends at the end of the next billing cycle based on your initial purchase date.</li>
+                                <li><strong class="text-gold uppercase font-display tracking-wider mr-1">03.</strong> Your subscription continues until canceled. To cancel, email us at <a id="termsCancelEmail" class="text-gold underline" href="#">the club inbox (just reply to your welcome email)</a> at least 7 days before your next billing date and it will cancel then.</li>
+                            </ol>
+                            <label class="flex items-start gap-3 text-xs sm:text-sm text-bone cursor-pointer pt-1">
+                                <input type="checkbox" id="termsCheck" required="" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
+                                <span>I agree to the Terms and Conditions.</span>
                             </label>
                         </div>
 
                         <button type="submit" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base py-4 rounded-sm transition cursor-pointer">
                             CLAIM YOUR ROSTER SPOT →
                         </button>
+                        <p id="rosterSubmitError" role="alert" hidden style="color:#fca5a5;" class="text-sm"></p>
                     </form>
                 </div>
 
@@ -819,6 +789,7 @@
                     </p>
                 </div>
             </div>
+            <a href="/about" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">ABOUT THE CLUB</a>
         </div>
     </footer>
 
@@ -890,7 +861,6 @@
 
         const DEFAULT_IMAGES = {
             rule_2_img: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80',
-            meetup_4_img: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80'
         };
 
         let isEditMode = false;
@@ -1259,28 +1229,45 @@
             };
 
             let result;
+            const submitErrorEl = document.getElementById('rosterSubmitError');
+            if (submitErrorEl) submitErrorEl.hidden = true;
+            const controller = typeof AbortController === 'function' ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
             try {
+                if (!dob) throw new Error('Enter your date of birth as DD/MM/YYYY.');
+                if (!document.getElementById('termsCheck').checked) throw new Error('Please agree to the Terms and Conditions.');
                 const response = await fetch('/api/signup', {
+                    signal: controller ? controller.signal : undefined,
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         name, phone, email, dob, quiz, competitions: tagsList,
                         requestId: rosterRequestId,
-                        rulesConfirmed: [1, 2, 3].every(i => document.getElementById(`ruleCheck${i}`).checked),
+                        termsAccepted: document.getElementById('termsCheck').checked,
                         utmSource: utmSource || 'direct',
                         utmCampaign: urlParams.get('utm_campaign') || '',
                         pageUrl: window.location.origin + window.location.pathname
                     })
                 });
-                result = await response.json();
+                const raw = await response.text();
+                try { result = JSON.parse(raw); }
+                catch { throw new Error(`Signup service error (${response.status}). Your entry is not confirmed; please retry.`); }
                 if (!response.ok || result.status !== 'ok') {
                     throw new Error(result.message || 'Your signup could not be confirmed. Please try again.');
                 }
             } catch (err) {
-                errorEl.textContent = err instanceof TypeError
+                errorEl.textContent = err && err.name === 'AbortError'
+                    ? 'Signup is taking too long. Your entry is not confirmed; please retry.'
+                    : err instanceof TypeError
                     ? 'Unable to reach signup service. Your entry is not confirmed; please retry.'
                     : err.message;
                 errorEl.hidden = false;
+                if (submitErrorEl) {
+                    submitErrorEl.textContent = errorEl.textContent;
+                    submitErrorEl.hidden = false;
+                    if (submitErrorEl.scrollIntoView) submitErrorEl.scrollIntoView({ block: 'center' });
+                }
+                if (timer) clearTimeout(timer);
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.textContent = originalBtnText;
@@ -1288,27 +1275,42 @@
                 return;
             }
 
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.textContent = originalBtnText;
-            }
-
+            if (timer) clearTimeout(timer);
             confirmedRequestId = rosterRequestId;
+            try { sessionStorage.setItem('mac_pending_signup', JSON.stringify({ requestId: rosterRequestId, firstName, email })); } catch (e) {}
             rosterRequestId = crypto.randomUUID();
             adStats.clicks += 1;
             adStats.leads.unshift(newLead);
             saveAdStats(adStats);
             updateAdStatsUI();
 
-            const qualified = result.qualified !== false;
+            if (result.checkoutUrl) {
+                // Signup row is already saved (payment_status 'pending'); now collect payment.
+                if (submitBtn) submitBtn.textContent = 'REDIRECTING TO SECURE PAYMENT...';
+                window.location.href = result.checkoutUrl;
+                return;
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalBtnText;
+            }
+            showRosterConfirmation({ firstName, email, qualified: result.qualified !== false, emailed: result.emailed, checkout: result.checkout, message: result.message });
+        }
+
+        function showRosterConfirmation({ firstName, email, qualified, emailed, checkout, message, paid }) {
             const deadline = new Date(Date.now() + 14 * 86400000)
                 .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-            document.getElementById('confirmedName').textContent = firstName;
+            document.getElementById('confirmedName').textContent = firstName || 'Athlete';
             document.getElementById('proofDeadline').textContent = deadline;
             document.getElementById('proofInstructions').hidden = !qualified;
-            document.getElementById('membershipCheckout').hidden = !(qualified && result.checkout);
+            document.getElementById('membershipCheckout').hidden = !(qualified && checkout && !paid);
             if (qualified) {
-                document.getElementById('confirmedSubtext').textContent = result.emailed === false
+                document.getElementById('confirmedSubtext').textContent = message
+                    ? message
+                    : paid
+                    ? `Payment confirmed. Check ${email || 'your inbox'}: reply to our welcome email with your sub-13:00 mile screenshot within 14 days to lock in your spot.`
+                    : emailed === false
                     ? `Saved ${email} to the club roster. Your welcome email is on its way. Reply to it with your sub-13:00 mile screenshot within 14 days to lock in your spot.`
                     : `Saved ${email} to the club roster. Check your inbox: reply to our welcome email with your sub-13:00 mile screenshot within 14 days to lock in your spot.`;
             } else {
@@ -1319,14 +1321,58 @@
 
             document.getElementById('rosterFormContainer').classList.add('hidden');
             document.getElementById('rosterConfirmationContainer').classList.remove('hidden');
-            if (qualified && typeof fetch === 'function') {
-                fetch('/assets/contact.json').then(r => r.ok ? r.json() : null).then(c => {
-                    if (!c || !c.email) return;
-                    const link = document.getElementById('proofEmailLink');
-                    link.textContent = c.email; link.href = `mailto:${c.email}`;
-                    document.getElementById('proofEmailFallback').hidden = false;
-                }).catch(() => {});
+        }
+
+        // Stripe returns here: ?checkout=success&session_id=cs_... or ?checkout=cancel
+        async function handleCheckoutReturn() {
+            const state = urlParams.get('checkout');
+            if (!state) return;
+            let pending = {};
+            try { pending = JSON.parse(sessionStorage.getItem('mac_pending_signup') || '{}'); } catch (e) {}
+            if (pending.requestId) confirmedRequestId = pending.requestId;
+            try { history.replaceState(null, '', window.location.pathname + '#roster'); } catch (e) {}
+            if (state === 'cancel') {
+                // Back to the form; reusing the saved request ID means resubmitting won't create a duplicate row.
+                if (pending.requestId) rosterRequestId = pending.requestId;
+                const msg = 'Payment not completed. Your info is saved, but your spot isn\'t active until checkout is finished. Submit again to return to secure payment.';
+                for (const id of ['rosterError', 'rosterSubmitError']) {
+                    const el = document.getElementById(id);
+                    if (el) { el.textContent = msg; el.hidden = false; }
+                }
+                const section = document.getElementById('roster');
+                if (section && section.scrollIntoView) section.scrollIntoView();
+                return;
             }
+            if (state === 'success') {
+                const sessionId = urlParams.get('session_id') || '';
+                let paid = false, data = {};
+                try {
+                    const r = await fetch(`/api/checkout-status?session_id=${encodeURIComponent(sessionId)}`);
+                    data = await r.json();
+                    paid = r.ok && data.paymentStatus === 'paid';
+                } catch (e) {}
+                showRosterConfirmation({ firstName: data.firstName || pending.firstName, email: data.email || pending.email, qualified: true,
+                    paid, checkout: !paid, message: paid ? '' : 'We could not confirm your payment yet. Refresh in a moment, or tap Start Membership to retry.' });
+                if (paid) { try { sessionStorage.removeItem('mac_pending_signup'); } catch (e) {} }
+                const section = document.getElementById('roster');
+                if (section && section.scrollIntoView) section.scrollIntoView();
+            }
+        }
+
+        function loadClubContactEmail() {
+            if (typeof fetch !== 'function') return;
+            fetch('/assets/contact.json').then(r => r.ok ? r.json() : null).then(c => {
+                if (!c || !c.email) return;
+                const link = document.getElementById('proofEmailLink');
+                link.textContent = c.email; link.href = `mailto:${c.email}`;
+                document.getElementById('proofEmailFallback').hidden = false;
+                const cancel = document.getElementById('termsCancelEmail');
+                if (cancel) { cancel.textContent = c.email; cancel.href = `mailto:${c.email}`; }
+            }).catch(() => {});
+        }
+
+        if (typeof document !== 'undefined' && document.addEventListener) {
+            document.addEventListener('DOMContentLoaded', () => { loadClubContactEmail(); handleCheckoutReturn(); });
         }
 
         let confirmedRequestId = null;

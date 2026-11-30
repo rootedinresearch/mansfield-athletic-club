@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { randomUUID } from 'node:crypto';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 
-const payload = { name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), rulesConfirmed: true, dob: '1990-05-01', quiz: { man: 'yes', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes' } };
+const payload = { name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), termsAccepted: true, dob: '1990-05-01', quiz: { man: 'yes', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes' } };
 function request(data = payload, origin = 'https://example.com') {
   return new Request('https://example.com/api/signup', { method: 'POST', headers: { origin }, body: JSON.stringify(data) });
 }
@@ -22,7 +22,7 @@ test('signup requires validated input and an acknowledged database receipt', asy
   assert.equal((await handler(new Request('https://example.com/api/signup'))).status, 405);
   assert.equal((await handler(request(payload, 'https://other.example'))).status, 403);
   assert.equal((await handler(request({ name: 'Missing fields' }))).status, 400);
-  for (const bad of [{ ...payload, requestId: 'invalid' }, { ...payload, rulesConfirmed: false }, { ...payload, email: 'invalid' }, { ...payload, dob: '' }, { ...payload, dob: '1990-02-30' }]) {
+  for (const bad of [{ ...payload, requestId: 'invalid' }, { ...payload, termsAccepted: false }, { ...payload, email: 'invalid' }, { ...payload, dob: '' }, { ...payload, dob: '1990-02-30' }]) {
     assert.equal((await handler(request(bad))).status, 400);
   }
   assert.equal(calls, 0);
@@ -63,7 +63,8 @@ test('form retains inputs and submission ID on failure, confirms only success', 
   const context = vm.createContext({ crypto: { randomUUID }, document: { getElementById: el, querySelectorAll: () => Object.entries(payload.quiz).map(([k, v]) => ({ dataset: { quiz: k }, value: v })) }, selectedSportTags: new Set(['Running']), utmSource: 'test', urlParams: new URLSearchParams(), window: { location: { origin: 'https://example.com', pathname: '/' } }, adStats: { clicks: 0, leads: [] }, saveAdStats() {}, updateAdStatsUI() {}, fetch: async (url, options) => {
     if (url === '/assets/contact.json') return { ok: false };
     assert.equal(url, '/api/signup'); attempts.push(JSON.parse(options.body));
-    return { ok: succeeded, json: async () => succeeded ? { status: 'ok', receipt: '42', qualified: true, emailed: true, checkout: false } : { status: 'error', message: 'Database write failed' } };
+    const data = succeeded ? { status: 'ok', receipt: '42', qualified: true, emailed: true, checkout: false } : { status: 'error', message: 'Database write failed' };
+    return { ok: succeeded, status: succeeded ? 200 : 503, json: async () => data, text: async () => JSON.stringify(data) };
   } });
   vm.runInContext(code, context);
   const event = { preventDefault() {}, target: { querySelector: () => button } };
@@ -76,7 +77,7 @@ test('form retains inputs and submission ID on failure, confirms only success', 
   succeeded = true;
   await context.submitRosterForm(event);
   assert.equal(attempts[0].requestId, attempts[1].requestId);
-  assert.equal(attempts[1].rulesConfirmed, true);
+  assert.equal(attempts[1].termsAccepted, true);
   assert.equal(attempts[1].dob, payload.dob);
   assert.equal(attempts[1].quiz.mile, 'yes');
   assert.equal(el('membershipCheckout').hidden, true);
@@ -111,7 +112,7 @@ test('welcome email only for new qualified signups; failures never block signup'
   let mails = 0;
   const handler = createSignupHandler(async () => ({ id: 7, inserted: true }), { afterSave: async () => { mails++; throw new Error('down'); }, checkoutEnabled: () => true });
   const ok = await (await handler(request({ ...payload, requestId: randomUUID() }))).json();
-  assert.equal(ok.status, 'ok'); assert.equal(ok.checkout, true); assert.equal(mails, 1);
+  assert.equal(ok.status, 'ok'); assert.equal(ok.checkout, false); assert.equal(mails, 1);
   const no = await (await handler(request({ ...payload, requestId: randomUUID(), quiz: { ...payload.quiz, man: 'no' } }))).json();
   assert.equal(no.qualified, false); assert.equal(no.checkout, false); assert.equal(mails, 1);
   const dup = createSignupHandler(async () => ({ id: 7, inserted: false }), { afterSave: async () => { mails++; return { sent: true }; } });
@@ -126,10 +127,12 @@ test('stripe checkout applies founding coupon, falls back when exhausted', async
     const coupon = p.get('discounts[0][coupon]');
     return { ok: !(coupon && exhausted), json: async () => ({ url: coupon ? 'https://checkout/free' : 'https://checkout/full' }) }; };
   const a = await createCheckout({ signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' }, env, fake(false));
-  assert.deepEqual(a, { url: 'https://checkout/free', foundingFreeMonth: true });
+  assert.equal(a.url, 'https://checkout/free'); assert.equal(a.foundingFreeMonth, true);
+  assert.match(calls[0].get('success_url'), /session_id=\{CHECKOUT_SESSION_ID\}/);
+  assert.match(calls[0].get('cancel_url'), /checkout=cancel/);
   assert.equal(calls[0].get('mode'), 'subscription');
   const b = await createCheckout({ signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' }, env, fake(true));
-  assert.deepEqual(b, { url: 'https://checkout/full', foundingFreeMonth: false });
+  assert.equal(b.url, 'https://checkout/full'); assert.equal(b.foundingFreeMonth, false);
 });
 
 test('quiz comes first; DOB is a DD/MM/YYYY text field converted to ISO', async () => {
@@ -142,4 +145,39 @@ test('quiz comes first; DOB is a DD/MM/YYYY text field converted to ISO', async 
   const ctx = vm.createContext({}); vm.runInContext(code, ctx);
   const input = { value: '01051990' }; ctx.formatDobInput(input); assert.equal(input.value, '01/05/1990');
   assert.equal(ctx.dobToIso('01/05/1990'), '1990-05-01'); assert.equal(ctx.dobToIso('1/5/90'), '');
+});
+
+test('qualified signup is saved as pending BEFORE redirecting to Stripe; no welcome email until paid', async () => {
+  const order = []; let mails = 0;
+  const handler = createSignupHandler(async clean => { order.push('save:' + clean.paymentStatus); assert.equal(clean.termsVersion.length > 0, true); return { id: 9, inserted: true }; },
+    { afterSave: async () => { mails++; }, checkoutEnabled: () => true, startCheckout: async (clean, id) => { order.push('checkout:' + id); return { url: 'https://checkout.stripe.com/x' }; } });
+  const body = await (await handler(request({ ...payload, requestId: randomUUID() }))).json();
+  assert.deepEqual(order, ['save:pending', 'checkout:9']);
+  assert.equal(body.checkoutUrl, 'https://checkout.stripe.com/x'); assert.equal(mails, 0);
+  const failing = createSignupHandler(async () => ({ id: 10, inserted: true }), { checkoutEnabled: () => true, startCheckout: async () => { throw new Error('stripe down'); } });
+  const f = await (await failing(request({ ...payload, requestId: randomUUID() }))).json();
+  assert.equal(f.status, 'ok'); assert.equal(f.checkout, true); assert.equal(f.checkoutUrl, undefined);
+  const noStripe = createSignupHandler(async clean => { assert.equal(clean.paymentStatus, 'none'); return 11; });
+  assert.equal((await noStripe(request({ ...payload, requestId: randomUUID() }))).status, 200);
+});
+
+test('webhook signature and paid detection', async () => {
+  const { verifyWebhook, sessionPaid } = await import('../lib/stripe-checkout.mjs');
+  const { createHmac } = await import('node:crypto');
+  const t = Math.floor(Date.now() / 1000); const body = '{"a":1}';
+  const sig = createHmac('sha256', 'whsec_x').update(`${t}.${body}`).digest('hex');
+  assert.equal(verifyWebhook(body, `t=${t},v1=${sig}`, 'whsec_x'), true);
+  assert.equal(verifyWebhook(body, `t=${t},v1=${sig}`, 'whsec_y'), false);
+  assert.equal(sessionPaid({ status: 'complete', payment_status: 'no_payment_required' }), true);
+  assert.equal(sessionPaid({ status: 'open', payment_status: 'unpaid' }), false);
+});
+
+test('terms block replaces the 3 rules and is required', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /ruleCheck|Confirm All 3 Rules/);
+  assert.match(html, /id="termsCheck" required/);
+  assert.match(html, /This is a monthly subscription\./);
+  assert.match(html, /at least 7 days before your next billing date/);
+  assert.doesNotMatch(html, /gym squad/i);
+  assert.doesNotMatch(html, /10:00|10-minute/);
 });

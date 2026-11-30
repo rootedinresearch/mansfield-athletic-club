@@ -20,7 +20,7 @@ export default {
     if (!rows[0]) return reply({ status: 'error', message: 'Signup not found.' }, 404);
     try {
       const session = await createCheckout({ signup: rows[0], origin });
-      await sql`UPDATE roster_signups SET checkout_started_at = now(), founding_free_month_offered = ${session.foundingFreeMonth} WHERE id = ${rows[0].id}`;
+      await sql`UPDATE roster_signups SET checkout_started_at = now(), stripe_checkout_session_id = ${session.id}, payment_status = CASE WHEN payment_status = 'paid' THEN payment_status ELSE 'pending' END, founding_free_month_offered = ${session.foundingFreeMonth} WHERE id = ${rows[0].id}`;
       return reply({ status: 'ok', url: session.url, foundingFreeMonth: session.foundingFreeMonth });
     } catch {
       console.error('Stripe checkout failed');
