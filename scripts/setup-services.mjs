@@ -21,6 +21,13 @@ async function setup() {
       rules_confirmed BOOLEAN NOT NULL,
       environment TEXT NOT NULL DEFAULT 'production'
     )`;
+  await sql`ALTER TABLE roster_signups
+    ADD COLUMN IF NOT EXISTS date_of_birth DATE,
+    ADD COLUMN IF NOT EXISTS quiz_answers JSONB NOT NULL DEFAULT '{}'::jsonb,
+    ADD COLUMN IF NOT EXISTS qualified BOOLEAN,
+    ADD COLUMN IF NOT EXISTS welcome_emailed_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS checkout_started_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS founding_free_month_offered BOOLEAN`;
   console.log('Neon roster_signups table ready.');
 
   const headers = { Authorization: `Bearer ${process.env.AGENTMAIL_API_KEY}`, 'Content-Type': 'application/json' };
@@ -56,7 +63,7 @@ async function setup() {
   if (typeof email !== 'string' || !email.includes('@')) throw new Error('AgentMail did not return an email address.');
   await mkdir('assets', { recursive: true });
   await writeFile('assets/contact.json', JSON.stringify({ email }) + '\n');
-  console.log(`Project inbox ready: ${email}. Automatic sending/replies disabled.`);
+  console.log(`Project inbox ready: ${email}. Welcome emails send from this inbox; members reply here with screenshots.`);
 }
 
 setup().catch(error => {

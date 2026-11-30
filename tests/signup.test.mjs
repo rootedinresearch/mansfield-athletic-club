@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { randomUUID } from 'node:crypto';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 
-const payload = { name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), rulesConfirmed: true };
+const payload = { name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), rulesConfirmed: true, dob: '1990-05-01', quiz: { man: 'yes', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes' } };
 function request(data = payload, origin = 'https://example.com') {
   return new Request('https://example.com/api/signup', { method: 'POST', headers: { origin }, body: JSON.stringify(data) });
 }
@@ -22,13 +22,13 @@ test('signup requires validated input and an acknowledged database receipt', asy
   assert.equal((await handler(new Request('https://example.com/api/signup'))).status, 405);
   assert.equal((await handler(request(payload, 'https://other.example'))).status, 403);
   assert.equal((await handler(request({ name: 'Missing fields' }))).status, 400);
-  for (const bad of [{ ...payload, requestId: 'invalid' }, { ...payload, rulesConfirmed: false }, { ...payload, email: 'invalid' }]) {
+  for (const bad of [{ ...payload, requestId: 'invalid' }, { ...payload, rulesConfirmed: false }, { ...payload, email: 'invalid' }, { ...payload, dob: '' }, { ...payload, dob: '1990-02-30' }]) {
     assert.equal((await handler(request(bad))).status, 400);
   }
   assert.equal(calls, 0);
   const response = await handler(request());
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { status: 'ok', receipt: '42' });
+  assert.deepEqual(await response.json(), { status: 'ok', receipt: '42', qualified: true, emailed: false, checkout: false });
   for (const save of [async () => null, async () => { throw new Error('Private connection info'); }]) {
     const failure = await createSignupHandler(save)(request());
     assert.equal(failure.status, 503);
@@ -50,19 +50,20 @@ test('SQL parameterization, deduplication and build schema are present', async (
 test('form retains inputs and submission ID on failure, confirms only success', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /data-carousel-pause|Pause slideshow|no-cors/);
-  const code = html.slice(html.indexOf('let rosterRequestId'), html.indexOf('function copyVerificationText'));
+  const code = html.slice(html.indexOf('let rosterRequestId'), html.indexOf('function resetRosterForm'));
   const elements = new Map();
   function el(id) {
     if (!elements.has(id)) elements.set(id, { value: '', hidden: true, checked: true, textContent: '', classList: { add() {}, remove() {} } });
     return elements.get(id);
   }
-  el('fullName').value = 'Integration Test'; el('mobileNumber').value = payload.phone; el('emailAddress').value = payload.email;
+  el('fullName').value = 'Integration Test'; el('mobileNumber').value = payload.phone; el('emailAddress').value = payload.email; el('dateOfBirth').value = payload.dob;
   const button = { textContent: 'Claim', disabled: false };
   let succeeded = false;
   const attempts = [];
-  const context = vm.createContext({ crypto: { randomUUID }, document: { getElementById: el }, selectedSportTags: new Set(['Running']), utmSource: 'test', urlParams: new URLSearchParams(), window: { location: { origin: 'https://example.com', pathname: '/' } }, adStats: { clicks: 0, leads: [] }, saveAdStats() {}, updateAdStatsUI() {}, fetch: async (url, options) => {
+  const context = vm.createContext({ crypto: { randomUUID }, document: { getElementById: el, querySelectorAll: () => Object.entries(payload.quiz).map(([k, v]) => ({ dataset: { quiz: k }, value: v })) }, selectedSportTags: new Set(['Running']), utmSource: 'test', urlParams: new URLSearchParams(), window: { location: { origin: 'https://example.com', pathname: '/' } }, adStats: { clicks: 0, leads: [] }, saveAdStats() {}, updateAdStatsUI() {}, fetch: async (url, options) => {
+    if (url === '/assets/contact.json') return { ok: false };
     assert.equal(url, '/api/signup'); attempts.push(JSON.parse(options.body));
-    return { ok: succeeded, json: async () => succeeded ? { status: 'ok', receipt: '42' } : { status: 'error', message: 'Database write failed' } };
+    return { ok: succeeded, json: async () => succeeded ? { status: 'ok', receipt: '42', qualified: true, emailed: true, checkout: false } : { status: 'error', message: 'Database write failed' } };
   } });
   vm.runInContext(code, context);
   const event = { preventDefault() {}, target: { querySelector: () => button } };
@@ -76,7 +77,57 @@ test('form retains inputs and submission ID on failure, confirms only success', 
   await context.submitRosterForm(event);
   assert.equal(attempts[0].requestId, attempts[1].requestId);
   assert.equal(attempts[1].rulesConfirmed, true);
+  assert.equal(attempts[1].dob, payload.dob);
+  assert.equal(attempts[1].quiz.mile, 'yes');
+  assert.equal(el('membershipCheckout').hidden, true);
+  assert.match(el('confirmedSubtext').textContent, /14 days/);
   assert.equal(el('rosterError').hidden, true);
   assert.equal(el('confirmedName').textContent, 'Integration');
   assert.equal(context.adStats.leads.length, 1);
+});
+
+test('quiz scoring, welcome email copy and send guard rails', async () => {
+  const { scoreQuiz } = await import('../lib/qualify.mjs');
+  const { welcomeEmail, mayEmail, sendWelcomeEmail } = await import('../lib/welcome-email.mjs');
+  const today = new Date('2026-11-30T12:00:00Z');
+  assert.equal(scoreQuiz(payload.quiz, '1990-05-01', today).qualified, true);
+  assert.deepEqual(scoreQuiz({ ...payload.quiz, mile: 'no' }, '1990-05-01', today).reasons, ['mile']);
+  assert.deepEqual(scoreQuiz(payload.quiz, '2000-01-01', today).reasons, ['age']);
+  assert.equal(scoreQuiz(payload.quiz, '1977-01-01', today).reasons.includes('age'), false);
+  const mail = welcomeEmail({ name: 'Jake Mercer', deadline: 'Monday, December 14' });
+  assert.match(mail.text, /reply to this email with your sub-13:00 mile screenshot/i);
+  assert.match(mail.text, /14 days/);
+  assert.equal(mayEmail('a@example.com', { AGENTMAIL_API_KEY: 'k' }), false);
+  assert.equal(mayEmail('a@gmail.com', {}), false);
+  assert.equal(mayEmail('a@gmail.com', { AGENTMAIL_API_KEY: 'k', WELCOME_EMAIL_ALLOWLIST: '@club.com' }), false);
+  assert.equal(mayEmail('a@club.com', { AGENTMAIL_API_KEY: 'k', WELCOME_EMAIL_ALLOWLIST: '@club.com' }), true);
+  let sent;
+  await sendWelcomeEmail({ name: 'Jake', email: 'a@club.com' }, { AGENTMAIL_API_KEY: 'k', AGENTMAIL_INBOX_ID: 'x@agentmail.to' }, async (url, opts) => { sent = { url, body: JSON.parse(opts.body) }; return { ok: true }; });
+  assert.equal(sent.url, 'https://api.agentmail.to/v0/inboxes/x%40agentmail.to/messages/send');
+  assert.deepEqual(sent.body.to, ['a@club.com']);
+});
+
+test('welcome email only for new qualified signups; failures never block signup', async () => {
+  let mails = 0;
+  const handler = createSignupHandler(async () => ({ id: 7, inserted: true }), { afterSave: async () => { mails++; throw new Error('down'); }, checkoutEnabled: () => true });
+  const ok = await (await handler(request({ ...payload, requestId: randomUUID() }))).json();
+  assert.equal(ok.status, 'ok'); assert.equal(ok.checkout, true); assert.equal(mails, 1);
+  const no = await (await handler(request({ ...payload, requestId: randomUUID(), quiz: { ...payload.quiz, man: 'no' } }))).json();
+  assert.equal(no.qualified, false); assert.equal(no.checkout, false); assert.equal(mails, 1);
+  const dup = createSignupHandler(async () => ({ id: 7, inserted: false }), { afterSave: async () => { mails++; return { sent: true }; } });
+  await dup(request()); assert.equal(mails, 1);
+});
+
+test('stripe checkout applies founding coupon, falls back when exhausted', async () => {
+  const { createCheckout } = await import('../lib/stripe-checkout.mjs');
+  const env = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', STRIPE_FOUNDING_COUPON_ID: 'FOUNDING20' };
+  const calls = [];
+  const fake = exhausted => async (url, opts) => { const p = new URLSearchParams(opts.body); calls.push(p);
+    const coupon = p.get('discounts[0][coupon]');
+    return { ok: !(coupon && exhausted), json: async () => ({ url: coupon ? 'https://checkout/free' : 'https://checkout/full' }) }; };
+  const a = await createCheckout({ signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' }, env, fake(false));
+  assert.deepEqual(a, { url: 'https://checkout/free', foundingFreeMonth: true });
+  assert.equal(calls[0].get('mode'), 'subscription');
+  const b = await createCheckout({ signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' }, env, fake(true));
+  assert.deepEqual(b, { url: 'https://checkout/full', foundingFreeMonth: false });
 });

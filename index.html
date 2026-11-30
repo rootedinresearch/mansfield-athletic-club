@@ -648,6 +648,11 @@
                             <input type="email" id="emailAddress" required="" placeholder="jake@domain.com" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
                         </div>
 
+                        <div>
+                            <label for="dateOfBirth" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Date of Birth *</label>
+                            <input type="date" id="dateOfBirth" required="" min="1920-01-01" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
+                        </div>
+
                         <!-- Selectable Sport/Workout Pills (All 15 Competitions) -->
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2">
@@ -705,6 +710,33 @@
                             </div>
                         </div>
 
+                        <!-- Qualifying Quiz (criteria live in lib/qualify.mjs) -->
+                        <div class="bg-card border border-edge p-4 sm:p-5 space-y-3 rounded-sm">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
+                                Quick Qualifier // Do You Fit The Roster?
+                            </p>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label for="quiz_man" class="text-xs sm:text-sm text-bone">This is a men's club. Are you a man?</label>
+                                <select id="quiz_man" data-quiz="man" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label for="quiz_local" class="text-xs sm:text-sm text-bone">Do you live or work in or near Mansfield (76063)?</label>
+                                <select id="quiz_local" data-quiz="local" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label for="quiz_athlete" class="text-xs sm:text-sm text-bone">Did you play competitive sports (high school, college, club, or military)?</label>
+                                <select id="quiz_athlete" data-quiz="athlete" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label for="quiz_mile" class="text-xs sm:text-sm text-bone">Can you run a mile in 13:00 or faster right now?</label>
+                                <select id="quiz_mile" data-quiz="mile" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label for="quiz_commit" class="text-xs sm:text-sm text-bone">Can you commit to 2 workouts per week?</label>
+                                <select id="quiz_commit" data-quiz="commit" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                            </div>
+                        </div>
+
                         <!-- 3 Required Rule Checkboxes -->
                         <div class="bg-card border border-gold/35 p-4 sm:p-5 space-y-3 rounded-sm">
                             <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
@@ -736,21 +768,32 @@
                         <span class="inline-block bg-gold/15 border border-gold text-gold font-display text-[11px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-sm mb-3">
                             ✓ Roster Spot Reserved
                         </span>
-                        <h3 class="font-display text-3xl sm:text-4xl font-bold uppercase text-bone">
+                        <h3 id="confirmedHeading" class="font-display text-3xl sm:text-4xl font-bold uppercase text-bone">
                             You're In, <span id="confirmedName" class="text-gold">Athlete</span>.
                         </h3>
                         <p id="confirmedSubtext" class="text-sm text-ash mt-2">
-                            Copy the SMS verification message below and text it along with your sub-13:00 mile screenshot to lock in your spot.
+                            Check your email. We just sent your welcome email.
                         </p>
                     </div>
 
-                    <div class="bg-card border border-edge p-4 space-y-3 rounded-sm">
-                        <label for="smsVerificationText" class="block text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
-                            One-Click SMS Verification Message
-                        </label>
-                        <textarea id="smsVerificationText" readonly="" rows="3" class="w-full bg-void border border-edge p-3 text-xs text-zinc-200 font-mono resize-none rounded-sm"></textarea>
-                        <button type="button" onclick="copyVerificationText()" id="copyProofBtn" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs sm:text-sm py-3.5 rounded-sm transition cursor-pointer">
-                            Copy SMS Verification Message
+                    <div id="proofInstructions" class="bg-card border border-edge p-4 sm:p-5 space-y-3 rounded-sm">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
+                            Lock In Your Spot // 14 Days
+                        </p>
+                        <ol class="space-y-2 text-xs sm:text-sm text-bone">
+                            <li><strong class="text-gold font-display tracking-wider mr-1">01.</strong> Open the welcome email from Mansfield Athletic Club (check spam or promotions).</li>
+                            <li><strong class="text-gold font-display tracking-wider mr-1">02.</strong> Reply to it with your sub-13:00 mile screenshot from Strava, Apple Fitness, or Garmin.</li>
+                            <li><strong class="text-gold font-display tracking-wider mr-1">03.</strong> Do it by <span id="proofDeadline" class="text-gold font-bold">14 days from today</span>. No screenshot, no spot.</li>
+                        </ol>
+                        <p id="proofEmailFallback" class="text-xs text-ash" hidden>Didn't get it? Email your screenshot to <a id="proofEmailLink" class="text-gold underline" href="#"></a>.</p>
+                    </div>
+
+                    <div id="membershipCheckout" class="bg-card border border-gold/35 p-4 space-y-3 rounded-sm" hidden>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Founding Member Offer</p>
+                        <p class="text-xs sm:text-sm text-bone">First 20 founding members get their first month free.</p>
+                        <p id="checkoutError" role="alert" hidden style="color:#fca5a5;"></p>
+                        <button type="button" onclick="startMembershipCheckout()" id="checkoutBtn" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs sm:text-sm py-3.5 rounded-sm transition cursor-pointer">
+                            Start Membership →
                         </button>
                     </div>
 
@@ -1190,6 +1233,9 @@
             const name = document.getElementById('fullName').value.trim();
             const phone = document.getElementById('mobileNumber').value.trim();
             const email = document.getElementById('emailAddress').value.trim();
+            const dob = document.getElementById('dateOfBirth').value;
+            const quiz = {};
+            document.querySelectorAll('[data-quiz]').forEach(q => { quiz[q.dataset.quiz] = q.value; });
             const tagsList = selectedSportTags.size > 0 ? Array.from(selectedSportTags).join(', ') : 'All Pickup Competitions';
             const firstName = name.split(' ')[0];
 
@@ -1202,12 +1248,13 @@
                 timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             };
 
+            let result;
             try {
                 const response = await fetch('/api/signup', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        name, phone, email, competitions: tagsList,
+                        name, phone, email, dob, quiz, competitions: tagsList,
                         requestId: rosterRequestId,
                         rulesConfirmed: [1, 2, 3].every(i => document.getElementById(`ruleCheck${i}`).checked),
                         utmSource: utmSource || 'direct',
@@ -1215,7 +1262,7 @@
                         pageUrl: window.location.origin + window.location.pathname
                     })
                 });
-                const result = await response.json();
+                result = await response.json();
                 if (!response.ok || result.status !== 'ok') {
                     throw new Error(result.message || 'Your signup could not be confirmed. Please try again.');
                 }
@@ -1236,39 +1283,68 @@
                 submitBtn.textContent = originalBtnText;
             }
 
+            confirmedRequestId = rosterRequestId;
             rosterRequestId = crypto.randomUUID();
             adStats.clicks += 1;
             adStats.leads.unshift(newLead);
             saveAdStats(adStats);
             updateAdStatsUI();
 
+            const qualified = result.qualified !== false;
+            const deadline = new Date(Date.now() + 14 * 86400000)
+                .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
             document.getElementById('confirmedName').textContent = firstName;
-            document.getElementById('confirmedSubtext').textContent =
-                `Saved ${phone} and ${email} to the club roster. Copy the SMS verification message below and text it with your sub-13:00 mile screenshot to lock in your spot.`;
-
-            document.getElementById('smsVerificationText').value =
-                `MANSFIELD ATHLETIC CLUB // ${name.toUpperCase()} (${phone}) | Competitions: ${tagsList}. All 3 rules confirmed — sending my sub-13:00 mile screenshot.`;
+            document.getElementById('proofDeadline').textContent = deadline;
+            document.getElementById('proofInstructions').hidden = !qualified;
+            document.getElementById('membershipCheckout').hidden = !(qualified && result.checkout);
+            if (qualified) {
+                document.getElementById('confirmedSubtext').textContent = result.emailed === false
+                    ? `Saved ${email} to the club roster. Your welcome email is on its way. Reply to it with your sub-13:00 mile screenshot within 14 days to lock in your spot.`
+                    : `Saved ${email} to the club roster. Check your inbox: reply to our welcome email with your sub-13:00 mile screenshot within 14 days to lock in your spot.`;
+            } else {
+                document.getElementById('confirmedHeading').textContent = `Thanks, ${firstName}.`;
+                document.getElementById('confirmedSubtext').textContent =
+                    `We saved your info. Based on your answers, the Founding Roster isn't the right fit right now (Mansfield-area former athletes, ages 30–49). We'll reach out if that changes.`;
+            }
 
             document.getElementById('rosterFormContainer').classList.add('hidden');
             document.getElementById('rosterConfirmationContainer').classList.remove('hidden');
+            if (qualified && typeof fetch === 'function') {
+                fetch('/assets/contact.json').then(r => r.ok ? r.json() : null).then(c => {
+                    if (!c || !c.email) return;
+                    const link = document.getElementById('proofEmailLink');
+                    link.textContent = c.email; link.href = `mailto:${c.email}`;
+                    document.getElementById('proofEmailFallback').hidden = false;
+                }).catch(() => {});
+            }
         }
 
-        function copyVerificationText() {
-            const textarea = document.getElementById('smsVerificationText');
-            textarea.select();
-            textarea.setSelectionRange(0, 99999);
+        let confirmedRequestId = null;
+
+        async function startMembershipCheckout() {
+            const btn = document.getElementById('checkoutBtn');
+            const errorEl = document.getElementById('checkoutError');
+            errorEl.hidden = true;
+            btn.disabled = true;
             try {
-                document.execCommand('copy');
-            } catch (e) {}
-            const btn = document.getElementById('copyProofBtn');
-            btn.textContent = "Copied To Clipboard ✓";
-            setTimeout(() => {
-                btn.textContent = "Copy SMS Verification Message";
-            }, 2200);
+                const response = await fetch('/api/checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ requestId: confirmedRequestId })
+                });
+                const data = await response.json();
+                if (!response.ok || !data.url) throw new Error(data.message || 'Could not start checkout.');
+                window.location.href = data.url;
+            } catch (err) {
+                errorEl.textContent = err.message || 'Could not start checkout.';
+                errorEl.hidden = false;
+                btn.disabled = false;
+            }
         }
 
         function resetRosterForm() {
             document.getElementById('rosterForm').reset();
+            document.getElementById('confirmedHeading').innerHTML = `You're In, <span id="confirmedName" class="text-gold">Athlete</span>.`;
             document.getElementById('rosterConfirmationContainer').classList.add('hidden');
             document.getElementById('rosterFormContainer').classList.remove('hidden');
         }
