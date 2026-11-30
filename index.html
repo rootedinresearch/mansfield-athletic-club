@@ -139,17 +139,6 @@
                         For Mansfield men in their 30s and 40s who miss real competition, high standards, and a vetted squad that actually shows up—without blowing up your career or family schedule.
                     </p>
 
-                    <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 mb-8">
-                        <span class="bg-card border border-gold/40 px-3.5 py-2 font-display text-xs font-bold uppercase tracking-[0.14em] text-bone rounded-sm">
-                            ◆ Sub-13:00 Mile required</span>
-                        <span class="bg-card border border-gold/40 px-3.5 py-2 font-display text-xs font-bold uppercase tracking-[0.14em] text-bone rounded-sm">
-                            ◆ 2x/Week Gym Standard
-                        </span>
-                        <span class="bg-card border border-gold/40 px-3.5 py-2 font-display text-xs font-bold uppercase tracking-[0.14em] text-bone rounded-sm">
-                            ◆ Weekend Nap-Time Windows
-                        </span>
-                    </div>
-
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
                         <a href="#roster" onclick="trackCtaClick('Hero Claim Roster Spot')" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-sm sm:text-base px-8 py-4 rounded-sm transition text-center">
                             CLAIM YOUR ROSTER SPOT
@@ -299,7 +288,7 @@
                                 Can you find time for 2 workouts per week on your own time?
                             </h3>
                             <p class="text-sm text-ash leading-relaxed">
-                                168 hours in a week. Give yourself two. Hit 24 Hour Fitness, LA Fitness, Planet Fitness, a run, or a weekend session. You're busy, not dead. We expect you to carve out time for yourself. Both workouts are on your own time, not scheduled by the club. A pickup game can count as one, but doesn't have to.</p>
+                                168 hours in a week. Give yourself two. Hit 24 Hour Fitness, LA Fitness, Planet Fitness, a run, or a weekend session. You're busy, not dead. We expect you to carve out time for yourself. A pickup game counts. If you&rsquo;re out, active, and moving twice a week, that&rsquo;s the goal &mdash; we don&rsquo;t want you sitting on your couch. It won&rsquo;t always be perfect, but the idea is you find two things to do each week, whether you work out on your own or join one of our community events. Find something to do twice.</p>
                         </div>
                         <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold mt-6 pt-4 border-t border-edge">
                             168 Hours. Give yourself Two.
@@ -598,39 +587,66 @@
                             Claim Your Roster Spot.
                         </h2>
                         <p class="text-sm text-ash mt-2">
-                            Get added to the Mansfield pin-drop text list for weekend nap-time runs, pickup competitions, and 2x/week gym accountability.
+                            Get added to the Mansfield pin-drop text list for weekend nap-time runs, pickup competitions, and getting active twice a week (a pickup game counts).
                         </p>
                     </div>
 
                     <p id="rosterError" role="alert" hidden style="color:#fca5a5; margin-bottom:16px;"></p>
                     <form id="rosterForm" onsubmit="submitRosterForm(event)" class="space-y-5">
-                        <!-- Qualifying Quiz (criteria live in lib/qualify.mjs) -->
-                        <div class="bg-card border border-edge p-4 sm:p-5 space-y-3 rounded-sm">
-                            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
-                                Quick Qualifier // Do You Fit The Roster?
-                            </p>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label for="quiz_man" class="text-xs sm:text-sm text-bone">This is a men's club. Are you a man?</label>
-                                <select id="quiz_man" data-quiz="man" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                        <!-- Qualifying Quiz (criteria live in lib/qualify.mjs; questions mirrored in data-question below) -->
+                        <style>
+                            .quiz-dot { width: 22px; height: 4px; background: #232329; border-radius: 2px; transition: background .25s ease, width .25s ease; }
+                            .quiz-dot.is-done { background: #D9A441; }
+                            .quiz-dot.is-current { background: #F5B841; width: 34px; }
+                            .quiz-stage { transition: opacity .22s ease, transform .22s ease; }
+                            .quiz-stage.is-leaving { opacity: 0; transform: translateX(-14px); }
+                            .quiz-stage.is-entering { opacity: 0; transform: translateX(14px); }
+                            .quiz-btn { transition: background .15s ease, color .15s ease, border-color .15s ease, transform .1s ease; }
+                            .quiz-btn:active { transform: scale(.98); }
+                            .quiz-btn[aria-pressed="true"] { background: #D9A441; color: #08080A; border-color: #D9A441; }
+                            .quiz-btn:focus-visible { outline: 2px solid #F5B841; outline-offset: 2px; }
+                            @media (prefers-reduced-motion: reduce) { .quiz-stage, .quiz-dot, .quiz-btn { transition: none; } }
+                        </style>
+                        <div id="quizCard" class="bg-card border border-gold/35 p-5 sm:p-7 rounded-sm" tabindex="-1">
+                            <input type="hidden" id="quiz_man" data-quiz="man" data-question="This is a men's club. Are you a man?" value="">
+                            <input type="hidden" id="quiz_local" data-quiz="local" data-question="Do you live or work in or near Mansfield (76063)?" value="">
+                            <input type="hidden" id="quiz_athlete" data-quiz="athlete" data-question="Did you play competitive sports (high school, college, club, or military)?" value="">
+                            <input type="hidden" id="quiz_mile" data-quiz="mile" data-question="Can you run a mile in 13:00 or faster right now?" value="">
+                            <input type="hidden" id="quiz_commit" data-quiz="commit" data-question="Can you get out and be active twice a week? (A pickup game counts.)" value="">
+                            <input type="hidden" id="quiz_afford" data-quiz="afford" data-question="Can you afford $7.99 per month to be a part of this community?" value="">
+                            <div class="flex items-center justify-between gap-3 mb-5">
+                                <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
+                                    Quick Qualifier // Do You Fit The Roster?
+                                </p>
+                                <span id="quizCounter" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash shrink-0">1 / 6</span>
                             </div>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label for="quiz_local" class="text-xs sm:text-sm text-bone">Do you live or work in or near Mansfield (76063)?</label>
-                                <select id="quiz_local" data-quiz="local" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                            <div class="flex items-center gap-1.5 mb-6" aria-hidden="true"><span class="quiz-dot" data-dot="0"></span><span class="quiz-dot" data-dot="1"></span><span class="quiz-dot" data-dot="2"></span><span class="quiz-dot" data-dot="3"></span><span class="quiz-dot" data-dot="4"></span><span class="quiz-dot" data-dot="5"></span></div>
+                            <div id="quizStage" class="quiz-stage" aria-live="polite">
+                                <h3 id="quizQuestion" class="font-display text-2xl sm:text-3xl font-bold uppercase text-bone leading-tight min-h-[4.5rem] sm:min-h-[5rem]"></h3>
+                                <div class="grid grid-cols-2 gap-3 mt-6" role="group" aria-labelledby="quizQuestion">
+                                    <button type="button" class="quiz-btn bg-void border border-edge hover:border-gold text-bone font-display text-xl sm:text-2xl font-bold uppercase tracking-[0.14em] py-5 sm:py-6 rounded-sm cursor-pointer" data-answer="yes" onclick="answerQuiz('yes')" aria-pressed="false">Yes</button>
+                                    <button type="button" class="quiz-btn bg-void border border-edge hover:border-gold text-bone font-display text-xl sm:text-2xl font-bold uppercase tracking-[0.14em] py-5 sm:py-6 rounded-sm cursor-pointer" data-answer="no" onclick="answerQuiz('no')" aria-pressed="false">No</button>
+                                </div>
+                                <div class="flex items-center justify-between mt-5">
+                                    <button type="button" id="quizBack" onclick="quizBack()" class="text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold cursor-pointer disabled:opacity-30" disabled>← Back</button>
+                                    <span class="text-[11px] text-ash">Tap an answer or press Y / N</span>
+                                </div>
                             </div>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label for="quiz_athlete" class="text-xs sm:text-sm text-bone">Did you play competitive sports (high school, college, club, or military)?</label>
-                                <select id="quiz_athlete" data-quiz="athlete" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                            <div id="quizPass" class="quiz-stage text-center py-4" hidden>
+                                <span class="inline-block bg-gold/15 border border-gold text-gold font-display text-[11px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-sm mb-3">✓ All 6 Cleared</span>
+                                <h3 class="font-display text-3xl sm:text-4xl font-bold uppercase text-bone">Congratulations, <span class="text-gold">you qualify!</span></h3>
+                                <p class="text-sm text-ash mt-2">Now lock in your contact info to claim your Founding Roster spot.</p>
+                                <button type="button" id="quizContinue" onclick="continueToContact()" class="mt-5 w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base py-4 rounded-sm transition cursor-pointer">Continue →</button>
+                                <button type="button" onclick="restartQuiz()" class="mt-3 text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold underline underline-offset-4 cursor-pointer">Change my answers</button>
                             </div>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label for="quiz_mile" class="text-xs sm:text-sm text-bone">Can you run a mile in 13:00 or faster right now?</label>
-                                <select id="quiz_mile" data-quiz="mile" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
-                            </div>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label for="quiz_commit" class="text-xs sm:text-sm text-bone">Can you commit to 2 workouts per week on your own time? (A pickup game can count as one.)</label>
-                                <select id="quiz_commit" data-quiz="commit" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                            <div id="quizFail" class="quiz-stage text-center py-4" hidden>
+                                <h3 class="font-display text-2xl sm:text-3xl font-bold uppercase text-bone">Thanks for your interest.</h3>
+                                <p class="text-sm text-ash mt-2">Based on your answers, the Founding Roster isn't the right fit right now (Mansfield-area former athletes, ages 30–49). We'll reach out if that changes.</p>
+                                <button type="button" onclick="restartQuiz()" class="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold underline underline-offset-4 cursor-pointer">Change my answers</button>
                             </div>
                         </div>
 
+                        <div id="contactStep" class="space-y-5" hidden>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="fullName" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Full Name *</label>
@@ -717,7 +733,7 @@
                             <ol class="space-y-2 text-xs sm:text-sm text-bone">
                                 <li><strong class="text-gold uppercase font-display tracking-wider mr-1">01.</strong> This is a monthly subscription.</li>
                                 <li><strong class="text-gold uppercase font-display tracking-wider mr-1">02.</strong> 14-day refund policy: the refund window ends at the end of the next billing cycle based on your initial purchase date.</li>
-                                <li><strong class="text-gold uppercase font-display tracking-wider mr-1">03.</strong> Your subscription continues until canceled. To cancel, email us at <a id="termsCancelEmail" class="text-gold underline" href="#">the club inbox (just reply to your welcome email)</a> at least 7 days before your next billing date and it will cancel then.</li>
+                                <li><strong class="text-gold uppercase font-display tracking-wider mr-1">03.</strong> Your subscription continues until canceled. To cancel, email us at <a id="termsCancelEmail" class="text-gold underline" href="mailto:mansfield-athletic-club-76063@agentmail.to?subject=Cancel%20my%20membership">mansfield-athletic-club-76063@agentmail.to</a> at least 7 days before your next billing date and it will cancel then.</li>
                             </ol>
                             <label class="flex items-start gap-3 text-xs sm:text-sm text-bone cursor-pointer pt-1">
                                 <input type="checkbox" id="termsCheck" required="" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
@@ -729,6 +745,7 @@
                             CLAIM YOUR ROSTER SPOT →
                         </button>
                         <p id="rosterSubmitError" role="alert" hidden style="color:#fca5a5;" class="text-sm"></p>
+                        </div>
                     </form>
                 </div>
 
@@ -789,7 +806,11 @@
                     </p>
                 </div>
             </div>
-            <a href="/about" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">ABOUT THE CLUB</a>
+            <nav class="flex flex-wrap items-center gap-5" aria-label="Footer">
+                <a href="/about" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">ABOUT THE CLUB</a>
+                <a href="/contact" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">CONTACT US</a>
+                <a href="/cancel" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">CANCEL MEMBERSHIP</a>
+            </nav>
         </div>
     </footer>
 
@@ -1187,6 +1208,95 @@
             document.getElementById('selectedCountLabel').textContent = `${selectedSportTags.size} Selected`;
         }
 
+        // ---- Qualifier quiz (one question at a time) ----
+        const QUIZ_INPUTS = () => Array.from(document.querySelectorAll('[data-quiz]'));
+        let quizIndex = 0;
+
+        function renderQuiz(direction) {
+            const inputs = QUIZ_INPUTS();
+            const stage = document.getElementById('quizStage');
+            const draw = () => {
+                const input = inputs[quizIndex];
+                document.getElementById('quizQuestion').textContent = input.dataset.question;
+                document.getElementById('quizCounter').textContent = `${quizIndex + 1} / ${inputs.length}`;
+                stage.querySelectorAll('.quiz-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.answer === input.value)));
+                document.getElementById('quizBack').disabled = quizIndex === 0;
+                document.querySelectorAll('[data-dot]').forEach(dot => {
+                    const n = Number(dot.dataset.dot);
+                    dot.classList.toggle('is-done', n < quizIndex);
+                    dot.classList.toggle('is-current', n === quizIndex);
+                });
+            };
+            if (!direction) { draw(); return; }
+            stage.classList.add('is-leaving');
+            setTimeout(() => {
+                draw();
+                stage.classList.remove('is-leaving');
+                stage.classList.add('is-entering');
+                requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('is-entering')));
+            }, 180);
+        }
+
+        function quizQualified() {
+            return QUIZ_INPUTS().every(input => input.value === 'yes');
+        }
+
+        function answerQuiz(answer) {
+            const inputs = QUIZ_INPUTS();
+            inputs[quizIndex].value = answer;
+            document.querySelectorAll('#quizStage .quiz-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.answer === answer)));
+            setTimeout(() => {
+                if (quizIndex < inputs.length - 1) { quizIndex += 1; renderQuiz(1); return; }
+                showQuizResult();
+            }, 220);
+        }
+
+        function showQuizResult() {
+            document.querySelectorAll('[data-dot]').forEach(dot => { dot.classList.add('is-done'); dot.classList.remove('is-current'); });
+            document.getElementById('quizStage').hidden = true;
+            const pass = quizQualified();
+            document.getElementById('quizPass').hidden = !pass;
+            document.getElementById('quizFail').hidden = pass;
+            document.getElementById('quizCounter').textContent = pass ? 'Qualified' : 'Not a fit';
+            const focusEl = pass ? document.getElementById('quizContinue') : document.getElementById('quizFail');
+            if (focusEl && focusEl.focus) focusEl.focus();
+        }
+
+        function quizBack() {
+            if (quizIndex > 0) { quizIndex -= 1; renderQuiz(-1); }
+        }
+
+        function restartQuiz() {
+            quizIndex = 0;
+            document.getElementById('quizPass').hidden = true;
+            document.getElementById('quizFail').hidden = true;
+            document.getElementById('quizStage').hidden = false;
+            document.getElementById('contactStep').hidden = true;
+            renderQuiz();
+        }
+
+        function continueToContact() {
+            if (!quizQualified()) return;
+            document.getElementById('contactStep').hidden = false;
+            document.getElementById('quizPass').hidden = true;
+            document.getElementById('quizCard').classList.add('hidden');
+            const first = document.getElementById('fullName');
+            if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); first.focus({ preventScroll: true }); }
+        }
+
+        if (typeof document !== 'undefined' && document.addEventListener) {
+            document.addEventListener('DOMContentLoaded', () => { if (document.getElementById('quizStage')) renderQuiz(); });
+            document.addEventListener('keydown', e => {
+                const stage = document.getElementById('quizStage');
+                if (!stage || stage.hidden || document.getElementById('quizCard').classList.contains('hidden')) return;
+                if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target && e.target.tagName) || '')) return;
+                const card = document.getElementById('quizCard').getBoundingClientRect();
+                if (card.bottom < 0 || card.top > window.innerHeight) return;
+                if (e.key === 'y' || e.key === 'Y') answerQuiz('yes');
+                if (e.key === 'n' || e.key === 'N') answerQuiz('no');
+            });
+        }
+
         function formatDobInput(input) {
             const d = input.value.replace(/\D/g, '').slice(0, 8);
             input.value = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
@@ -1234,6 +1344,7 @@
             const controller = typeof AbortController === 'function' ? new AbortController() : null;
             const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
             try {
+                if (Object.values(quiz).some(v => v !== 'yes' && v !== 'no')) throw new Error('Please answer all 6 qualifier questions.');
                 if (!dob) throw new Error('Enter your date of birth as DD/MM/YYYY.');
                 if (!document.getElementById('termsCheck').checked) throw new Error('Please agree to the Terms and Conditions.');
                 const response = await fetch('/api/signup', {
@@ -1367,7 +1478,7 @@
                 link.textContent = c.email; link.href = `mailto:${c.email}`;
                 document.getElementById('proofEmailFallback').hidden = false;
                 const cancel = document.getElementById('termsCancelEmail');
-                if (cancel) { cancel.textContent = c.email; cancel.href = `mailto:${c.email}`; }
+                if (cancel) { cancel.textContent = c.email; cancel.href = `mailto:${c.email}?subject=Cancel%20my%20membership`; }
             }).catch(() => {});
         }
 
@@ -1403,6 +1514,9 @@
             document.getElementById('confirmedHeading').innerHTML = `You're In, <span id="confirmedName" class="text-gold">Athlete</span>.`;
             document.getElementById('rosterConfirmationContainer').classList.add('hidden');
             document.getElementById('rosterFormContainer').classList.remove('hidden');
+            QUIZ_INPUTS().forEach(input => { input.value = ''; });
+            document.getElementById('quizCard').classList.remove('hidden');
+            restartQuiz();
         }
 
         function updateAdStatsUI() {

@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { randomUUID } from 'node:crypto';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 
-const payload = { name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), termsAccepted: true, dob: '1990-05-01', quiz: { man: 'yes', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes' } };
+const payload = { name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), termsAccepted: true, dob: '1990-05-01', quiz: { man: 'yes', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
 function request(data = payload, origin = 'https://example.com') {
   return new Request('https://example.com/api/signup', { method: 'POST', headers: { origin }, body: JSON.stringify(data) });
 }
@@ -180,4 +180,25 @@ test('terms block replaces the 3 rules and is required', async () => {
   assert.match(html, /at least 7 days before your next billing date/);
   assert.doesNotMatch(html, /gym squad/i);
   assert.doesNotMatch(html, /10:00|10-minute/);
+});
+
+test('6-question tap quiz, cancel/contact pages, workouts messaging', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const { QUIZ, scoreQuiz } = await import('../lib/qualify.mjs');
+  assert.equal(QUIZ.length, 6);
+  assert.deepEqual(scoreQuiz({ ...payload.quiz, afford: 'no' }, '1990-05-01', new Date('2026-11-30')).reasons, ['afford']);
+  assert.doesNotMatch(html, /<select/);
+  for (const q of QUIZ) assert.match(html, new RegExp(`id="quiz_${q.id}"`));
+  assert.match(html, /Congratulations, <span class="text-gold">you qualify!<\/span>/);
+  assert.match(html, /A pickup game counts\./);
+  const { welcomeEmail } = await import('../lib/welcome-email.mjs');
+  const mail = welcomeEmail({ name: 'Greg', deadline: 'x' });
+  assert.match(mail.text, /A pickup game counts\./); assert.match(mail.html, /A pickup game counts\./);
+  for (const page of ['cancel', 'contact', 'about']) {
+    const p = await readFile(new URL(`../${page}.html`, import.meta.url), 'utf8');
+    assert.match(p, /href="\/cancel"/); assert.match(p, /href="\/contact"/);
+  }
+  const cancel = await readFile(new URL('../cancel.html', import.meta.url), 'utf8');
+  assert.match(cancel, /mailto:mansfield-athletic-club-76063@agentmail\.to\?subject=Cancel%20my%20membership/);
+  assert.match(cancel, /end of your current billing cycle/);
 });
