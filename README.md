@@ -13,20 +13,21 @@
 5. The supplied public Web App URL is configured in `index.html` as `GOOGLE_SHEET_WEBHOOK_URL`. If you replace the Apps Script deployment, update that constant with its public `/exec` URL (not the editor's `/dev` test URL). Never put Google credentials or tokens in the HTML.
 6. Merge the site change to `main` to deploy it. Submit one clearly labeled test signup from the website and confirm that the row appears in **Founding Roster** before sending real traffic.
 
-The frontend currently uses a `no-cors` request and cannot read the receiver's response. Its confirmation screen alone is not proof of Google Sheets delivery; verify the test row in the sheet. The on-page ad stats are browser-local, not shared analytics. The public receiver has basic input checks, formula escaping, and a write lock but no spam prevention; Apps Script quotas still apply.
+The frontend currently uses a `no-cors` request and cannot read the receiver's response. Its confirmation screen alone is not proof of Google Sheets delivery; verify the test row in the sheet. The footer Ad Test Stats link is removed; the remaining local stats code is not shared analytics. The public receiver has basic input checks, formula escaping, and a write lock but no spam prevention; Apps Script quotas still apply.
 
 ## 2. Activity images
 
-The five-slide hero carousel uses the supplied images in `assets/`, in order:
+The six-slide hero carousel uses the supplied images in `assets/`, in order:
 1. `park running.jpg` — trail running; also used on the running membership/meetup cards.
 2. `3v3 basketball.jpg` — outdoor basketball; also used on the brotherhood and basketball meetup cards.
 3. `sand volleyball.jpg` — sand volleyball.
 4. `ultimate frisbee.jpg` — ultimate frisbee.
 5. `cedar hill 3.jpg` — weighted-vest rucking; also used on the Cedar Hill Ridge Ruck card.
+6. `baseball.jpg` — softball; removed from the lineup card.
 
-`baseball.jpg` appears in the Softball lineup card. All six images are served from this repository; spaces in URLs are percent-encoded. Replaced image slots do not hydrate old saved image overrides, so returning browsers see the supplied images. These images are user-provided illustrations; no claim is made that they depict actual club members or a verified location.
+All six images are served from this repository; spaces in URLs are percent-encoded. Replaced image slots do not hydrate old saved image overrides, so returning browsers see the supplied images. These images are user-provided illustrations; no claim is made that they depict actual club members or a verified location.
 
-The carousel keeps previous/next, direct selection, and pause/play controls. It advances every six seconds, pauses on hover/focus or a hidden tab, and starts paused for reduced-motion preferences. Manual selection pauses playback. The remaining gym photos are unchanged.
+The carousel keeps previous/next and pause/play controls, without numbered selectors. It advances every six seconds, pauses on hover/focus or a hidden tab, and starts paused for reduced-motion preferences. Manual navigation pauses playback. The remaining gym photos are unchanged.
 
 ## 3. Push to GitHub & Deploy on Vercel
 1. Create a new GitHub repository (e.g., `mansfield-athletic-club`) and upload `index.html`, `vercel.json`, and `images/` (if used).
