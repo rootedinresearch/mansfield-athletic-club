@@ -3,7 +3,6 @@
   if (!carousel) return;
 
   const slides = Array.from(carousel.querySelectorAll('.hero-slide'));
-  const pauseButton = carousel.querySelector('[data-carousel-pause]');
   const status = carousel.querySelector('.hero-carousel-status');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0;
@@ -18,7 +17,6 @@
     if (!paused && !hovering && !focused && !document.hidden) {
       timer = window.setInterval(() => show(index + 1, false), 6000);
     }
-    pauseButton.textContent = paused ? 'Play slideshow' : 'Pause slideshow';
     carousel.querySelector('.hero-carousel-photos').setAttribute('aria-live', paused ? 'polite' : 'off');
   }
 
@@ -26,7 +24,6 @@
     index = (next + slides.length) % slides.length;
     slides.forEach((slide, i) => { slide.hidden = i !== index; });
     if (manual) {
-      paused = true;
       status.textContent = slides[index].getAttribute('aria-label');
       schedule();
     }
@@ -34,7 +31,14 @@
 
   carousel.querySelector('[data-carousel-prev]').addEventListener('click', () => show(index - 1, true));
   carousel.querySelector('[data-carousel-next]').addEventListener('click', () => show(index + 1, true));
-  pauseButton.addEventListener('click', () => { paused = !paused; schedule(); });
+  carousel.addEventListener('keydown', event => {
+    if (event.code === 'Space' && event.target === carousel) {
+      event.preventDefault();
+      paused = !paused;
+      status.textContent = paused ? 'Automatic cycling paused.' : 'Automatic cycling enabled.';
+      schedule();
+    }
+  });
   carousel.addEventListener('mouseenter', () => { hovering = true; schedule(); });
   carousel.addEventListener('mouseleave', () => { hovering = false; schedule(); });
   carousel.addEventListener('focusin', () => { focused = true; schedule(); });
