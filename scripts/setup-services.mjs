@@ -1,0 +1,67 @@
+import { neon } from '@neondatabase/serverless';
+import { mkdir, writeFile } from 'node:fs/promises';
+
+async function setup() {
+  if (!process.env.DATABASE_URL || !process.env.AGENTMAIL_API_KEY) {
+    throw new Error('Connect Neon and AgentMail before building.');
+  }
+  const sql = neon(process.env.DATABASE_URL);
+  await sql`
+    CREATE TABLE IF NOT EXISTS roster_signups (
+      id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      request_id UUID NOT NULL UNIQUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      full_name TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      email TEXT NOT NULL,
+      competitions TEXT NOT NULL,
+      utm_source TEXT NOT NULL DEFAULT 'direct',
+      utm_campaign TEXT NOT NULL DEFAULT '',
+      page_url TEXT NOT NULL DEFAULT '',
+      rules_confirmed BOOLEAN NOT NULL,
+      environment TEXT NOT NULL DEFAULT 'production'
+    )`;
+  console.log('Neon roster_signups table ready.');
+
+  const headers = { Authorization: `Bearer ${process.env.AGENTMAIL_API_KEY}`, 'Content-Type': 'application/json' };
+  const clientId = 'mansfield-athletic-club-primary-v1';
+  async function findInbox() {
+    let pageToken;
+    do {
+      const url = new URL('https://api.agentmail.to/v0/inboxes');
+      if (pageToken) url.searchParams.set('page_token', pageToken);
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
+      if (!response.ok) throw new Error(`AgentMail list failed (${response.status}).`);
+      const page = await response.json();
+      const match = page.inboxes?.find(inbox => inbox.client_id === clientId);
+      if (match) return match;
+      pageToken = page.next_page_token;
+    } while (pageToken);
+    return null;
+  }
+  let inbox = await findInbox();
+  if (!inbox) {
+    const response = await fetch('https://api.agentmail.to/v0/inboxes', {
+      method: 'POST', headers, signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({ username: 'mansfield-athletic-club-76063', display_name: 'Mansfield Athletic Club', client_id: clientId }),
+    });
+    if (response.ok) inbox = await response.json();
+    else {
+      // A concurrent deployment may have provisioned the same client ID.
+      inbox = await findInbox();
+      if (!inbox) throw new Error(`AgentMail inbox creation failed (${response.status}).`);
+    }
+  }
+  const email = inbox.email || inbox.inbox_id;
+  if (typeof email !== 'string' || !email.includes('@')) throw new Error('AgentMail did not return an email address.');
+  await mkdir('assets', { recursive: true });
+  await writeFile('assets/contact.json', JSON.stringify({ email }) + '\n');
+  console.log(`Project inbox ready: ${email}. Automatic sending/replies disabled.`);
+}
+
+setup().catch(error => {
+  // Never print provider errors that could contain connection strings or keys.
+  const safe = /^(Connect |AgentMail |Project inbox)/.test(error.message) ? error.message : 'Service initialization failed; check provider connection and permissions.';
+  console.error(safe);
+  process.exitCode = 1;
+});

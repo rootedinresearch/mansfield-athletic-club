@@ -1,19 +1,19 @@
 # Mansfield Athletic Club (76063) — Vercel + GitHub Deployment Package
 
 ## Included Files
-- `index.html`: Production-ready landing page with sandbox preview scripts stripped out and a response-checked `/api/signup` endpoint for the Founding Roster form.
-- `google-apps-script.gs`: Ready-to-deploy Google Apps Script webhook that logs every Facebook ad signup (`?utm_source=facebook`) directly into a Google Sheet tab named `Founding Roster`.
+- `index.html`: Production-ready landing page with sandbox preview scripts stripped out and a database-backed `/api/signup` endpoint for the Founding Roster form.
+- `google-apps-script.gs`: Legacy Google receiver, no longer used.
 - `vercel.json`: Static hosting configuration for Vercel.
 
-## 1. Connect the Google Sheet Lead Webhook (2 Minutes)
-1. Create a new Google Sheet (e.g., **Mansfield Athletic Club — Founding Roster**). Keep the sheet private.
-2. Open **Extensions -> Apps Script**, replace the default code with the contents of `google-apps-script.gs`, and save.
-3. Select `setup` in the function selector and click **Run**. Review and approve the Google authorization request. This stores the spreadsheet ID for web-app requests and creates the **Founding Roster** tab. Do not run `doPost` manually.
-4. Click **Deploy -> New deployment**, choose **Web app**, set **Execute as** to `Me` and **Who has access** to `Anyone`, and click **Deploy**. This makes the signup receiver public, not the spreadsheet contents; anonymous callers can submit rows.
-5. The supplied public Web App URL is configured in `api/signup.mjs`. If you replace the Apps Script deployment, update the receiver constant with its public `/exec` URL (not the editor's `/dev` test URL). Never put Google credentials or tokens in the HTML.
-6. Merge the site change to `main` to deploy it. Submit one clearly labeled test signup from the website and confirm that the row appears in **Founding Roster** before sending real traffic.
+## 1. Signup database and project inbox
 
-The frontend posts to the same-origin Vercel Function `/api/signup`, which forwards to Apps Script and reads its JSON response after redirects. Success is shown only for `{status:"ok"}`. Google access, deployment, write, and network failures return a visible error and preserve the form instead of silently confirming a local-only signup. Do not log submitted contact data. The handler strips query parameters from the recorded page URL and never returns Google's HTML/error details. A timeout is ambiguous: check the sheet before resubmitting. Google authorization, `setup()`, and web-app deployment still require the sheet owner's account. The first successful test row must be confirmed in the private sheet. The footer Ad Test Stats link is removed; the remaining local stats code is not shared analytics. The public receiver has basic input checks, formula escaping, and a write lock but no spam prevention; Apps Script quotas still apply.
+Neon Free stores roster entries. AgentMail Free provides a project inbox; sending, notifications, and automatic replies are intentionally disabled. Integrations inject `DATABASE_URL` and `AGENTMAIL_API_KEY` on Vercel. Never place these in browser code or Git.
+
+`npm run vercel-build` creates the `roster_signups` table if absent, finds or creates the named AgentMail inbox using a stable client ID, and writes only its public email address to generated `assets/contact.json`. It fails rather than publishing a deployment without a working schema/inbox. Preview and production database connections are provided by Neon; rows include an environment marker. Preview verification writes sample rows only.
+
+The same-origin `/api/signup` validates required fields, email format, membership-rule confirmation, and a UUID submission ID. Parameterized inserts return a receipt only after Neon acknowledges the write. Repeated requests with the same ID return the existing receipt without duplicating the signup. Query parameters are stripped from page URLs. No public roster-read endpoint is exposed; browse the table through your authenticated Neon/Vercel database console. Database credentials stay server-only. This endpoint has basic validation, not full bot protection; add rate limiting/CAPTCHA before large ad campaigns.
+
+Google Sheets is no longer called. `google-apps-script.gs` remains only as a legacy file; no existing Google data is migrated or deleted. The existing form's device-local stats are not a shared roster.
 
 ## 2. Activity images
 
@@ -36,4 +36,4 @@ The carousel keeps previous/next controls, without numbered selectors or a visib
 4. Point your Facebook ads to `https://<your-vercel-domain>/?utm_source=facebook&utm_campaign=launch_76063`.
 
 ## Checks
-Run `node --test tests/signup.test.mjs`. Receiver tests mock Google responses; they do not replace a live signup test.
+Run `node --test tests/signup.test.mjs`. Unit tests mock database writes; a deployed preview submission verifies the real database.

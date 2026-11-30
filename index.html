@@ -1174,6 +1174,8 @@
             document.getElementById('selectedCountLabel').textContent = `${selectedSportTags.size} Selected`;
         }
 
+        let rosterRequestId = crypto.randomUUID();
+
         async function submitRosterForm(event) {
             event.preventDefault();
             const submitBtn = event.target.querySelector('button[type="submit"]');
@@ -1206,6 +1208,8 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         name, phone, email, competitions: tagsList,
+                        requestId: rosterRequestId,
+                        rulesConfirmed: [1, 2, 3].every(i => document.getElementById(`ruleCheck${i}`).checked),
                         utmSource: utmSource || 'direct',
                         utmCampaign: urlParams.get('utm_campaign') || '',
                         pageUrl: window.location.origin + window.location.pathname
@@ -1213,11 +1217,11 @@
                 });
                 const result = await response.json();
                 if (!response.ok || result.status !== 'ok') {
-                    throw new Error(result.message || 'Your signup could not be confirmed. Please contact the organizer.');
+                    throw new Error(result.message || 'Your signup could not be confirmed. Please try again.');
                 }
             } catch (err) {
                 errorEl.textContent = err instanceof TypeError
-                    ? 'Unable to reach signup service. Your entry is not confirmed; check with the organizer before retrying.'
+                    ? 'Unable to reach signup service. Your entry is not confirmed; please retry.'
                     : err.message;
                 errorEl.hidden = false;
                 if (submitBtn) {
@@ -1232,6 +1236,7 @@
                 submitBtn.textContent = originalBtnText;
             }
 
+            rosterRequestId = crypto.randomUUID();
             adStats.clicks += 1;
             adStats.leads.unshift(newLead);
             saveAdStats(adStats);
@@ -1239,7 +1244,7 @@
 
             document.getElementById('confirmedName').textContent = firstName;
             document.getElementById('confirmedSubtext').textContent =
-                `Logged ${phone} and ${email}. Copy the SMS verification message below and text it with your sub-13:00 mile screenshot to lock in your spot.`;
+                `Saved ${phone} and ${email} to the club roster. Copy the SMS verification message below and text it with your sub-13:00 mile screenshot to lock in your spot.`;
 
             document.getElementById('smsVerificationText').value =
                 `MANSFIELD ATHLETIC CLUB // ${name.toUpperCase()} (${phone}) | Competitions: ${tagsList}. All 3 rules confirmed — sending my sub-13:00 mile screenshot.`;
