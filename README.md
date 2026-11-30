@@ -13,22 +13,21 @@
 5. The supplied public Web App URL is configured in `index.html` as `GOOGLE_SHEET_WEBHOOK_URL`. If you replace the Apps Script deployment, update that constant with its public `/exec` URL (not the editor's `/dev` test URL). Never put Google credentials or tokens in the HTML.
 6. Merge the site change to `main` to deploy it. Submit one clearly labeled test signup from the website and confirm that the row appears in **Founding Roster** before sending real traffic.
 
-The frontend currently uses a `no-cors` request and cannot read the receiver's response. Its confirmation screen alone is not proof of Google Sheets delivery; verify the test row in the sheet. The on-page ad stats are browser-local, not shared analytics. The public receiver has basic input checks, formula escaping, and a write lock but no spam prevention; Apps Script quotas still apply.
+The frontend currently uses a `no-cors` request and cannot read the receiver's response. Its confirmation screen alone is not proof of Google Sheets delivery; verify the test row in the sheet. The footer Ad Test Stats link is removed; the remaining local stats code is not shared analytics. The public receiver has basic input checks, formula escaping, and a write lock but no spam prevention; Apps Script quotas still apply.
 
-## 2. Activity carousel and stock-photo preview
+## 2. Activity images
 
-The hero has five slides with previous/next, direct slide selection, and play/pause controls. It advances every six seconds, pauses on hover/focus or a hidden tab, and starts paused for reduced-motion preferences. Manual slide selection pauses playback. `assets/carousel.js` and `assets/carousel.css` require no build step.
+The six-slide hero carousel uses the supplied images in `assets/`, in order:
+1. `park running.jpg` — trail running; also used on the running membership/meetup cards.
+2. `3v3 basketball.jpg` — outdoor basketball; also used on the brotherhood and basketball meetup cards.
+3. `sand volleyball.jpg` — sand volleyball.
+4. `ultimate frisbee.jpg` — ultimate frisbee.
+5. `cedar hill 3.jpg` — weighted-vest rucking; also used on the Cedar Hill Ridge Ruck card.
+6. `baseball.jpg` — softball; removed from the lineup card.
 
-These are **illustrative stock photos**, not club members or photos of Mansfield events. The preview approximates the requested activities; ages 35–45, exact team sizes, cedar species, and weighted vests are not verified. The wooded-trail image replaces the mountain scene but does not depict a verified Cedar Hill weighted-vest session. Replace these with approved custom photos for the precise brief.
+All six images are served from this repository; spaces in URLs are percent-encoded. Replaced image slots do not hydrate old saved image overrides, so returning browsers see the supplied images. These images are user-provided illustrations; no claim is made that they depict actual club members or a verified location.
 
-Photo sources ([Pexels license](https://www.pexels.com/license/)):
-- Trail running: [RUN 4 FFWPU](https://www.pexels.com/photo/men-running-on-a-trail-at-a-marathon-race-18408908/).
-- Outdoor basketball: [PNW Production](https://www.pexels.com/photo/four-men-playing-basketball-on-playground-beside-bridge-8980684/).
-- Sand volleyball: [Efrem Efre](https://www.pexels.com/photo/men-playing-beach-volleyball-17969765/).
-- Ultimate frisbee: [Jean-Daniel Francoeur](https://www.pexels.com/photo/men-playing-football-on-stadium-17119330/).
-- Wooded-trail / ruck illustration: [CRISTIAN CAMILO ESTRADA](https://www.pexels.com/photo/trail-runners-enjoying-a-forest-race-32132278/).
-
-Photos are loaded from Pexels' image CDN; blocked image requests show a fallback in the carousel. Update the corresponding image URLs and accurate alt text in `index.html` to replace them. The old hero and ruck images are excluded from `DEFAULT_IMAGES` so browser-local edits cannot restore the original barbell or mountain photos over these replacements.
+The carousel keeps previous/next and pause/play controls, without numbered selectors. It advances every six seconds, pauses on hover/focus or a hidden tab, and starts paused for reduced-motion preferences. Manual navigation pauses playback. The remaining gym photos are unchanged.
 
 ## 3. Push to GitHub & Deploy on Vercel
 1. Create a new GitHub repository (e.g., `mansfield-athletic-club`) and upload `index.html`, `vercel.json`, and `images/` (if used).

@@ -3,7 +3,6 @@
   if (!carousel) return;
 
   const slides = Array.from(carousel.querySelectorAll('.hero-slide'));
-  const dots = Array.from(carousel.querySelectorAll('[data-carousel-index]'));
   const pauseButton = carousel.querySelector('[data-carousel-pause]');
   const status = carousel.querySelector('.hero-carousel-status');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -26,7 +25,6 @@
   function show(next, manual) {
     index = (next + slides.length) % slides.length;
     slides.forEach((slide, i) => { slide.hidden = i !== index; });
-    dots.forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === index)));
     if (manual) {
       paused = true;
       status.textContent = slides[index].getAttribute('aria-label');
@@ -34,7 +32,6 @@
     }
   }
 
-  dots.forEach((dot, i) => dot.addEventListener('click', () => show(i, true)));
   carousel.querySelector('[data-carousel-prev]').addEventListener('click', () => show(index - 1, true));
   carousel.querySelector('[data-carousel-next]').addEventListener('click', () => show(index + 1, true));
   pauseButton.addEventListener('click', () => { paused = !paused; schedule(); });
