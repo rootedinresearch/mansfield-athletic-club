@@ -37,3 +37,16 @@ The carousel keeps previous/next controls, without numbered selectors or a visib
 
 ## Checks
 Run `node --test tests/signup.test.mjs`. Unit tests mock database writes; a deployed preview submission verifies the real database.
+
+## Intake v2: DOB, qualifier quiz, welcome email, Stripe
+- **DOB + quiz**: form sends `dob` and `quiz` answers; stored in `roster_signups.date_of_birth`, `quiz_answers` (JSONB), `qualified`. Edit criteria in `lib/qualify.mjs` (defaults from site copy: men, Mansfield area, former athletes, ages 30–49, sub-13:00 mile, 2x/week). Non-qualifiers are still saved (`qualified = false`) but get no welcome email or checkout.
+- **Welcome email**: `lib/welcome-email.mjs` sends from the AgentMail project inbox (`AGENTMAIL_INBOX_ID`, default `mansfield-athletic-club-76063@agentmail.to`) on each new qualified signup; members reply with their screenshot within 14 days. `WELCOME_EMAIL_DISABLED=1` turns it off; `WELCOME_EMAIL_ALLOWLIST` (e.g. `you@gmail.com,@yourdomain.com`) restricts recipients (use on Preview). `@example.com` addresses are never emailed. Sent time is in `welcome_emailed_at`.
+- **Stripe**: `/api/checkout` (button shows on the confirmation only when configured). Env: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` (monthly recurring price), `STRIPE_FOUNDING_COUPON_ID` (coupon `percent_off=100, duration=once, max_redemptions=20`). Stripe caps the coupon at 20 redemptions; after that checkout falls back to full price.
+
+## Intake v3 flow (quiz → contact/DOB/terms → save → Stripe → confirmation)
+1. `/api/signup` validates (terms required), then INSERTs the row first (`payment_status = 'pending'` when Stripe is configured, else `'none'`), storing `terms_accepted`, `terms_accepted_at`, `terms_version`.
+2. Qualified + Stripe configured: creates a Checkout Session (subscription + founding coupon) and the browser redirects. `stripe_checkout_session_id` is stored.
+3. success_url `/join?checkout=success&session_id=...` calls `/api/checkout-status`, which marks the row `paid` (+ customer/subscription ids, `paid_at`) and sends the welcome email once. `/api/stripe-webhook` (needs `STRIPE_WEBHOOK_SECRET`; events `checkout.session.completed`, `checkout.session.async_payment_succeeded`) does the same server-side.
+4. cancel_url `/join?checkout=cancel` returns to the form with a "payment not completed" note; resubmitting reuses the saved request ID (no duplicate row).
+5. Without `STRIPE_SECRET_KEY` + `STRIPE_PRICE_ID`, the welcome email is sent on signup and the confirmation page shows immediately.
+6. The sign-up flow lives on `/join` (join.html); the homepage "See If You Qualify" CTA and nav "Join Roster" link there. Optional SMS opt-in (`sms_consent`, `sms_consent_at`) sits under the phone field; full Terms at `/terms`.
