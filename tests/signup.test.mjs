@@ -50,13 +50,13 @@ test('SQL parameterization, deduplication and build schema are present', async (
 test('form retains inputs and submission ID on failure, confirms only success', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /data-carousel-pause|Pause slideshow|no-cors/);
-  const code = html.slice(html.indexOf('let rosterRequestId'), html.indexOf('function resetRosterForm'));
+  const code = html.slice(html.indexOf('function formatDobInput'), html.indexOf('function resetRosterForm'));
   const elements = new Map();
   function el(id) {
     if (!elements.has(id)) elements.set(id, { value: '', hidden: true, checked: true, textContent: '', classList: { add() {}, remove() {} } });
     return elements.get(id);
   }
-  el('fullName').value = 'Integration Test'; el('mobileNumber').value = payload.phone; el('emailAddress').value = payload.email; el('dateOfBirth').value = payload.dob;
+  el('fullName').value = 'Integration Test'; el('mobileNumber').value = payload.phone; el('emailAddress').value = payload.email; el('dateOfBirth').value = '01/05/1990';
   const button = { textContent: 'Claim', disabled: false };
   let succeeded = false;
   const attempts = [];
@@ -130,4 +130,16 @@ test('stripe checkout applies founding coupon, falls back when exhausted', async
   assert.equal(calls[0].get('mode'), 'subscription');
   const b = await createCheckout({ signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' }, env, fake(true));
   assert.deepEqual(b, { url: 'https://checkout/full', foundingFreeMonth: false });
+});
+
+test('quiz comes first; DOB is a DD/MM/YYYY text field converted to ISO', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const form = html.slice(html.indexOf('<form id="rosterForm"'));
+  assert.ok(form.indexOf('id="quiz_man"') < form.indexOf('id="fullName"'));
+  assert.ok(form.indexOf('id="quiz_commit"') < form.indexOf('id="dateOfBirth"'));
+  assert.match(html, /id="dateOfBirth"[^>]*placeholder="DD\/MM\/YYYY"/);
+  const code = html.slice(html.indexOf('function formatDobInput'), html.indexOf('let rosterRequestId'));
+  const ctx = vm.createContext({}); vm.runInContext(code, ctx);
+  const input = { value: '01051990' }; ctx.formatDobInput(input); assert.equal(input.value, '01/05/1990');
+  assert.equal(ctx.dobToIso('01/05/1990'), '1990-05-01'); assert.equal(ctx.dobToIso('1/5/90'), '');
 });

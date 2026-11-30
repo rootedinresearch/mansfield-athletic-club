@@ -296,7 +296,7 @@
                                 Can you find time for 2 workouts per week on your own time?
                             </h3>
                             <p class="text-sm text-ash leading-relaxed">
-                                168 hours in a week. Give yourself two. Hit 24 Hour Fitness, LA Fitness, Planet Fitness, a run, or a weekend session. You're busy, not dead. We expect you to carve out time for yourself.</p>
+                                168 hours in a week. Give yourself two. Hit 24 Hour Fitness, LA Fitness, Planet Fitness, a run, or a weekend session. You're busy, not dead. We expect you to carve out time for yourself. Both workouts are on your own time, not scheduled by the club. A pickup game can count as one, but doesn't have to.</p>
                         </div>
                         <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold mt-6 pt-4 border-t border-edge">
                             168 Hours. Give yourself Two.
@@ -632,6 +632,33 @@
 
                     <p id="rosterError" role="alert" hidden style="color:#fca5a5; margin-bottom:16px;"></p>
                     <form id="rosterForm" onsubmit="submitRosterForm(event)" class="space-y-5">
+                        <!-- Qualifying Quiz (criteria live in lib/qualify.mjs) -->
+                        <div class="bg-card border border-edge p-4 sm:p-5 space-y-3 rounded-sm">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
+                                Quick Qualifier // Do You Fit The Roster?
+                            </p>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label for="quiz_man" class="text-xs sm:text-sm text-bone">This is a men's club. Are you a man?</label>
+                                <select id="quiz_man" data-quiz="man" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label for="quiz_local" class="text-xs sm:text-sm text-bone">Do you live or work in or near Mansfield (76063)?</label>
+                                <select id="quiz_local" data-quiz="local" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label for="quiz_athlete" class="text-xs sm:text-sm text-bone">Did you play competitive sports (high school, college, club, or military)?</label>
+                                <select id="quiz_athlete" data-quiz="athlete" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label for="quiz_mile" class="text-xs sm:text-sm text-bone">Can you run a mile in 13:00 or faster right now?</label>
+                                <select id="quiz_mile" data-quiz="mile" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label for="quiz_commit" class="text-xs sm:text-sm text-bone">Can you commit to 2 workouts per week on your own time? (A pickup game can count as one.)</label>
+                                <select id="quiz_commit" data-quiz="commit" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+                            </div>
+                        </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="fullName" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Full Name *</label>
@@ -649,8 +676,8 @@
                         </div>
 
                         <div>
-                            <label for="dateOfBirth" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Date of Birth *</label>
-                            <input type="date" id="dateOfBirth" required="" min="1920-01-01" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
+                            <label for="dateOfBirth" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Date of Birth (DD/MM/YYYY) *</label>
+                            <input type="text" id="dateOfBirth" required="" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" oninput="formatDobInput(this)" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
                         </div>
 
                         <!-- Selectable Sport/Workout Pills (All 15 Competitions) -->
@@ -710,33 +737,6 @@
                             </div>
                         </div>
 
-                        <!-- Qualifying Quiz (criteria live in lib/qualify.mjs) -->
-                        <div class="bg-card border border-edge p-4 sm:p-5 space-y-3 rounded-sm">
-                            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
-                                Quick Qualifier // Do You Fit The Roster?
-                            </p>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label for="quiz_man" class="text-xs sm:text-sm text-bone">This is a men's club. Are you a man?</label>
-                                <select id="quiz_man" data-quiz="man" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
-                            </div>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label for="quiz_local" class="text-xs sm:text-sm text-bone">Do you live or work in or near Mansfield (76063)?</label>
-                                <select id="quiz_local" data-quiz="local" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
-                            </div>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label for="quiz_athlete" class="text-xs sm:text-sm text-bone">Did you play competitive sports (high school, college, club, or military)?</label>
-                                <select id="quiz_athlete" data-quiz="athlete" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
-                            </div>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label for="quiz_mile" class="text-xs sm:text-sm text-bone">Can you run a mile in 13:00 or faster right now?</label>
-                                <select id="quiz_mile" data-quiz="mile" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
-                            </div>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label for="quiz_commit" class="text-xs sm:text-sm text-bone">Can you commit to 2 workouts per week?</label>
-                                <select id="quiz_commit" data-quiz="commit" required="" class="bg-void border border-edge px-3 py-2 text-sm text-bone rounded-sm sm:w-28 shrink-0"><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
-                            </div>
-                        </div>
-
                         <!-- 3 Required Rule Checkboxes -->
                         <div class="bg-card border border-gold/35 p-4 sm:p-5 space-y-3 rounded-sm">
                             <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
@@ -748,7 +748,7 @@
                             </label>
                             <label class="flex items-start gap-3 text-xs sm:text-sm text-bone cursor-pointer">
                                 <input type="checkbox" id="ruleCheck2" required="" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
-                                <span><strong class="text-gold uppercase font-display tracking-wider mr-1">02.</strong> I commit to 2 workouts per week out of my 168 hours.</span>
+                                <span><strong class="text-gold uppercase font-display tracking-wider mr-1">02.</strong> I commit to 2 workouts per week out of my 168 hours, on my own time. A pickup game can count as one, but doesn't have to.</span>
                             </label>
                             <label class="flex items-start gap-3 text-xs sm:text-sm text-bone cursor-pointer">
                                 <input type="checkbox" id="ruleCheck3" required="" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
@@ -1217,6 +1217,16 @@
             document.getElementById('selectedCountLabel').textContent = `${selectedSportTags.size} Selected`;
         }
 
+        function formatDobInput(input) {
+            const d = input.value.replace(/\D/g, '').slice(0, 8);
+            input.value = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+        }
+
+        function dobToIso(value) {
+            const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((value || '').trim());
+            return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+        }
+
         let rosterRequestId = crypto.randomUUID();
 
         async function submitRosterForm(event) {
@@ -1233,7 +1243,7 @@
             const name = document.getElementById('fullName').value.trim();
             const phone = document.getElementById('mobileNumber').value.trim();
             const email = document.getElementById('emailAddress').value.trim();
-            const dob = document.getElementById('dateOfBirth').value;
+            const dob = dobToIso(document.getElementById('dateOfBirth').value);
             const quiz = {};
             document.querySelectorAll('[data-quiz]').forEach(q => { quiz[q.dataset.quiz] = q.value; });
             const tagsList = selectedSportTags.size > 0 ? Array.from(selectedSportTags).join(', ') : 'All Pickup Competitions';
