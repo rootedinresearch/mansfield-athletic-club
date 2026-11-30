@@ -221,3 +221,24 @@ test('homepage has no form; CTAs go to /join; SMS consent optional and stored', 
   await handler(request({ ...payload, requestId: randomUUID() })); assert.equal(saved.smsConsent, false);
   await handler(request({ ...payload, requestId: randomUUID(), smsConsent: true })); assert.equal(saved.smsConsent, true);
 });
+
+test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MODE=code', async () => {
+  const { createCheckout } = await import('../lib/stripe-checkout.mjs');
+  const signup = { signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' };
+  const run = async (env, couponOk = true) => { const calls = [];
+    const r = await createCheckout(signup, { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', ...env }, async (url, opts) => {
+      const p = new URLSearchParams(opts.body); calls.push(p);
+      if (p.get('discounts[0][coupon]') && p.get('allow_promotion_codes')) throw new Error('Stripe forbids both');
+      return { ok: p.get('discounts[0][coupon]') ? couponOk : true, json: async () => ({ id: 'cs_1', url: 'u' }) }; });
+    return { r, calls }; };
+  let { r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: 'C' });
+  assert.equal(r.foundingFreeMonth, true); assert.equal(calls.length, 1); assert.equal(calls[0].get('allow_promotion_codes'), null);
+  ({ r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: 'C' }, false));
+  assert.equal(r.foundingFreeMonth, false); assert.equal(calls[1].get('allow_promotion_codes'), 'true'); assert.equal(calls[1].get('discounts[0][coupon]'), null);
+  ({ r, calls } = await run({}));
+  assert.equal(calls.length, 1); assert.equal(calls[0].get('allow_promotion_codes'), 'true');
+  ({ r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: 'C', FOUNDING_MODE: 'code' }));
+  assert.equal(calls.length, 1); assert.equal(calls[0].get('discounts[0][coupon]'), null); assert.equal(calls[0].get('allow_promotion_codes'), 'true');
+  const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
+  assert.match(join, /Have a promo code\? You can enter it at checkout\./);
+});
