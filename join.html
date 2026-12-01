@@ -357,6 +357,15 @@
                         <p id="proofEmailFallback" class="text-xs text-ash" hidden>Didn't get it? Email your screenshot to <a id="proofEmailLink" class="text-gold underline" href="#"></a>.</p>
                     </div>
 
+                    <div id="captainSteps" class="bg-card border border-gold/35 p-4 sm:p-5 space-y-3 rounded-sm" hidden>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Club Captain // Create Your Account</p>
+                        <ol class="space-y-2 text-xs sm:text-sm text-bone">
+                            <li><strong class="text-gold font-display tracking-wider mr-1">01.</strong> We just emailed you a link to create your Captain account (check spam or promotions). It works for 7 days.</li>
+                            <li><strong class="text-gold font-display tracking-wider mr-1">02.</strong> Choose a password, then log in at <a href="/captain" class="text-gold underline">/captain</a>.</li>
+                            <li><strong class="text-gold font-display tracking-wider mr-1">03.</strong> As a Captain you pick the sport, drop the pin, set the time and add notes. Approved pickup games are posted publicly for the community.</li>
+                        </ol>
+                    </div>
+
                     <div id="membershipCheckout" class="bg-card border border-gold/35 p-4 space-y-3 rounded-sm" hidden>
                         <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">THE STARTING LINEUP</p>
                         <p class="text-xs sm:text-sm text-bone">Twenty guys. The original roster. Where Mansfield Athletic Club began. First base monthly invoice free; Captain is extra. Annual plans excluded.</p>
@@ -1016,12 +1025,13 @@
             showRosterConfirmation({ firstName, email, qualified: result.qualified !== false, emailed: result.emailed, checkout: result.checkout, message: result.message });
         }
 
-        function showRosterConfirmation({ firstName, email, qualified, emailed, checkout, message, paid }) {
+        function showRosterConfirmation({ firstName, email, qualified, emailed, checkout, message, paid, captain }) {
             const deadline = new Date(Date.now() + 14 * 86400000)
                 .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
             document.getElementById('confirmedName').textContent = firstName || 'Athlete';
             document.getElementById('proofDeadline').textContent = deadline;
             document.getElementById('proofInstructions').hidden = !qualified;
+            document.getElementById('captainSteps').hidden = !(qualified && paid && captain);
             document.getElementById('membershipCheckout').hidden = !(qualified && checkout && !paid);
             if (qualified) {
                 document.getElementById('confirmedSubtext').textContent = message
@@ -1071,7 +1081,7 @@
                     paid = r.ok && data.paymentStatus === 'paid';
                 } catch (e) {}
                 showRosterConfirmation({ firstName: data.firstName || pending.firstName, email: data.email || pending.email, qualified: true,
-                    paid, checkout: !paid, message: paid ? '' : 'We could not confirm your payment yet. Refresh in a moment, or tap Start Membership to retry.' });
+                    paid, captain: paid && data.clubCaptain === true, checkout: !paid, message: paid ? '' : 'We could not confirm your payment yet. Refresh in a moment, or tap Start Membership to retry.' });
                 if (paid) { try { sessionStorage.removeItem('mac_pending_signup'); } catch (e) {} }
                 const section = document.getElementById('roster');
                 if (section && section.scrollIntoView) section.scrollIntoView();

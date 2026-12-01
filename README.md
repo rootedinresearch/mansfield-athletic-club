@@ -2,6 +2,8 @@
 
 **Current operational status:** see [Payments handoff and go-live checklist](docs/payments-handoff.md) (December 1, 2026), including sandbox test results, verified webhook delivery, live catalog IDs, and branch merge audit. Real payments remain unactivated.
 
+**Captain accounts:** see [docs/captain-accounts.md](docs/captain-accounts.md) for the login flow and owner-only manual steps.
+
 ## Included Files
 - `index.html`: Production-ready landing page with sandbox preview scripts stripped out and a database-backed `/api/signup` endpoint for the Founding Roster form.
 - `google-apps-script.gs`: Legacy Google receiver, no longer used.
