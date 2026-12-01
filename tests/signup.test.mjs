@@ -60,7 +60,7 @@ test('form retains inputs and submission ID on failure, confirms only success', 
   const button = { textContent: 'Claim', disabled: false };
   let succeeded = false;
   const attempts = [];
-  const context = vm.createContext({ crypto: { randomUUID }, document: { getElementById: el, querySelectorAll: () => Object.entries(payload.quiz).map(([k, v]) => ({ dataset: { quiz: k }, value: v })) }, selectedSportTags: new Set(['Running']), utmSource: 'test', urlParams: new URLSearchParams(), window: { location: { origin: 'https://example.com', pathname: '/' } }, adStats: { clicks: 0, leads: [] }, saveAdStats() {}, updateAdStatsUI() {}, fetch: async (url, options) => {
+  const context = vm.createContext({ crypto: { randomUUID }, document: { getElementById: el, querySelector: () => ({ value: 'monthly' }), querySelectorAll: () => Object.entries(payload.quiz).map(([k, v]) => ({ dataset: { quiz: k }, value: v })) }, selectedSportTags: new Set(['Running']), utmSource: 'test', urlParams: new URLSearchParams(), window: { location: { origin: 'https://example.com', pathname: '/' } }, adStats: { clicks: 0, leads: [] }, saveAdStats() {}, updateAdStatsUI() {}, fetch: async (url, options) => {
     if (url === '/assets/contact.json') return { ok: false };
     assert.equal(url, '/api/signup'); attempts.push(JSON.parse(options.body));
     const data = succeeded ? { status: 'ok', receipt: '42', qualified: true, emailed: true, checkout: false } : { status: 'error', message: 'Database write failed' };
@@ -176,7 +176,7 @@ test('terms block replaces the 3 rules and is required', async () => {
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /ruleCheck|Confirm All 3 Rules/);
   assert.match(html, /id="termsCheck" required/);
-  assert.match(html, /This is a monthly subscription\./);
+  assert.match(html, /This subscription renews at \$7\.99 USD monthly or \$79\.99 USD annually/);
   assert.match(html, /cancel anytime by <a id="termsCancelEmail"[^>]*href="mailto:mansfield-athletic-club-76063@agentmail\.to\?subject=Cancel%20my%20membership">emailing us<\/a> at least 7 days before your next billing date/);
   assert.doesNotMatch(html, /gym squad/i);
   assert.doesNotMatch(html, /10:00|10-minute/);
@@ -234,22 +234,22 @@ test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MOD
   assert.equal(r.foundingFreeMonth, true); assert.equal(calls.length, 1); assert.equal(calls[0].get('allow_promotion_codes'), null);
   ({ r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: 'C' }, false));
   assert.equal(r.foundingFreeMonth, false); assert.equal(calls[1].get('allow_promotion_codes'), 'true'); assert.equal(calls[1].get('discounts[0][coupon]'), null);
-  ({ r, calls } = await run({}));
+  ({ r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: '' }));
   assert.equal(calls.length, 1); assert.equal(calls[0].get('allow_promotion_codes'), 'true');
   ({ r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: 'C', FOUNDING_MODE: 'code' }));
   assert.equal(calls.length, 1); assert.equal(calls[0].get('discounts[0][coupon]'), null); assert.equal(calls[0].get('allow_promotion_codes'), 'true');
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
-  assert.match(join, /Have a promo code\? You can enter it at checkout\./);
+  assert.match(join, /Monthly members can enter eligible promo codes/);
 });
 
-test('terms v4: flat 14-day refund; founding offer is first month free', async () => {
+test('terms v5: flat 14-day refund; founding offer is first month free', async () => {
   const { TERMS_VERSION } = await import('../lib/signup-handler.mjs');
-  assert.equal(TERMS_VERSION, '2026-11-30-v4');
+  assert.equal(TERMS_VERSION, '2026-12-01-v5');
   for (const f of ['join.html', 'terms.html']) {
     const h = await readFile(new URL(`../${f}`, import.meta.url), 'utf8');
     assert.match(h, /You have 14 days from your initial purchase to try us/);
     assert.doesNotMatch(h, /next billing cycle based on|two months free|2 months free/i);
   }
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
-  assert.match(join, /First 20 founding members get their first month free\./);
+  assert.match(join, /First 20 founding monthly members get their first month free\./);
 });

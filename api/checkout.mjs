@@ -12,15 +12,16 @@ export default {
     const sent = request.headers.get('origin');
     if (sent && sent !== origin) return reply({ status: 'error', message: 'Please start checkout from the site.' }, 403);
     if (!checkoutConfigured() || !process.env.DATABASE_URL) return reply({ status: 'error', message: 'Membership checkout is not open yet.' }, 503);
-    let requestId;
-    try { ({ requestId } = JSON.parse(await request.text())); } catch { return reply({ status: 'error', message: 'Invalid request.' }, 400); }
+    let requestId, billingPeriod;
+    try { ({ requestId, billingPeriod } = JSON.parse(await request.text())); } catch { return reply({ status: 'error', message: 'Invalid request.' }, 400); }
     if (!/^[0-9a-f-]{36}$/i.test(requestId || '')) return reply({ status: 'error', message: 'Invalid request.' }, 400);
+    if (billingPeriod && !['monthly', 'annual'].includes(billingPeriod)) return reply({ status: 'error', message: 'Invalid billing period.' }, 400);
     const sql = neon(process.env.DATABASE_URL);
-    const rows = await sql`SELECT id, email FROM roster_signups WHERE request_id = ${requestId} AND qualified = true`;
+    const rows = await sql`SELECT id, email, billing_period FROM roster_signups WHERE request_id = ${requestId} AND qualified = true`;
     if (!rows[0]) return reply({ status: 'error', message: 'Signup not found.' }, 404);
     try {
-      const session = await createCheckout({ signup: rows[0], origin });
-      await sql`UPDATE roster_signups SET checkout_started_at = now(), stripe_checkout_session_id = ${session.id}, payment_status = CASE WHEN payment_status = 'paid' THEN payment_status ELSE 'pending' END, founding_free_month_offered = ${session.foundingFreeMonth} WHERE id = ${rows[0].id}`;
+      const session = await createCheckout({ signup: rows[0], origin, billingPeriod: billingPeriod || rows[0].billing_period || 'monthly' });
+      await sql`UPDATE roster_signups SET billing_period = ${billingPeriod || rows[0].billing_period || 'monthly'}, checkout_started_at = now(), stripe_checkout_session_id = ${session.id}, payment_status = CASE WHEN payment_status = 'paid' THEN payment_status ELSE 'pending' END, founding_free_month_offered = ${session.foundingFreeMonth} WHERE id = ${rows[0].id}`;
       return reply({ status: 'ok', url: session.url, foundingFreeMonth: session.foundingFreeMonth });
     } catch {
       console.error('Stripe checkout failed');

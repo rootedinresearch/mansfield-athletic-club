@@ -51,3 +51,9 @@ Run `node --test tests/signup.test.mjs`. Unit tests mock database writes; a depl
 5. Without `STRIPE_SECRET_KEY` + `STRIPE_PRICE_ID`, the welcome email is sent on signup and the confirmation page shows immediately.
 6. The sign-up flow lives on `/join` (join.html); the homepage "See If You Qualify" CTA and nav "Join Roster" link there. Optional SMS opt-in (`sms_consent`, `sms_consent_at`) sits under the phone field; full Terms at `/terms`.
 7. Promo codes: when the founding coupon isn't auto-applied (unset, exhausted, or `FOUNDING_MODE=code`), Checkout sets `allow_promotion_codes=true` so members can type a code such as `FOUNDING20`. Stripe can't combine an auto-applied coupon with the promo field.
+
+## Monthly and annual sandbox checkout
+
+The join form offers $7.99 USD/month and $79.99 USD/year (upfront, automatically renewing). Billing period is validated server-side and stored in `billing_period`. Checkout uses server-selected Price IDs, never a client-supplied amount or price. The first-month-free founding offer is monthly-only, limited to 20 coupon redemptions. Annual sessions have neither an automatic coupon nor a promotion-code field, preventing the monthly coupon from making the first year free.
+
+The supplied sandbox product and price IDs live in `lib/membership-plans.mjs` and are enabled only with test keys. Builds with test credentials verify both active prices against product, currency, amount and interval, and initialize/validate the test-only founding coupon. No live Stripe objects are created. Before real payments, configure live `STRIPE_MONTHLY_PRICE_ID`, `STRIPE_ANNUAL_PRICE_ID`, and an approved live monthly-only coupon. Webhook delivery still requires `STRIPE_WEBHOOK_SECRET`; do not confuse a return-page status check with verified webhook delivery.
