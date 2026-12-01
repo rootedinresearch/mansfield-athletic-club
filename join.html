@@ -371,7 +371,20 @@
                             <li><strong class="text-gold font-display tracking-wider mr-1">01.</strong> We just emailed you a link to create your Captain account (check spam or promotions). It works for 7 days.</li>
                             <li><strong class="text-gold font-display tracking-wider mr-1">02.</strong> Choose a password, then log in at <a href="/portal" class="text-gold underline">/portal</a>.</li>
                             <li><strong class="text-gold font-display tracking-wider mr-1">03.</strong> As a Captain you pick the sport, drop the pin, set the time and add notes. Approved pickup games are posted publicly for the community.</li>
+                            <li><strong class="text-gold font-display tracking-wider mr-1">04.</strong> To join a game, open <strong class="text-bone">Upcoming pickups</strong> in your portal and tap <strong class="text-bone">I'm in</strong>. The public <a href="/events" class="text-gold underline">pickup schedule</a> shows what's coming up.</li>
                         </ol>
+                    </div>
+
+                    <div id="memberAccount" class="bg-card border border-gold/35 p-4 sm:p-5 space-y-3 rounded-sm" hidden>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Your Member Account // Log In</p>
+                        <ol class="space-y-2 text-xs sm:text-sm text-bone">
+                            <li><strong class="text-gold font-display tracking-wider mr-1">01.</strong> We just emailed you a link to create your account (check spam or promotions). It works for 7 days.</li>
+                            <li><strong class="text-gold font-display tracking-wider mr-1">02.</strong> Choose a password, then log in at <a href="/portal" class="text-gold underline">/portal</a>.</li>
+                            <li><strong class="text-gold font-display tracking-wider mr-1">03.</strong> Find <strong class="text-bone">Upcoming pickups</strong> at the top of your portal. Tap <strong class="text-bone">I'm in</strong> on any game to RSVP. You can switch to <strong class="text-bone">I'm out</strong> anytime.</li>
+                            <li><strong class="text-gold font-display tracking-wider mr-1">04.</strong> Want a preview first? See the public <a href="/events" class="text-gold underline">pickup schedule</a>. You also manage billing and alerts in the portal.</li>
+                        </ol>
+                        <a href="/portal" class="block w-full text-center bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-sm py-3 rounded-sm transition">Create Account / Log In &rarr;</a>
+                        <p class="text-xs text-ash">Didn't get the link? Open the portal, tap <strong class="text-bone">Forgot your password?</strong> and enter the email you signed up with. That sends a new link.</p>
                     </div>
 
                     <div id="membershipCheckout" class="bg-card border border-gold/35 p-4 space-y-3 rounded-sm" hidden>
@@ -1067,6 +1080,7 @@
             document.getElementById('proofDeadline').textContent = deadline;
             document.getElementById('proofInstructions').hidden = !qualified;
             document.getElementById('captainSteps').hidden = !(qualified && paid && captain);
+            document.getElementById('memberAccount').hidden = !(qualified && paid && !captain);
             document.getElementById('membershipCheckout').hidden = !(qualified && checkout && !paid);
             if (qualified) {
                 document.getElementById('confirmedSubtext').textContent = message
