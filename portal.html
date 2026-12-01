@@ -77,7 +77,14 @@
     <form id="eventForm">
       <div class="grid2">
         <div><label for="sport">Sport</label><select id="sport" required></select></div>
-        <div><label for="startsAt">Date and time</label><input id="startsAt" type="datetime-local" required></div>
+        <div><label id="whenLabel">Date and time (Central)</label>
+          <div class="cal" id="cal" role="group" aria-labelledby="whenLabel">
+            <div class="calhead"><button type="button" class="ghost calnav" id="calPrev" aria-label="Previous month">&lsaquo;</button><strong id="calMonth" aria-live="polite"></strong><button type="button" class="ghost calnav" id="calNext" aria-label="Next month">&rsaquo;</button></div>
+            <div class="calgrid" id="calDow" aria-hidden="true"></div>
+            <div class="calgrid" id="calDays"></div>
+            <div class="caltime"><select id="calHour" aria-label="Hour"></select><select id="calMin" aria-label="Minutes"></select></div>
+            <div class="count" id="calPick">Pick a date and time.</div>
+          </div></div>
       </div>
       <label for="locName">Location name</label><input id="locName" maxlength="120" placeholder="e.g. Cedar Hill Ridge trailhead" required>
       <label>Drop a pin (tap the map)</label>
@@ -229,17 +236,68 @@
       $('pinNote').textContent = `Pin set (${pin.lat.toFixed(5)}, ${pin.lng.toFixed(5)}).`;
     });
   }
+
+  // Calendar picker: month grid + hour (5 AM to 11 PM) + minutes in 15-minute steps. Times are Central (club time).
+  const cal = (() => {
+    const MAXDAYS = 120, MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const chiParts = d => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(d).filter(p => p.type !== 'literal').map(p => [p.type, Number(p.value)]));
+    const toUtc = (y, mo, d, h, mi) => { // Chicago wall time -> instant
+      let t = Date.UTC(y, mo - 1, d, h, mi);
+      for (let i = 0; i < 2; i++) { const c = chiParts(new Date(t)); t += Date.UTC(y, mo - 1, d, h, mi) - Date.UTC(c.year, c.month - 1, c.day, c.hour, c.minute); }
+      return new Date(t);
+    };
+    const today = chiParts(new Date());
+    let view = { y: today.year, m: today.month }, sel = null, hour = '', min = '';
+    const grid = $('calDays'), hourSel = $('calHour'), minSel = $('calMin');
+    $('calDow').append(...['S','M','T','W','T','F','S'].map(x => el('span', { text: x })));
+    hourSel.append(el('option', { value: '', text: 'Hour' }));
+    for (let h = 5; h <= 23; h++) hourSel.append(el('option', { value: String(h), text: ((h + 11) % 12 + 1) + ' ' + (h < 12 ? 'AM' : 'PM') }));
+    function fillMinutes() {
+      const keep = minSel.value; minSel.textContent = '';
+      minSel.append(el('option', { value: '', text: 'Min' }));
+      (hourSel.value === '23' ? [0] : [0, 15, 30, 45]).forEach(m => minSel.append(el('option', { value: String(m), text: String(m).padStart(2, '0') })));
+      minSel.value = [...minSel.options].some(o => o.value === keep) ? keep : '';
+    }
+    const dayNum = (y, m, d) => Date.UTC(y, m - 1, d) / 86400000;
+    function render() {
+      $('calMonth').textContent = MONTHS[view.m - 1] + ' ' + view.y;
+      grid.textContent = '';
+      const first = new Date(Date.UTC(view.y, view.m - 1, 1)).getUTCDay(), days = new Date(Date.UTC(view.y, view.m, 0)).getUTCDate();
+      for (let i = 0; i < first; i++) grid.append(el('span'));
+      const nowN = dayNum(today.year, today.month, today.day);
+      for (let d = 1; d <= days; d++) {
+        const n = dayNum(view.y, view.m, d), ok = n >= nowN && n <= nowN + MAXDAYS;
+        const isSel = sel && sel.y === view.y && sel.m === view.m && sel.d === d;
+        const b = el('button', { type: 'button', text: String(d), 'aria-pressed': String(!!isSel), 'aria-label': new Date(Date.UTC(view.y, view.m - 1, d)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }) });
+        b.className = 'day' + (isSel ? ' sel' : ''); b.disabled = !ok;
+        b.onclick = () => { sel = { y: view.y, m: view.m, d }; render(); summary(); };
+        grid.append(b);
+      }
+      const nowM = today.year * 12 + today.month, viewM = view.y * 12 + view.m;
+      $('calPrev').disabled = viewM <= nowM; $('calNext').disabled = viewM >= nowM + 4;
+    }
+    function summary() {
+      const w = api_value();
+      $('calPick').textContent = w ? w.toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ }) + ' (Central)' : 'Pick a date and time.';
+    }
+    function api_value() { return sel && hourSel.value !== '' && minSel.value !== '' ? toUtc(sel.y, sel.m, sel.d, Number(hourSel.value), Number(minSel.value)) : null; }
+    $('calPrev').onclick = () => { view = view.m === 1 ? { y: view.y - 1, m: 12 } : { y: view.y, m: view.m - 1 }; render(); };
+    $('calNext').onclick = () => { view = view.m === 12 ? { y: view.y + 1, m: 1 } : { y: view.y, m: view.m + 1 }; render(); };
+    hourSel.onchange = () => { fillMinutes(); summary(); }; minSel.onchange = summary;
+    fillMinutes(); render();
+    return { value: api_value, reset() { sel = null; hourSel.value = ''; fillMinutes(); view = { y: today.year, m: today.month }; render(); summary(); } };
+  })();
   $('eventForm').onsubmit = async e => {
     e.preventDefault();
     if (!pin) return say('createMsg', 'Tap the map to drop a pin first.');
-    const when = new Date($('startsAt').value);
-    if (Number.isNaN(when.getTime())) return say('createMsg', 'Pick a date and time.');
+    const when = cal.value();
+    if (!when) return say('createMsg', 'Pick a date and a start time.');
     const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
     const r = await api('/api/events?action=create', { sport: $('sport').value, startsAt: when.toISOString(), locationName: $('locName').value, lat: pin.lat, lng: pin.lng, notes: $('notes').value });
     b.disabled = false;
     if (r.ok) {
       say('createMsg', r.body.eventStatus === 'approved' ? 'Posted! Members are being notified.' : 'Submitted for review. Members are notified once it\'s approved.', true);
-      e.target.reset(); $('pinNote').textContent = 'No pin yet.'; pin = null; if (marker) { marker.remove(); marker = null; }
+      e.target.reset(); cal.reset(); $('pinNote').textContent = 'No pin yet.'; pin = null; if (marker) { marker.remove(); marker = null; }
       loadPortal();
     } else say('createMsg', r.body.message || 'Could not schedule.');
   };
