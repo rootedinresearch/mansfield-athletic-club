@@ -313,7 +313,7 @@
     const name = 'cancelReason';
     CANCEL_REASONS.forEach(([v, t]) => {
       const inp = el('input', { type: 'radio', name, value: v });
-      panel.appendChild(el('label', { class: 'sub', style: 'display:block;margin:4px 0;cursor:pointer' }, [inp, document.createTextNode(' ' + t)]));
+      panel.appendChild(el('label', {}, [inp, document.createTextNode(t)]));
     });
     const ta = el('textarea', { id: 'cancelComment', maxlength: '500', rows: '3', placeholder: 'Anything else we should know? (optional)', style: 'width:100%;margin-top:8px' });
     panel.appendChild(ta);
