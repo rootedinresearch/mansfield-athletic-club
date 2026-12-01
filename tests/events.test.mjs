@@ -97,3 +97,14 @@ test('events API module parses and exposes its handlers', async () => {
   assert.equal(typeof m.handle, 'function');
   assert.equal(typeof m.cron, 'function');
 });
+
+import { validStartClock } from '../lib/events-core.mjs';
+test('start times: 15-minute steps, 5:00 AM through 11:00 PM Chicago time', () => {
+  const at = (h, m) => new Date(`2026-12-05T${String(h + 6).padStart(2, '0')}:${String(m).padStart(2, '0')}:00Z`); // CST = UTC-6
+  assert.equal(validStartClock(at(5, 0)), true);
+  assert.equal(validStartClock(at(4, 45)), false, 'before 5 AM');
+  assert.equal(validStartClock(at(9, 30)), true);
+  assert.equal(validStartClock(at(9, 10)), false, 'not a 15-minute step');
+  assert.equal(validStartClock(new Date('2026-12-06T05:00:00Z')), true, '11:00 PM CST');
+  assert.equal(validStartClock(new Date('2026-12-06T05:15:00Z')), false, 'after 11:00 PM');
+});

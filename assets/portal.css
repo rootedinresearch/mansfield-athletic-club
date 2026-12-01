@@ -34,3 +34,14 @@ a{color:var(--gold)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.grid2{grid-template-columns:1fr}}
 .kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--edge)}.kv span:first-child{color:var(--ash)}
 [hidden]{display:none!important}
+
+.cal{border:1px solid var(--edge);background:var(--void);padding:12px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calnav{width:40px;padding:6px 0;font-size:22px;line-height:1}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+#calDow span{font-size:12px;color:var(--ash,#9a9aa3);padding:4px 0}
+.calgrid .day{width:100%;padding:10px 0;font-size:15px;background:transparent;border:1px solid transparent;color:var(--bone);cursor:pointer}
+.calgrid .day:hover:not(:disabled){border-color:var(--gold)}
+.calgrid .day.sel{background:var(--gold);color:var(--void);font-weight:700}
+.calgrid .day:disabled{opacity:.3;cursor:not-allowed}
+.caltime{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
