@@ -30,6 +30,7 @@ test('monthly uses monthly price with founding discount; annual never discounts 
 
 test('sandbox migration carries redemption count and scopes discount to base product', async () => {
   const calls = [];
+  let createdCoupon;
   await setupStripeSandbox({ STRIPE_SECRET_KEY: 'sk_live_mock' }, async () => { throw new Error('live call'); });
   const mock = async (url, options) => {
     const path = new URL(url).pathname;
@@ -44,13 +45,13 @@ test('sandbox migration carries redemption count and scopes discount to base pro
     else if (path.endsWith('/prices')) {
       const monthly = new URL(url).searchParams.get('lookup_keys[]')?.includes('monthly');
       data = { data: [{ active: true, livemode: false, product: 'mac_club_captain_v1', currency: 'usd', unit_amount: monthly ? 700 : 8400, recurring: { interval: monthly ? 'month' : 'year', interval_count: 1 } }] };
-    } else if (path.endsWith('mac_starting_lineup_monthly_v2')) { status = 404; data = {}; }
+    } else if (path.endsWith('mac_starting_lineup_monthly_v2')) { status = createdCoupon ? 200 : 404; data = createdCoupon || {}; }
     else if (path.endsWith('mac_monthly_founders_20_v1')) data = options.method === 'DELETE' ? { deleted: true } : { times_redeemed: 3 };
     else if (path.endsWith('/coupons')) {
       assert.equal(params.get('max_redemptions'), '17');
       assert.equal(params.get('applies_to[products][0]'), SANDBOX_PRODUCT);
       assert.equal(params.get('name'), 'THE STARTING LINEUP');
-      data = { livemode: false, percent_off: 100, duration: 'once', max_redemptions: 17, name: 'THE STARTING LINEUP', applies_to: { products: [SANDBOX_PRODUCT] }, metadata: { previous_redemptions: '3' } };
+      data = createdCoupon = { livemode: false, percent_off: 100, duration: 'once', max_redemptions: 17, name: 'THE STARTING LINEUP', applies_to: { products: [SANDBOX_PRODUCT] }, metadata: { previous_redemptions: '3' } };
     }
     return { ok: status === 200, status, json: async () => data };
   };
