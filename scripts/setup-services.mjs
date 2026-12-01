@@ -101,6 +101,24 @@ async function setup() {
   await sql`ALTER TABLE event_rsvps ADD COLUMN IF NOT EXISTS checked_in_at TIMESTAMPTZ`;
   await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN NOT NULL DEFAULT false`;
   await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS current_period_end TIMESTAMPTZ`;
+  // Badass Badge, profile photo and public roster.
+  await sql`ALTER TABLE roster_signups
+    ADD COLUMN IF NOT EXISTS badge_verified_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS public_slug TEXT,
+    ADD COLUMN IF NOT EXISTS show_public BOOLEAN NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS avatar BYTEA,
+    ADD COLUMN IF NOT EXISTS avatar_type TEXT,
+    ADD COLUMN IF NOT EXISTS avatar_updated_at TIMESTAMPTZ`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS roster_signups_public_slug ON roster_signups (public_slug) WHERE public_slug IS NOT NULL`;
+  await sql`CREATE TABLE IF NOT EXISTS owner_tokens (
+    token_hash TEXT PRIMARY KEY,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ)`;
+  await sql`CREATE TABLE IF NOT EXISTS owner_sessions (
+    token_hash TEXT PRIMARY KEY,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at TIMESTAMPTZ NOT NULL)`;
   await sql`ALTER TABLE captain_tokens ADD COLUMN IF NOT EXISTS new_email TEXT`;
   await sql`CREATE TABLE IF NOT EXISTS membership_cancellations (
     id BIGSERIAL PRIMARY KEY,

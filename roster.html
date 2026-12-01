@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Roster | Mansfield Athletic Club</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/portal.css"></head><body>
+<header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" href="/portal">Member login</a></header>
+<main><div class="wrap"><div class="card">
+<h1>The Roster</h1>
+<p class="sub">Members who chose to be listed. <span style="color:#4DA3FF">Blue ring + Captain</span> = runs the pickups. <span style="color:var(--gold)">Gold seal</span> = Badass Badge: proved a sub-13:00 mile.</p>
+<div id="count" class="count">&nbsp;</div>
+<div class="rgrid" id="grid"></div>
+<p style="margin-top:20px"><a href="/join" style="display:inline-block;background:var(--gold);color:var(--void);padding:12px 18px;text-decoration:none;font-weight:700;text-transform:uppercase">See if you qualify</a></p>
+</div></div></main>
+<script src="/assets/avatar.js"></script>
+<script>
+fetch('/api/account?action=roster').then(function (r) { return r.json(); }).then(function (j) {
+  var g = document.getElementById('grid'), n = j.members.length;
+  document.getElementById('count').textContent = n ? n + (n === 1 ? ' member listed' : ' members listed') : 'No members are listed yet.';
+  j.members.forEach(function (m) {
+    var card = document.createElement('div'); card.className = 'rcard';
+    card.appendChild(MacAvatar.make({ src: m.photo ? '/api/account?action=avatar&s=' + encodeURIComponent(m.slug) : '', name: m.name, captain: m.captain, badass: m.badass, size: 84 }));
+    var nm = document.createElement('strong'); nm.textContent = m.name; card.appendChild(nm);
+    if (m.captain || m.badass) card.appendChild(MacAvatar.tags(m));
+    g.appendChild(card);
+  });
+}).catch(function () { document.getElementById('count').textContent = 'Could not load. Refresh in a moment.'; });
+</script></body></html>

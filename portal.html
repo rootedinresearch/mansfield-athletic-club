@@ -58,6 +58,24 @@
     <div id="profile"></div>
   </div>
 
+  <div class="card" id="photoCard">
+    <h2>Profile photo</h2>
+    <p class="sub">Add a photo of your face. It shows in a circle with your name. Captains get a blue ring. Members who proved a sub-13:00 mile get the gold Badass Badge.</p>
+    <div class="crop">
+      <div id="avPreview"></div>
+      <div><input type="file" id="avFile" accept="image/jpeg,image/png,image/webp" aria-label="Choose a photo" style="width:auto"></div>
+    </div>
+    <div id="cropEditor" hidden style="margin-top:14px">
+      <p class="count">Drag to position. Use the slider to zoom.</p>
+      <div class="crop"><div class="cropview"><canvas id="cropCanvas" width="256" height="256"></canvas></div>
+        <div><input type="range" id="cropZoom" min="1" max="3" step="0.02" value="1" aria-label="Zoom" style="width:180px;padding:0">
+        <div style="margin-top:12px"><button type="button" id="avSave">Save photo</button></div></div></div>
+    </div>
+    <div style="margin-top:12px"><button type="button" class="ghost small" id="avRemove" hidden>Remove photo</button></div>
+    <label style="display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:14px;color:var(--bone);cursor:pointer;margin-top:18px"><input type="checkbox" id="showPublic" style="width:auto;margin-top:3px;flex:none;accent-color:var(--gold)"><span>List me on the public Roster page with my photo and my first name + last initial. Off unless you turn it on.</span></label>
+    <div id="photoMsg" class="msg" role="status" aria-live="polite"></div>
+  </div>
+
   <div class="card">
     <h2>Upcoming pickups</h2>
     <p class="sub">Members only. Please don't share times or locations outside the club.</p>
@@ -130,6 +148,7 @@
 </div>
 </main>
 <script src="/assets/map-places.js"></script>
+<script src="/assets/avatar.js"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -385,6 +404,69 @@
   };
   $('emailToLogin').onclick = () => showAuth('login');
 
+
+  // Profile photo: circle crop in the browser, saved as a small JPEG.
+  let prof = { captain: false, badass: false, hasPhoto: false, showPublic: false, name: '' };
+  function drawPreview() {
+    const box = $('avPreview'); box.textContent = '';
+    box.appendChild(MacAvatar.make({ src: prof.hasPhoto ? '/api/account?action=avatar&me=1&t=' + Date.now() : '', name: prof.name, captain: prof.captain, badass: prof.badass, size: 96 }));
+    $('avRemove').hidden = !prof.hasPhoto; $('showPublic').checked = prof.showPublic;
+  }
+  async function loadPhotoCard() {
+    const r = await api('/api/account?action=profile');
+    if (r.ok) {
+      prof = r.body; drawPreview();
+      if (prof.badass && !$('badassPill')) $('badges').appendChild(el('span', { class: 'badge', id: 'badassPill', text: 'Badass' }));
+    }
+  }
+  const crop = { img: null, zoom: 1, ox: 0, oy: 0, drag: null };
+  function drawCrop() {
+    const c = $('cropCanvas'), ctx = c.getContext('2d'), S = c.width;
+    ctx.fillStyle = '#1b1b20'; ctx.fillRect(0, 0, S, S);
+    if (!crop.img) return;
+    const base = Math.max(S / crop.img.width, S / crop.img.height) * crop.zoom, w = crop.img.width * base, h = crop.img.height * base;
+    crop.ox = Math.min(0, Math.max(S - w, crop.ox)); crop.oy = Math.min(0, Math.max(S - h, crop.oy));
+    ctx.drawImage(crop.img, crop.ox, crop.oy, w, h);
+  }
+  $('avFile').onchange = e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      crop.img = img; crop.zoom = 1; $('cropZoom').value = 1;
+      const S = 256, base = Math.max(S / img.width, S / img.height);
+      crop.ox = (S - img.width * base) / 2; crop.oy = (S - img.height * base) / 2;
+      $('cropEditor').hidden = false; drawCrop(); say('photoMsg', '');
+    };
+    img.onerror = () => say('photoMsg', 'That file could not be read as a photo.');
+    img.src = URL.createObjectURL(f);
+  };
+  $('cropZoom').oninput = e => {
+    const S = 256, old = crop.zoom, z = Number(e.target.value), k = z / old;
+    crop.ox = S / 2 - (S / 2 - crop.ox) * k; crop.oy = S / 2 - (S / 2 - crop.oy) * k; crop.zoom = z; drawCrop();
+  };
+  const cv = $('cropCanvas');
+  cv.onpointerdown = e => { crop.drag = { x: e.clientX, y: e.clientY, ox: crop.ox, oy: crop.oy }; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (!crop.drag) return; const k = 256 / cv.getBoundingClientRect().width; crop.ox = crop.drag.ox + (e.clientX - crop.drag.x) * k; crop.oy = crop.drag.oy + (e.clientY - crop.drag.y) * k; drawCrop(); };
+  cv.onpointerup = cv.onpointercancel = () => { crop.drag = null; };
+  $('avSave').onclick = async () => {
+    if (!crop.img) return;
+    $('avSave').disabled = true;
+    const r = await api('/api/account?action=avatar-save', { image: $('cropCanvas').toDataURL('image/jpeg', 0.85) });
+    $('avSave').disabled = false;
+    if (r.ok) { prof.hasPhoto = true; $('cropEditor').hidden = true; $('avFile').value = ''; crop.img = null; drawPreview(); say('photoMsg', 'Photo saved.', true); }
+    else say('photoMsg', r.body.message || 'Could not save the photo.');
+  };
+  $('avRemove').onclick = async () => {
+    if (!confirm('Remove your profile photo?')) return;
+    const r = await api('/api/account?action=avatar-remove', {});
+    if (r.ok) { prof.hasPhoto = false; drawPreview(); say('photoMsg', 'Photo removed.', true); } else say('photoMsg', r.body.message || 'Could not remove.');
+  };
+  $('showPublic').onchange = async e => {
+    const r = await api('/api/account?action=profile-public', { show: e.target.checked });
+    if (r.ok) { prof.showPublic = r.body.showPublic; say('photoMsg', prof.showPublic ? 'You are listed on the public Roster.' : 'You are no longer listed.', true); }
+    else { e.target.checked = !e.target.checked; say('photoMsg', r.body.message || 'Could not save.'); }
+  };
+
   async function loadPortal() {
     const r = await api('/api/events?action=members');
     if (!r.ok) return showAuth('login');
@@ -395,6 +477,7 @@
     $('captainTools').hidden = !state.captain;
     refreshEvents();
     loadBillingCard();
+    loadPhotoCard();
     if (state.captain) initCaptain();
   }
 

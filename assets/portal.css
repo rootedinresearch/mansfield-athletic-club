@@ -74,3 +74,19 @@ button.danger{border-color:#7a3b37;color:#ff8a80}
 .invrow{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--edge);font-size:14px}
 .invrow .count{font-size:12px;text-transform:uppercase;letter-spacing:.1em}
 @media(max-width:480px){.invrow{grid-template-columns:1.4fr .8fr .8fr auto;gap:6px;font-size:13px}.invrow .count{font-size:11px;letter-spacing:.04em}}
+/* Profile photo, Captain ring and Badass Badge */
+.mav{position:relative;display:inline-block;width:var(--s,64px);height:var(--s,64px);flex:none}
+.mav .ph{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#1b1b20;border:3px solid #3a3a42;display:flex;align-items:center;justify-content:center;font-family:Oswald,'Arial Narrow',sans-serif;font-size:calc(var(--s,64px)*.42);color:var(--ash)}
+.mav .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.mav.captain .ph{border-color:#4DA3FF;box-shadow:0 0 0 2px rgba(77,163,255,.28)}
+.mav .seal{position:absolute;right:-5px;bottom:-5px;width:40%;height:40%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.tags{display:inline-flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;border:1px solid var(--edge);font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:11px;padding:2px 8px}
+.tag.captain{border-color:#4DA3FF;color:#4DA3FF}
+.tag.badass{border-color:var(--gold);color:var(--gold)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
+.rcard{background:var(--void);border:1px solid var(--edge);padding:18px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.rcard strong{font-size:15px}
+.crop{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.cropview{width:200px;height:200px;border-radius:50%;overflow:hidden;border:3px solid var(--gold);background:#1b1b20;touch-action:none;cursor:grab;flex:none}
+.cropview canvas{width:100%;height:100%;display:block}
