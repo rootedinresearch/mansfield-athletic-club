@@ -811,6 +811,11 @@
 
         // ---- Qualifier quiz (one question at a time) ----
         const QUIZ_INPUTS = () => Array.from(document.querySelectorAll('[data-quiz]'));
+        // Funnel analytics (GA4). Never sends names, emails, phone numbers or DOB.
+        let quizStartedSent = false;
+        function trackEvent(name, params) {
+            try { if (typeof gtag === 'function') gtag('event', name, Object.assign({ transport_type: 'beacon' }, params || {})); } catch (e) {}
+        }
         let quizIndex = 0;
         let quizTransitionTimer = null;
         let quizAnswerTimer = null;
@@ -858,6 +863,8 @@
             quizAnswerPending = true;
             const inputs = QUIZ_INPUTS();
             inputs[quizIndex].value = answer;
+            if (!quizStartedSent) { quizStartedSent = true; trackEvent('quiz_start'); }
+            trackEvent('quiz_answer', { quiz_step: quizIndex + 1, quiz_question: inputs[quizIndex].dataset.quiz || '', quiz_answer: answer });
             document.querySelectorAll('#quizStage .quiz-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.answer === answer)));
             quizAnswerTimer = setTimeout(() => {
                 if (quizIndex < inputs.length - 1) { quizIndex += 1; renderQuiz(1); return; }
@@ -870,6 +877,7 @@
             document.querySelectorAll('[data-dot]').forEach(dot => { dot.classList.add('is-done'); dot.classList.remove('is-current'); });
             document.getElementById('quizStage').hidden = true;
             const pass = quizQualified();
+            trackEvent(pass ? 'quiz_qualified' : 'quiz_not_qualified');
             document.getElementById('quizPass').hidden = !pass;
             document.getElementById('quizFail').hidden = pass;
             document.getElementById('quizCounter').textContent = pass ? 'Qualified' : 'Not a fit';
@@ -895,6 +903,7 @@
 
         function continueToContact() {
             if (!quizQualified()) return;
+            trackEvent('contact_step_start');
             document.getElementById('contactStep').hidden = false;
             document.getElementById('quizPass').hidden = true;
             document.getElementById('quizCard').classList.add('hidden');
@@ -976,6 +985,7 @@
                 if (Object.values(quiz).some(v => v !== 'yes' && v !== 'no')) throw new Error('Please answer all qualifier questions.');
                 if (!dob) throw new Error('Enter your date of birth as MM/DD/YYYY.');
                 const dobAge = ageFromIso(dob);
+                if (dobAge < 30 || dobAge > 49) trackEvent('age_blocked');
                 if (dobAge < 30 || dobAge > 49) throw new Error('Membership is for men ages 30 to 49. Check that your date of birth is correct.');
                 if (!document.getElementById('termsCheck').checked) throw new Error('Please agree to the Terms and Conditions.');
                 const response = await fetch('/api/signup', {
@@ -1029,7 +1039,9 @@
             saveAdStats(adStats);
             updateAdStatsUI();
 
+            trackEvent('sign_up', { method: 'roster_form' });
             if (result.checkoutUrl) {
+                trackEvent('begin_checkout', { currency: 'USD' });
                 // Signup row is already saved (payment_status 'pending'); now collect payment.
                 if (submitBtn) submitBtn.textContent = 'REDIRECTING TO SECURE PAYMENT...';
                 window.location.href = result.checkoutUrl;
@@ -1137,6 +1149,7 @@
                 });
                 const data = await response.json();
                 if (!response.ok || !data.url) throw new Error(data.message || 'Could not start checkout.');
+                trackEvent('begin_checkout', { currency: 'USD', retry: true });
                 window.location.href = data.url;
             } catch (err) {
                 errorEl.textContent = err.message || 'Could not start checkout.';

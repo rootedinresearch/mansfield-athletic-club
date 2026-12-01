@@ -60,7 +60,7 @@ test('form retains inputs and submission ID on failure, confirms only success', 
   const button = { textContent: 'Claim', disabled: false };
   let succeeded = false;
   const attempts = [];
-  const context = vm.createContext({ crypto: { randomUUID }, document: { getElementById: el, querySelector: () => ({ value: 'monthly' }), querySelectorAll: () => Object.entries(payload.quiz).map(([k, v]) => ({ dataset: { quiz: k }, value: v })) }, selectedSportTags: new Set(['Running']), utmSource: 'test', urlParams: new URLSearchParams(), window: { location: { origin: 'https://example.com', pathname: '/' } }, adStats: { clicks: 0, leads: [] }, saveAdStats() {}, updateAdStatsUI() {}, fetch: async (url, options) => {
+  const context = vm.createContext({ trackEvent() {}, crypto: { randomUUID }, document: { getElementById: el, querySelector: () => ({ value: 'monthly' }), querySelectorAll: () => Object.entries(payload.quiz).map(([k, v]) => ({ dataset: { quiz: k }, value: v })) }, selectedSportTags: new Set(['Running']), utmSource: 'test', urlParams: new URLSearchParams(), window: { location: { origin: 'https://example.com', pathname: '/' } }, adStats: { clicks: 0, leads: [] }, saveAdStats() {}, updateAdStatsUI() {}, fetch: async (url, options) => {
     if (url === '/assets/contact.json') return { ok: false };
     assert.equal(url, '/api/signup'); attempts.push(JSON.parse(options.body));
     const data = succeeded ? { status: 'ok', receipt: '42', qualified: true, emailed: true, checkout: false } : { status: 'error', message: 'Database write failed' };
