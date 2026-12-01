@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>RSVP | Mansfield Athletic Club</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/portal.css"></head><body>
+<header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" href="/portal">Member portal</a></header>
+<main><div class="wrap narrow"><div class="card">
+<h1>Pickup RSVP</h1>
+<div id="body"><p class="sub">Loading…</p></div>
+<div id="msg" class="msg" role="status" aria-live="polite"></div>
+</div></div></main>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
+  const ids = { e: q.get('e'), m: q.get('m'), t: q.get('t') };
+  const TZ = 'America/Chicago';
+  const fmt = d => new Date(d).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ });
+  const el = (t, p, k) => { const n = document.createElement(t); Object.entries(p || {}).forEach(([a, v]) => a === 'text' ? n.textContent = v : n.setAttribute(a, v)); (k || []).forEach(c => n.appendChild(c)); return n; };
+  const qs = new URLSearchParams(Object.fromEntries(Object.entries(ids).filter(([, v]) => v))).toString();
+  function render(ev) {
+    const body = $('body'); body.textContent = '';
+    const btn = el('button', { type: 'button', class: 'full', text: ev.me ? "I'm out" : "I'm in" }); if (ev.me) btn.className = 'full ghost';
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const r = await fetch('/api/events?action=rsvp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ ...ids, going: !ev.me }) });
+      const j = await r.json().catch(() => ({})); btn.disabled = false;
+      if (r.ok) { ev.me = j.me; ev.going = j.going; render(ev); $('msg').className = 'msg ok'; $('msg').textContent = j.me ? "You're in. See you there." : 'Got it, you\'re out.'; }
+      else { $('msg').className = 'msg err'; $('msg').textContent = j.message || 'Could not save.'; }
+    };
+    body.append(el('div', { class: 'event' }, [
+      el('div', { class: 'sport', text: ev.sport }), el('div', { class: 'when', text: fmt(ev.starts_at) }),
+      el('div', { class: 'where', text: ev.location_name + ' · ' }, [el('a', { href: `https://www.google.com/maps/search/?api=1&query=${ev.lat},${ev.lng}`, target: '_blank', rel: 'noopener', text: 'Open map' })]),
+      ev.notes ? el('div', { class: 'notes', text: ev.notes }) : el('span'),
+      el('div', { class: 'count', style: 'margin-top:12px', text: ev.going + ' going' }),
+    ]), btn);
+  }
+  fetch('/api/events?action=rsvp-get&' + qs, { credentials: 'same-origin' }).then(async r => {
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) render(j.event); else { $('body').textContent = ''; $('msg').className = 'msg err'; $('msg').textContent = j.message || 'This link is not valid.'; if (r.status === 403) $('body').appendChild(el('p', { class: 'sub' }, [el('a', { href: '/portal', text: 'Log in to your member portal' })])); }
+  }).catch(() => { $('msg').className = 'msg err'; $('msg').textContent = 'Could not load. Refresh and try again.'; });
+})();
+</script></body></html>

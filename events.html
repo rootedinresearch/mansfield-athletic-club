@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pickups | Mansfield Athletic Club</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/portal.css"></head><body>
+<header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" href="/portal">Member login</a></header>
+<main><div class="wrap"><div class="card">
+<h1>Upcoming Pickups</h1>
+<p class="sub">Real games, real former athletes. Times and locations are for members only.</p>
+<div id="count" style="font-family:Oswald,'Arial Narrow',sans-serif;font-size:44px;color:var(--gold)">&nbsp;</div>
+<div class="count" id="countLabel"></div>
+<div id="list"></div>
+<p style="margin-top:20px"><a href="/join" style="display:inline-block;background:var(--gold);color:var(--void);padding:12px 18px;text-decoration:none;font-weight:700;text-transform:uppercase">See if you qualify</a> &nbsp; <a href="/portal">Member login</a></p>
+</div></div></main>
+<script>
+fetch('/api/events?action=public').then(r => r.json()).then(j => {
+  const list = document.getElementById('list');
+  const n = j.events.length;
+  document.getElementById('count').textContent = j.totalGoing;
+  document.getElementById('countLabel').textContent = n ? `going across ${n} upcoming ${n === 1 ? 'game' : 'games'}` : 'No games scheduled yet. Check back soon.';
+  j.events.forEach(ev => {
+    const row = document.createElement('div'); row.className = 'kv';
+    const a = document.createElement('span'); a.textContent = ev.sport; a.style.color = 'var(--bone)';
+    const b = document.createElement('span'); b.textContent = ev.going + ' going';
+    row.append(a, b); list.appendChild(row);
+  });
+}).catch(() => { document.getElementById('countLabel').textContent = 'Could not load. Refresh in a moment.'; });
+</script></body></html>

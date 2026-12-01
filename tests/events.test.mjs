@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validateEvent, rsvpToken, verifyRsvpToken, digestAppliesToday, validPref, SPORTS, formatWhen, mapsLink } from '../lib/events-core.mjs';
+import { eventsEmail, ownerReviewEmail } from '../lib/event-email.mjs';
+
+const now = new Date('2026-12-01T15:00:00Z');
+const good = { sport: '3v3 basketball', startsAt: '2026-12-05T15:00:00Z', locationName: 'Katherine Rose Park', lat: 32.56, lng: -97.14, notes: 'Wear red' };
+
+test('event validation accepts a good event and rejects bad input', () => {
+  assert.equal(validateEvent(good, now).ok, true);
+  const bad = o => validateEvent({ ...good, ...o }, now);
+  assert.equal(bad({ sport: 'Curling' }).ok, false);
+  assert.equal(bad({ startsAt: 'nope' }).ok, false);
+  assert.equal(bad({ startsAt: '2026-12-01T15:05:00Z' }).ok, false);
+  assert.equal(bad({ startsAt: '2027-12-01T15:00:00Z' }).ok, false);
+  assert.equal(bad({ locationName: ' ' }).ok, false);
+  assert.equal(bad({ lat: 91 }).ok, false);
+  assert.equal(bad({ lat: undefined, lng: undefined }).ok, false);
+  assert.equal(bad({ notes: 'x'.repeat(501) }).ok, false);
+  assert.ok(SPORTS.includes('Other'));
+});
+
+test('RSVP tokens bind to event and member and reject tampering', () => {
+  const env = { DATABASE_URL: 'postgres://secret' };
+  const t = rsvpToken(env, 7, 42);
+  assert.equal(verifyRsvpToken(env, 7, 42, t), true);
+  assert.equal(verifyRsvpToken(env, 8, 42, t), false);
+  assert.equal(verifyRsvpToken(env, 7, 43, t), false);
+  assert.equal(verifyRsvpToken(env, 7, 42, t + 'x'), false);
+  assert.equal(verifyRsvpToken({ DATABASE_URL: 'other' }, 7, 42, t), false);
+  assert.equal(verifyRsvpToken({}, 7, 42, t), false);
+});
+
+test('digest schedule: daily and real-time catch-up every run, weekly only on Mondays (Chicago)', () => {
+  const mon = new Date('2026-12-07T15:00:00Z'), tue = new Date('2026-12-01T15:00:00Z');
+  assert.equal(digestAppliesToday('daily', tue), true);
+  assert.equal(digestAppliesToday('realtime', tue), true);
+  assert.equal(digestAppliesToday('weekly', tue), false);
+  assert.equal(digestAppliesToday('weekly', mon), true);
+  assert.equal(validPref('daily'), true);
+  assert.equal(validPref('hourly'), false);
+});
+
+test('member email includes details and a per-member RSVP link, and escapes content', () => {
+  const env = { DATABASE_URL: 'postgres://secret', SITE_URL: 'https://club.test' };
+  const ev = { id: 7, sport: 'Soccer', starts_at: '2026-12-05T20:00:00Z', location_name: 'Park <script>', lat: 1.5, lng: 2.5, notes: 'Red shirt' };
+  const m = eventsEmail({ events: [ev], member: { id: 42, full_name: 'Greg H' }, env, kind: 'realtime' });
+  assert.match(m.subject, /^New pickup: Soccer/);
+  assert.ok(m.text.includes(`https://club.test/rsvp?e=7&m=42&t=${rsvpToken(env, 7, 42)}`));
+  assert.ok(m.text.includes(mapsLink(1.5, 2.5)));
+  assert.ok(!m.html.includes('<script>'));
+  const d = eventsEmail({ events: [ev, { ...ev, id: 8 }], member: { id: 42, full_name: 'Greg' }, env, kind: 'digest' });
+  assert.match(d.subject, /Upcoming pickups \(2\)/);
+  assert.ok(formatWhen(ev.starts_at).includes('December'));
+});
+
+test('owner review email carries the review link', () => {
+  const m = ownerReviewEmail({ ev: { ...good }, captainName: 'Cap', link: 'https://club.test/review?token=abc' });
+  assert.ok(m.text.includes('https://club.test/review?token=abc'));
+});
