@@ -181,7 +181,7 @@
                                     <button type="button" class="quiz-btn bg-void border border-edge hover:border-gold text-bone font-display text-xl sm:text-2xl font-bold uppercase tracking-[0.14em] py-5 sm:py-6 rounded-sm cursor-pointer" data-answer="no" onclick="answerQuiz('no')" aria-pressed="false">No</button>
                                 </div>
                                 <div class="flex items-center justify-between mt-5">
-                                    <button type="button" id="quizBack" onclick="quizBack()" class="text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold cursor-pointer disabled:opacity-30" disabled>← Back</button>
+                                    <button type="button" id="quizBackButton" onclick="goBackQuiz()" class="text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold cursor-pointer disabled:opacity-30" disabled>← Back</button>
                                     <span class="text-[11px] text-ash">Tap an answer or press Y / N</span>
                                 </div>
                             </div>
@@ -795,8 +795,19 @@
         // ---- Qualifier quiz (one question at a time) ----
         const QUIZ_INPUTS = () => Array.from(document.querySelectorAll('[data-quiz]'));
         let quizIndex = 0;
+        let quizTransitionTimer = null;
+        let quizAnswerTimer = null;
+        let quizAnswerPending = false;
+
+        function cancelQuizTimers() {
+            clearTimeout(quizAnswerTimer);
+            clearTimeout(quizTransitionTimer);
+            quizAnswerPending = false;
+            document.getElementById('quizStage').classList.remove('is-leaving', 'is-entering');
+        }
 
         function renderQuiz(direction) {
+            clearTimeout(quizTransitionTimer);
             const inputs = QUIZ_INPUTS();
             const stage = document.getElementById('quizStage');
             const draw = () => {
@@ -804,7 +815,7 @@
                 document.getElementById('quizQuestion').textContent = input.dataset.question;
                 document.getElementById('quizCounter').textContent = `${quizIndex + 1} / ${inputs.length}`;
                 stage.querySelectorAll('.quiz-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.answer === input.value)));
-                document.getElementById('quizBack').disabled = quizIndex === 0;
+                document.getElementById('quizBackButton').disabled = quizIndex === 0;
                 document.querySelectorAll('[data-dot]').forEach(dot => {
                     const n = Number(dot.dataset.dot);
                     dot.classList.toggle('is-done', n < quizIndex);
@@ -813,11 +824,11 @@
             };
             if (!direction) { draw(); return; }
             stage.classList.add('is-leaving');
-            setTimeout(() => {
+            quizTransitionTimer = setTimeout(() => {
                 draw();
                 stage.classList.remove('is-leaving');
                 stage.classList.add('is-entering');
-                requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('is-entering')));
+                requestAnimationFrame(() => requestAnimationFrame(() => { stage.classList.remove('is-entering'); quizAnswerPending = false; }));
             }, 180);
         }
 
@@ -826,11 +837,14 @@
         }
 
         function answerQuiz(answer) {
+            if (quizAnswerPending || document.getElementById('quizStage').hidden || !['yes', 'no'].includes(answer)) return;
+            quizAnswerPending = true;
             const inputs = QUIZ_INPUTS();
             inputs[quizIndex].value = answer;
             document.querySelectorAll('#quizStage .quiz-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.answer === answer)));
-            setTimeout(() => {
+            quizAnswerTimer = setTimeout(() => {
                 if (quizIndex < inputs.length - 1) { quizIndex += 1; renderQuiz(1); return; }
+                quizAnswerPending = false;
                 showQuizResult();
             }, 220);
         }
@@ -846,11 +860,14 @@
             if (focusEl && focusEl.focus) focusEl.focus();
         }
 
-        function quizBack() {
-            if (quizIndex > 0) { quizIndex -= 1; renderQuiz(-1); }
+        function goBackQuiz() {
+            cancelQuizTimers();
+            if (quizIndex > 0) { quizIndex -= 1; renderQuiz(); }
         }
 
         function restartQuiz() {
+            cancelQuizTimers();
+            document.getElementById('quizCard').classList.remove('hidden');
             quizIndex = 0;
             document.getElementById('quizPass').hidden = true;
             document.getElementById('quizFail').hidden = true;
