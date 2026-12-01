@@ -17,11 +17,11 @@ fetch('/api/events?action=public').then(r => r.json()).then(j => {
   const list = document.getElementById('list');
   const n = j.events.length;
   document.getElementById('count').textContent = j.totalGoing;
-  document.getElementById('countLabel').textContent = n ? `going across ${n} upcoming ${n === 1 ? 'game' : 'games'}` : 'No games scheduled yet. Check back soon.';
+  document.getElementById('countLabel').textContent = n ? (j.totalGoing > 0 ? `going across ${n} upcoming ${n === 1 ? 'game' : 'games'}` : `No RSVPs yet across ${n} upcoming ${n === 1 ? 'game' : 'games'}. Be the first.`) : 'No games scheduled yet. Check back soon.';
   j.events.forEach(ev => {
     const row = document.createElement('div'); row.className = 'kv';
     const a = document.createElement('span'); a.textContent = ev.sport; a.style.color = 'var(--bone)';
-    const b = document.createElement('span'); b.textContent = ev.going + ' going';
+    const b = document.createElement('span'); b.textContent = ev.going > 0 ? ev.going + ' going' : 'Be the first';
     row.append(a, b); list.appendChild(row);
   });
 }).catch(() => { document.getElementById('countLabel').textContent = 'Could not load. Refresh in a moment.'; });

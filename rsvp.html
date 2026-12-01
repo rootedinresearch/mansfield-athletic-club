@@ -31,7 +31,7 @@
       el('div', { class: 'sport', text: ev.sport }), el('div', { class: 'when', text: fmt(ev.starts_at) }),
       el('div', { class: 'where', text: ev.location_name + ' · ' }, [el('a', { href: `https://www.google.com/maps/search/?api=1&query=${ev.lat},${ev.lng}`, target: '_blank', rel: 'noopener', text: 'Open map' })]),
       ev.notes ? el('div', { class: 'notes', text: ev.notes }) : el('span'),
-      el('div', { class: 'count', style: 'margin-top:12px', text: ev.going + ' going' }),
+      el('div', { class: 'count', style: 'margin-top:12px', text: ev.going > 0 ? ev.going + ' going' : 'Be the first' }),
     ]), btn);
   }
   fetch('/api/events?action=rsvp-get&' + qs, { credentials: 'same-origin' }).then(async r => {

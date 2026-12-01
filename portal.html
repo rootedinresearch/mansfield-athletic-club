@@ -154,7 +154,7 @@
   }
 
   function eventCard(ev) {
-    const going = el('span', { class: 'count', text: ev.going + ' going' });
+    const going = el('span', { class: 'count', text: ev.going > 0 ? ev.going + ' going' : 'Be the first' });
     const btn = el('button', { type: 'button', text: ev.me ? "I'm out" : "I'm in" });
     if (ev.me) btn.className = 'ghost';
     btn.onclick = async () => {
@@ -185,7 +185,7 @@
       } });
       mine.appendChild(el('div', { class: 'event' }, [
         el('div', { class: 'sport', text: m.sport + ' · ' + m.status }), el('div', { class: 'when', text: fmt(m.starts_at) }),
-        el('div', { class: 'where', text: m.location_name + ' · ' + m.going + ' going' }), el('div', { class: 'row' }, [cancel]),
+        el('div', { class: 'where', text: m.location_name + ' · ' + (m.going > 0 ? m.going + ' going' : '0 going') }), el('div', { class: 'row' }, [cancel]),
       ]));
     });
     if (state.mine && !state.mine.length) mine.appendChild(el('p', { class: 'sub', text: 'No upcoming games yet.' }));

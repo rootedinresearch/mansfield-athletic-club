@@ -68,6 +68,8 @@ test('createEvent enforces per-Captain pending and daily limits in the INSERT it
   assert.equal(r, null, 'blocked insert returns null');
   assert.match(q, /status = 'pending'\) < \?/);
   assert.match(q, /24 hours/);
+  assert.match(q, /NOT EXISTS/, 'duplicate submissions are rejected');
+  assert.match(q, /status = 'pending'\) < \?/);
   assert.ok(vals.includes(MAX_PENDING_EVENTS) && vals.includes(MAX_EVENTS_PER_DAY));
 });
 
