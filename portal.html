@@ -322,7 +322,7 @@
   function renderSchedule() {
     const box = $('events'); box.textContent = '';
     const evs = state.events || [];
-    if (!evs.length) { box.appendChild(el('p', { class: 'sub', text: "No pickups scheduled yet. You'll get an email when one is posted." })); return; }
+    if (!evs.length) { box.appendChild(el('p', { class: 'sub', text: "No pickups scheduled yet. You'll get an email when one is posted." })); const c0 = captainCallout(); if (c0) box.appendChild(c0); return; }
     if (openId) { const ev = evs.find(x => x.id === openId); if (ev) { box.appendChild(detailView(ev)); return; } openId = null; }
     const byDay = {}; evs.forEach(e => (byDay[dayKey(e.starts_at)] = byDay[dayKey(e.starts_at)] || []).push(e));
     const days = Object.keys(byDay).sort(), today = dayKey(new Date());
@@ -368,6 +368,34 @@
         box.appendChild(schedCard(ev));
       });
     }
+    const cc = captainCallout(); if (cc) box.appendChild(cc);
+  }
+
+  // Host your own pickups: members who are not Captains can add Captain in one tap (charged today, renews with membership).
+  function captainCallout() {
+    if (!state || state.captain) return null;
+    const annual = state.profile && state.profile.billingPeriod === 'annual';
+    const price = annual ? '$84 a year' : '$7 a month', today = annual ? '$84.00' : '$7.00';
+    const box = el('section', { class: 'callout', 'aria-labelledby': 'cc-h' });
+    const head = el('h3', { id: 'cc-h', class: 'subhead', text: 'Host your own pickups' });
+    const body = el('p', { class: 'sub', text: 'Pick the sport, the park and the time. Club Captains create their own games for the roster. ' + price + ', added to your membership.' });
+    const go = el('button', { type: 'button', text: 'Become a Captain' });
+    const msg = el('p', { class: 'count', role: 'status', 'aria-live': 'polite' });
+    const confirm = el('div', { class: 'confirmrow', hidden: '' });
+    const yes = el('button', { type: 'button', text: 'Charge ' + today + ' and add Captain' });
+    const no = el('button', { type: 'button', class: 'ghost', text: 'Not now' });
+    confirm.append(el('p', { class: 'sub', text: "You'll be charged " + today + ' today on the card you already use. Then ' + price + ' is added to each renewal, with no change to your billing date. You can manage or cancel your membership any time in Account.' }), yes, no);
+    go.onclick = () => { go.hidden = true; confirm.hidden = false; yes.focus(); };
+    no.onclick = () => { confirm.hidden = true; go.hidden = false; go.focus(); msg.textContent = ''; };
+    yes.onclick = async () => {
+      yes.disabled = no.disabled = true; msg.textContent = 'Working on it. Please do not close this page.';
+      const r = await api('/api/account?action=captain-upgrade', { confirm: true });
+      if (r.ok) { msg.textContent = "You're a Captain. Loading your tools."; toast("You're a Captain now."); location.hash = '#schedule'; setTimeout(() => location.reload(), 900); return; }
+      msg.textContent = r.body.message || 'Could not add Captain. You were not charged.';
+      yes.disabled = no.disabled = false;
+    };
+    box.append(head, body, go, confirm, msg);
+    return box;
   }
 
   // Full month calendar: a dot marks days with pickups, so you can see ahead without paging week by week.
