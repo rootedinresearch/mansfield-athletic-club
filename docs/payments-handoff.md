@@ -91,3 +91,18 @@ Owner saved `STRIPE_WEBHOOK_SECRET` separately for Production (live destination)
 5. Deploy the actual application without moving public domains first; inspect billing mode, prices, coupon scope and handler readiness. Catalog/audit deployments must never be promoted.
 6. Obtain explicit go-live approval before changing customer-facing checkout to real charges. Then publish and verify delivery/roster consistency.
 7. Add stronger anti-abuse controls before large ad campaigns. Review subscription lifecycle handling beyond initial checkout (renewal failures, cancellations and refunds); initial-payment status alone is not a complete membership entitlement system.
+
+## Manual steps (cannot be done by an AI agent; owner must do in Vercel/Stripe)
+
+These need dashboard access that coding agents do not have. Check each off here when done.
+
+### New-member owner alert (code merged in PR #9)
+
+On each paid, qualified signup the app emails the owner the member's details (name, email, phone, DOB, plan, Captain, founding offer, source, Stripe IDs) from the AgentMail inbox. Test/preview signups are tagged `[TEST]` in the subject. It sends once per member (`owner_notified_at`). With no `OWNER_ALERT_EMAIL` set, nothing is sent.
+
+- [ ] In Vercel (Settings > Environment Variables) add `OWNER_ALERT_EMAIL` = `greg.hladik@gmail.com` for **Production and Preview** (comma-separate to add more recipients).
+- [ ] Redeploy the latest deployment so the variable applies.
+- [ ] Run one sandbox checkout on Preview and confirm a `[TEST]` alert reaches that inbox (check spam; first message from the AgentMail sender may be filtered).
+- [ ] Before going live, confirm the Production alert arrives for a real signup (no `[TEST]` tag).
+
+Other owner-only items remain in the activation checklist above (live credentials, webhook secret validation, go-live approval).
