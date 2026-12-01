@@ -28,7 +28,7 @@ export async function setupStripeSandbox(env = process.env, fetchImpl = fetch) {
       percent_off: '100', duration: 'once', max_redemptions: '20' });
   }
   if (!coupon.ok || coupon.data.livemode !== false || coupon.data.percent_off !== 100 || coupon.data.duration !== 'once' || coupon.data.max_redemptions !== 20) {
-    throw new Error('Stripe sandbox founding coupon validation failed.');
+    throw new Error(`Stripe sandbox founding coupon validation failed (HTTP ${coupon.status}; code ${coupon.data?.error?.code || 'none'}; percent ${coupon.data.percent_off ?? 'missing'}; duration ${coupon.data.duration || 'missing'}; cap ${coupon.data.max_redemptions ?? 'missing'}; live ${coupon.data.livemode ?? 'missing'}).`);
   }
   console.log('Stripe sandbox: monthly $7.99, annual $79.99 verified; founding first invoice free for monthly only.');
 }
