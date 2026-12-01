@@ -81,3 +81,13 @@ test('Real-time notify for a specific approved event is not limited by the 14-da
   assert.match(q, /e\.id = \?::bigint OR \(\?::bigint IS NULL AND e\.starts_at < now\(\) \+ interval '14 days'\)/);
   assert.doesNotMatch(q, /e\.starts_at > now\(\) AND e\.starts_at < now\(\)/);
 });
+
+test('createEvent takes an advisory lock in the same transaction as the capped insert', async () => {
+  const seen = [];
+  const sql = async (strings) => strings.join('?');
+  sql.transaction = async queries => { seen.push(...(await Promise.all(queries))); return [[], [{ id: 1, status: 'pending' }]]; };
+  const r = await createEvent(sql, 7, { sport: 'Softball', startsAt: new Date().toISOString(), locationName: 'Park', lat: 1, lng: 2, notes: '' }, false);
+  assert.match(seen[0], /pg_advisory_xact_lock/);
+  assert.match(seen[1], /INSERT INTO events/);
+  assert.equal(r.id, 1);
+});
