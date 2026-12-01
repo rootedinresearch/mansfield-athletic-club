@@ -136,6 +136,7 @@
       <label>Nearby parks and trailheads</label>
       <div class="count" id="placeNote">Loading the map…</div>
       <div class="places" id="placeList"></div>
+      <label for="spots">Spots (optional)</label><input id="spots" type="number" inputmode="numeric" min="2" max="200" placeholder="Max players. Leave blank for no limit.">
       <label for="notes">Notes (optional)</label><textarea id="notes" maxlength="500" placeholder="e.g. Wear a red shirt so we can find you."></textarea>
       <button class="full" type="submit">Schedule pickup</button>
       <div id="createMsg" class="msg" role="status" aria-live="polite"></div>
@@ -211,40 +212,124 @@
   const photoUrl = slug => '/api/account?action=avatar&m=1&s=' + encodeURIComponent(slug);
   const personAvatar = (pp, size) => MacAvatar.make({ src: pp.slug ? photoUrl(pp.slug) : null, name: pp.name, captain: pp.captain, badass: pp.badass, size });
 
-  function eventCard(ev) {
-    const names = ev.attendees || [];
-    const going = el('span', { class: 'count', text: ev.going > 0 ? ev.going + ' going' : 'Be the first' });
-    const namesBox = el('div', { class: 'names', hidden: '' });
-    if ((ev.people || []).length) ev.people.forEach(pp => namesBox.appendChild(el('span', { class: 'who' }, [personAvatar(pp, 30), el('span', { text: pp.name + (pp.captain ? ' (Captain)' : '') })])));
-    else namesBox.textContent = names.join(' · ');
-    if (names.length) {
-      going.classList.add('hasnames'); going.title = names.join(', '); going.tabIndex = 0; going.setAttribute('role', 'button');
-      going.setAttribute('aria-label', ev.going + ' going: ' + names.join(', ') + '. Press to show or hide names.');
-      const toggle = () => { namesBox.hidden = !namesBox.hidden; };
-      going.onclick = toggle; going.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+  // ---- Member schedule: week strip, day list, tap for details, one-tap reserve ----
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const dayKey = d => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
+  const ymd = k => { const [y, m, d] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
+  const addDays = (k, n) => { const d = ymd(k); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const weekStartOf = k => addDays(k, -ymd(k).getUTCDay());
+  const dayTitle = k => ymd(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const clock = d => new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ });
+  const spotsLeft = ev => ev.capacity ? Math.max(ev.capacity - ev.going, 0) : null;
+  const spotsText = ev => { const n = spotsLeft(ev); return n === null ? 'Open to all' : n === 0 ? 'Full' : n + (n === 1 ? ' spot left' : ' spots left'); };
+  let sel = null, weekStart = null, openId = null;
+
+  function toast(text) {
+    const t = el('div', { class: 'toast', role: 'status', text });
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+  }
+
+  async function reserve(ev, want) {
+    const r = await api('/api/events?action=rsvp', { e: ev.id, going: want });
+    if (r.ok) {
+      ev.me = r.body.me; ev.going = r.body.going; ev.attendees = r.body.attendees; ev.people = r.body.people;
+      toast(ev.me ? "You're in. See you there." : 'Spot released.');
+    } else {
+      toast(r.body.message || 'Could not save your RSVP.');
+      if (r.status === 409) { const f = await api('/api/events?action=members'); if (f.ok) state.events = f.body.events || state.events; }
     }
-    const btn = el('button', { type: 'button', text: ev.me ? "I'm out" : "I'm in" });
-    if (ev.me) btn.className = 'ghost';
-    btn.onclick = async () => {
-      btn.disabled = true;
-      const r = await api('/api/events?action=rsvp', { e: ev.id, going: !ev.me });
-      btn.disabled = false;
-      if (r.ok) { ev.me = r.body.me; ev.going = r.body.going; ev.attendees = r.body.attendees; ev.people = r.body.people; refreshEvents(); } else say('eventsMsg', r.body.message || 'Could not save your RSVP.');
-    };
-    return el('div', { class: 'event' }, [
-      el('div', { class: 'sport', text: ev.sport }), el('div', { class: 'when', text: fmt(ev.starts_at) }),
-      el('div', { class: 'where', text: ev.location_name + ' · ' }, [el('a', { href: `https://www.google.com/maps/search/?api=1&query=${ev.lat},${ev.lng}`, target: '_blank', rel: 'noopener', text: 'Open map' })]),
-      ev.captain ? el('div', { class: 'captain', text: 'Captain: ' + ev.captain }) : el('span'),
-      ev.notes ? el('div', { class: 'notes', text: ev.notes }) : el('span'),
-      el('div', { class: 'row' }, [btn, going]), namesBox,
+    refreshEvents();
+  }
+
+  function actionButton(ev) {
+    const left = spotsLeft(ev);
+    if (ev.me) { const b = el('button', { type: 'button', class: 'ghost', text: 'Cancel reservation' }); b.onclick = () => { b.disabled = true; reserve(ev, false); }; return b; }
+    if (left === 0) return el('button', { type: 'button', class: 'ghost', disabled: '', text: 'Full' });
+    const b = el('button', { type: 'button', text: 'Reserve' }); b.onclick = () => { b.disabled = true; reserve(ev, true); }; return b;
+  }
+
+  function faces(ev, max) {
+    const people = ev.people || [];
+    const row = el('span', { class: 'facestack' });
+    people.slice(0, max).forEach(pp => row.appendChild(personAvatar(pp, 28)));
+    if (people.length > max) row.appendChild(el('span', { class: 'more', text: '+' + (people.length - max) }));
+    return row;
+  }
+
+  function schedCard(ev) {
+    const left = spotsLeft(ev);
+    const status = ev.me ? ['Going', 'going'] : left === 0 ? ['Full', 'full'] : ['Available', 'avail'];
+    const card = el('button', { type: 'button', class: 'sched', 'aria-label': ev.sport + ', ' + clock(ev.starts_at) + ', ' + status[0] });
+    card.appendChild(el('div', { class: 'toprow' }, [el('span', { class: 'time', text: clock(ev.starts_at) }), el('span', { class: 'st ' + status[1], text: status[0] })]));
+    card.appendChild(el('div', { class: 'ttl', text: ev.sport }));
+    card.appendChild(el('div', { class: 'sub2', text: ev.location_name }));
+    card.appendChild(el('div', { class: 'botrow' }, [
+      el('span', { class: 'capt' }, ev.captainPerson ? [personAvatar(ev.captainPerson, 24), el('span', { text: ev.captain })] : []),
+      el('span', { class: 'cap' }, [faces(ev, 4), el('span', { text: ev.going + ' going · ' + spotsText(ev) })]),
+    ]));
+    card.onclick = () => { openId = ev.id; refreshEvents(); window.scrollTo({ top: $('events').offsetTop - 12 }); };
+    return card;
+  }
+
+  function detailView(ev) {
+    const back = el('button', { type: 'button', class: 'back', 'aria-label': 'Back to schedule', text: '← Schedule' });
+    back.onclick = () => { openId = null; refreshEvents(); };
+    const row = (label, kid) => el('div', { class: 'drow' }, [el('div', { class: 'dlabel', text: label }), kid]);
+    const attendees = el('div', { class: 'attendees' });
+    if (!(ev.people || []).length) attendees.appendChild(el('p', { class: 'sub', text: 'No one yet. Be the first.' }));
+    (ev.people || []).forEach(pp => attendees.appendChild(el('div', { class: 'att' }, [personAvatar(pp, 40), el('span', { text: pp.name + (pp.captain ? ' (Captain)' : '') })])));
+    const bar = el('div', { class: 'stickybar' }, [actionButton(ev)]);
+    return el('div', { class: 'detail' }, [
+      back,
+      el('div', { class: 'sport', text: ev.sport }),
+      el('h3', { class: 'dtitle', text: fmt(ev.starts_at) }),
+      row('Captain', el('div', { class: 'capt big' }, ev.captainPerson ? [personAvatar(ev.captainPerson, 40), el('span', { text: ev.captain })] : [el('span', { text: ev.captain || '' })])),
+      row('Where', el('div', {}, [el('div', { text: ev.location_name }), el('a', { href: `https://www.google.com/maps/search/?api=1&query=${ev.lat},${ev.lng}`, target: '_blank', rel: 'noopener', text: 'Open map' })])),
+      ev.notes ? row('Details', el('div', { class: 'notes', text: ev.notes })) : el('span'),
+      row('Spots', el('div', { text: ev.going + ' going · ' + spotsText(ev) + (ev.capacity ? ' (limit ' + ev.capacity + ')' : '') })),
+      el('div', { class: 'drow' }, [el('div', { class: 'dlabel', text: 'Attendees' }), attendees]),
+      bar,
     ]);
   }
 
-  let state = null;
+  function renderSchedule() {
+    const box = $('events'); box.textContent = '';
+    const evs = state.events || [];
+    if (!evs.length) { box.appendChild(el('p', { class: 'sub', text: "No pickups scheduled yet. You'll get an email when one is posted." })); return; }
+    if (openId) { const ev = evs.find(x => x.id === openId); if (ev) { box.appendChild(detailView(ev)); return; } openId = null; }
+    const byDay = {}; evs.forEach(e => (byDay[dayKey(e.starts_at)] = byDay[dayKey(e.starts_at)] || []).push(e));
+    const days = Object.keys(byDay).sort(), today = dayKey(new Date());
+    if (!sel || !weekStart) { sel = days[0]; weekStart = weekStartOf(sel); }
+    const firstWeek = weekStartOf(days[0]), lastWeek = weekStartOf(days[days.length - 1]);
+    const prev = el('button', { type: 'button', class: 'ghost wknav', 'aria-label': 'Previous week', text: '‹' });
+    const next = el('button', { type: 'button', class: 'ghost wknav', 'aria-label': 'Next week', text: '›' });
+    if (weekStart <= firstWeek) prev.disabled = true; if (weekStart >= lastWeek) next.disabled = true;
+    prev.onclick = () => { weekStart = addDays(weekStart, -7); sel = weekStart; renderSchedule(); };
+    next.onclick = () => { weekStart = addDays(weekStart, 7); sel = weekStart; renderSchedule(); };
+    const strip = el('div', { class: 'days', role: 'tablist' });
+    for (let i = 0; i < 7; i++) {
+      const k = addDays(weekStart, i), has = byDay[k] ? ' has' : '';
+      const d = el('button', { type: 'button', role: 'tab', class: 'day' + has + (k === sel ? ' sel' : '') + (k === today ? ' today' : ''), 'aria-selected': String(k === sel),
+        'aria-label': dayTitle(k) + (byDay[k] ? ', ' + byDay[k].length + ' pickup' + (byDay[k].length > 1 ? 's' : '') : ', none') }, [
+        el('span', { class: 'dow', text: DOW[i] }), el('span', { class: 'num', text: String(Number(k.slice(8))) })]);
+      d.onclick = () => { sel = k; renderSchedule(); };
+      strip.appendChild(d);
+    }
+    box.appendChild(el('div', { class: 'weekbar' }, [prev, strip, next]));
+    box.appendChild(el('div', { class: 'dayhead', text: dayTitle(sel) }));
+    const list = byDay[sel] || [];
+    if (!list.length) {
+      const nextDay = days.find(k => k > sel);
+      const msg = el('p', { class: 'sub', text: 'No pickups this day.' });
+      box.appendChild(msg);
+      if (nextDay) { const b = el('button', { type: 'button', class: 'ghost', text: 'Jump to ' + dayTitle(nextDay) }); b.onclick = () => { sel = nextDay; weekStart = weekStartOf(nextDay); renderSchedule(); }; box.appendChild(b); }
+    } else list.forEach(ev => box.appendChild(schedCard(ev)));
+  }
+
+  let state = null, hashHandled = false;
   function refreshEvents() {
     const box = $('events'); box.textContent = '';
-    if (!state.events.length) box.appendChild(el('p', { class: 'sub', text: 'No pickups scheduled yet. You\'ll get an email when one is posted.' }));
-    state.events.forEach(ev => box.appendChild(eventCard(ev)));
+    renderSchedule();
     const mine = $('mine'); mine.textContent = '';
     const list = state.mine || [];
     const nowMs = Date.now();
@@ -257,7 +342,8 @@
       past.forEach(m => mine.appendChild(mineCard(m)));
     }
     const h = location.hash.match(/^#ev-(\d+)$/);
-    if (h) { const t = document.getElementById('ev-' + h[1]); if (t) { t.classList.add('flash'); t.scrollIntoView({ block: 'center' }); } }
+    if (h && !openId && !hashHandled) { hashHandled = true; const ev = state.events.find(x => String(x.id) === h[1]); if (ev) { openId = ev.id; sel = dayKey(ev.starts_at); weekStart = weekStartOf(sel); renderSchedule(); } }
+    if (h && !state.events.find(x => String(x.id) === h[1])) { const t = document.getElementById('ev-' + h[1]); if (t) { t.classList.add('flash'); t.scrollIntoView({ block: 'center' }); } }
   }
 
   const STATUS = { pending: 'Awaiting review', approved: 'Approved', rejected: 'Not approved' };
@@ -313,7 +399,7 @@
   }
 
   function resubmit(m) {
-    $('sport').value = m.sport; $('locName').value = m.location_name; $('notes').value = m.notes || '';
+    $('sport').value = m.sport; $('locName').value = m.location_name; $('notes').value = m.notes || ''; $('spots').value = m.capacity || '';
     if (map) setPin(L.latLng(m.lat, m.lng), null, 16);
     say('createMsg', 'Loaded your earlier request. Pick a new date and time, fix what the club asked for, then submit again.', true);
     $('eventForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -604,7 +690,7 @@
     const when = cal.value();
     if (!when) return say('createMsg', 'Pick a date and a start time.');
     const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
-    const r = await api('/api/events?action=create', { sport: $('sport').value, startsAt: when.toISOString(), locationName: $('locName').value, lat: pin.lat, lng: pin.lng, notes: $('notes').value });
+    const r = await api('/api/events?action=create', { sport: $('sport').value, startsAt: when.toISOString(), locationName: $('locName').value, lat: pin.lat, lng: pin.lng, notes: $('notes').value, capacity: $('spots').value });
     b.disabled = false;
     if (r.ok) {
       say('createMsg', r.body.eventStatus === 'approved' ? 'Posted! Members are being notified.' : 'Submitted for review. Members are notified once it\'s approved.', true);

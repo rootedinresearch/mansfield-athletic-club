@@ -95,3 +95,42 @@ button.danger{border-color:#7a3b37;color:#ff8a80}
 .rosteritem .mav{flex:none}
 .rosteritem span:last-child{white-space:nowrap}
 .names .who{white-space:nowrap}
+
+/* Member schedule */
+.weekbar{display:flex;align-items:center;gap:6px;margin-top:12px}
+.wknav{padding:8px 12px;font-size:20px;line-height:1}
+.wknav:disabled{opacity:.3;cursor:default}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:1}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;background:transparent;color:var(--ash);border:1px solid transparent;font-family:Inter,Helvetica,Arial,sans-serif;font-weight:600;letter-spacing:0;text-transform:none;font-size:12px;position:relative}
+.day .num{font-size:17px;color:var(--bone);width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.day.today .num{border:1px solid var(--ash)}
+.day.has::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);position:absolute;bottom:1px}
+.day.sel .num{background:var(--gold);color:var(--void);border-color:var(--gold)}
+.day:disabled{opacity:.4}
+.dayhead{margin:18px 0 6px;color:var(--ash);font-size:14px}
+button.sched{display:block;width:100%;text-align:left;text-transform:none;letter-spacing:0;font-family:Inter,Helvetica,Arial,sans-serif;font-weight:400;background:var(--void);color:var(--bone);border:1px solid var(--edge);padding:16px;margin-top:10px}
+button.sched:hover,button.sched:focus-visible{border-color:var(--gold)}
+.sched .toprow{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ash)}
+.sched .ttl{font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:22px;margin-top:12px}
+.sched .sub2{color:var(--ash);font-size:14px;margin-top:2px}
+.st{font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:11px;padding:3px 8px;border:1px solid var(--gold);color:var(--gold)}
+.st.going{background:var(--gold);color:var(--void)}
+.st.full{border-color:var(--ash);color:var(--ash)}
+.sched .botrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.capt{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.capt.big{font-size:16px}
+.cap{display:inline-flex;align-items:center;gap:8px;color:var(--ash);font-size:13px}
+.facestack{display:inline-flex}
+.facestack .mav{margin-left:-8px}
+.facestack .mav:first-child{margin-left:0}
+.facestack .more{margin-left:6px;font-size:12px;color:var(--ash);align-self:center}
+.detail .back{background:transparent;color:var(--ash);padding:6px 0;font-size:13px;letter-spacing:.08em}
+.detail .sport{color:var(--gold);text-transform:uppercase;letter-spacing:.15em;font-size:12px;margin-top:10px}
+.dtitle{font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;font-size:24px;margin:4px 0 16px;letter-spacing:.04em}
+.drow{border-top:1px solid var(--edge);padding:14px 0}
+.dlabel{color:var(--ash);font-size:12px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px}
+.attendees{display:grid;gap:10px}
+.att{display:flex;align-items:center;gap:12px}
+.stickybar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--void) 30%);padding:18px 0 10px;margin-top:8px}
+.stickybar button{width:100%;padding:16px;font-size:17px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card);border:1px solid var(--gold);color:var(--bone);padding:12px 18px;z-index:50;font-size:14px;max-width:90vw}
