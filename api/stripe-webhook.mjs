@@ -15,8 +15,11 @@ export default {
     }
     const event = JSON.parse(raw);
     if (['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type) && process.env.DATABASE_URL) {
-      try { await recordCheckout(event.data.object); }
-      catch { console.error('Webhook update failed'); return new Response('Retry', { status: 500 }); }
+      try {
+        const r = await recordCheckout(event.data.object);
+        // A paying Captain whose account-setup email failed: answer 500 so Stripe retries the delivery.
+        if (r?.retry) { console.error('Captain invite will be retried'); return new Response('Retry', { status: 500 }); }
+      } catch { console.error('Webhook update failed'); return new Response('Retry', { status: 500 }); }
     }
     if (['customer.subscription.updated', 'customer.subscription.deleted'].includes(event.type) && process.env.DATABASE_URL) {
       try { await syncSubscription(neon(process.env.DATABASE_URL), event.data.object); }

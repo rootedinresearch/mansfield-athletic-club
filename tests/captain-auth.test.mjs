@@ -47,3 +47,71 @@ test('captain emails carry the link and escape content', () => {
   assert.ok(!i.html.includes('<b>'));
   assert.match(resetEmail({ link: 'https://x.test/r' }).subject, /Reset/);
 });
+
+import { inviteCaptain } from '../lib/captain-accounts.mjs';
+
+// Minimal tagged-template fake: answers by statement shape and records releases of the invite claim.
+function fakeSql(log) {
+  return async (strings) => {
+    const q = strings.join('?');
+    log.push(q.replace(/\s+/g, ' ').trim());
+    if (/UPDATE roster_signups SET captain_invited_at = now\(\)/.test(q)) return [{ id: 1 }];
+    if (/INSERT INTO captain_accounts/.test(q)) return [{ id: 5 }];
+    return [];
+  };
+}
+const row = { id: 1, email: 'A@B.com', full_name: 'Cap Tain' };
+const mailEnv = { AGENTMAIL_API_KEY: 'k', SITE_URL: 'https://club.test' };
+
+test('invite: success returns true and keeps the claim', async () => {
+  const log = [];
+  assert.equal(await inviteCaptain(fakeSql(log), row, mailEnv, async () => ({ ok: true })), true);
+  assert.ok(!log.some(q => q.includes('captain_invited_at = NULL')));
+});
+
+test('invite: a failed send releases the claim and reports failure so the webhook retries', async () => {
+  const log = [];
+  assert.equal(await inviteCaptain(fakeSql(log), row, mailEnv, async () => ({ ok: false, status: 500 })), false);
+  assert.ok(log.some(q => q.includes('captain_invited_at = NULL')));
+});
+
+test('invite: deliberately skipped sending (no mail key) releases the claim but does not force retries', async () => {
+  const log = [];
+  assert.equal(await inviteCaptain(fakeSql(log), row, { SITE_URL: 'https://club.test' }, async () => { throw new Error('no'); }), true);
+  assert.ok(log.some(q => q.includes('captain_invited_at = NULL')));
+});
+
+import { recordCheckout } from '../lib/payment-complete.mjs';
+
+// Records every statement with its bound values so we can assert on what was written.
+function recordingSql(rowOverrides = {}) {
+  const calls = [];
+  const fn = async (strings, ...vals) => {
+    const q = strings.join('?').replace(/\s+/g, ' ').trim();
+    calls.push({ q, vals });
+    if (/^UPDATE roster_signups SET stripe_checkout_session_id/.test(q)) return [{ id: 9, full_name: 'A B', email: 'a@b.com', payment_status: 'paid', qualified: true, club_captain: rowOverrides.club_captain ?? false }];
+    if (/welcome_emailed_at = now\(\)/.test(q) || /owner_notified_at = now\(\)/.test(q)) return [];
+    return [];
+  };
+  fn.calls = calls;
+  return fn;
+}
+const paidSession = metadata => ({ id: 'cs_1', client_reference_id: '9', status: 'complete', payment_status: 'paid', customer: 'cus_1', subscription: 'sub_1', metadata });
+
+test('Captain access comes from what the Checkout Session sold, not the roster row', async () => {
+  // Earlier base-only session (metadata false) completes after the signup was re-submitted with Captain selected.
+  const sql = recordingSql({ club_captain: false });
+  const r = await recordCheckout(paidSession({ roster_signup_id: '9', club_captain: 'false' }), sql);
+  const main = sql.calls[0];
+  assert.ok(main.vals.includes(false), 'club_captain written as false from session metadata');
+  assert.ok(!sql.calls.some(c => c.q.includes('captain_active = true')), 'Captain access not granted');
+  assert.equal(r.clubCaptain, false);
+});
+
+test('A session that actually sold the add-on grants Captain access and invites', async () => {
+  const sql = recordingSql({ club_captain: true });
+  const r = await recordCheckout(paidSession({ roster_signup_id: '9', club_captain: 'true' }), sql);
+  assert.ok(sql.calls.some(c => c.q.includes('captain_active = true')));
+  assert.ok(sql.calls.some(c => c.q.includes('captain_invited_at')));
+  assert.equal(r.clubCaptain, true);
+});
