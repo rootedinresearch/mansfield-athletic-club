@@ -1,8 +1,11 @@
 import { verifyWebhook } from '../lib/stripe-checkout.mjs';
 import { recordCheckout } from '../lib/payment-complete.mjs';
+import { syncSubscription } from '../lib/subscription-sync.mjs';
+import { neon } from '@neondatabase/serverless';
 
 // Stripe Dashboard -> Webhooks -> endpoint https://<site>/api/stripe-webhook,
-// events: checkout.session.completed, checkout.session.async_payment_succeeded.
+// events: checkout.session.completed, checkout.session.async_payment_succeeded,
+// customer.subscription.updated, customer.subscription.deleted (renewal failures, cancellations, Captain add-on removal).
 export default {
   async fetch(request) {
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
@@ -12,8 +15,15 @@ export default {
     }
     const event = JSON.parse(raw);
     if (['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type) && process.env.DATABASE_URL) {
-      try { await recordCheckout(event.data.object); }
-      catch { console.error('Webhook update failed'); return new Response('Retry', { status: 500 }); }
+      try {
+        const r = await recordCheckout(event.data.object);
+        // A paying Captain whose account-setup email failed: answer 500 so Stripe retries the delivery.
+        if (r?.retry) { console.error('Captain invite will be retried'); return new Response('Retry', { status: 500 }); }
+      } catch { console.error('Webhook update failed'); return new Response('Retry', { status: 500 }); }
+    }
+    if (['customer.subscription.updated', 'customer.subscription.deleted'].includes(event.type) && process.env.DATABASE_URL) {
+      try { await syncSubscription(neon(process.env.DATABASE_URL), event.data.object); }
+      catch { console.error('Subscription sync failed'); return new Response('Retry', { status: 500 }); }
     }
     return Response.json({ received: true });
   },

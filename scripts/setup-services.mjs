@@ -41,7 +41,61 @@ async function setup() {
     ADD COLUMN IF NOT EXISTS club_captain BOOLEAN NOT NULL DEFAULT false,
     ADD COLUMN IF NOT EXISTS billing_period TEXT NOT NULL DEFAULT 'monthly',
     ADD COLUMN IF NOT EXISTS sms_consent_at TIMESTAMPTZ,
-    ADD COLUMN IF NOT EXISTS owner_notified_at TIMESTAMPTZ`;
+    ADD COLUMN IF NOT EXISTS owner_notified_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS subscription_status TEXT,
+    ADD COLUMN IF NOT EXISTS captain_active BOOLEAN NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS captain_invited_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS notify_pref TEXT NOT NULL DEFAULT 'realtime'`;
+  await sql`CREATE TABLE IF NOT EXISTS captain_accounts (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    roster_signup_id BIGINT NOT NULL UNIQUE REFERENCES roster_signups(id),
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    last_login_at TIMESTAMPTZ)`;
+  await sql`CREATE TABLE IF NOT EXISTS captain_tokens (
+    token_hash TEXT PRIMARY KEY,
+    account_id BIGINT NOT NULL REFERENCES captain_accounts(id) ON DELETE CASCADE,
+    purpose TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ)`;
+  await sql`CREATE TABLE IF NOT EXISTS captain_sessions (
+    token_hash TEXT PRIMARY KEY,
+    account_id BIGINT NOT NULL REFERENCES captain_accounts(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at TIMESTAMPTZ NOT NULL)`;
+  await sql`CREATE TABLE IF NOT EXISTS captain_login_attempts (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email TEXT NOT NULL,
+    at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    ok BOOLEAN NOT NULL)`;
+  await sql`CREATE INDEX IF NOT EXISTS captain_login_attempts_email_at ON captain_login_attempts (email, at)`;
+  await sql`CREATE TABLE IF NOT EXISTS events (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    created_by_account_id BIGINT NOT NULL REFERENCES captain_accounts(id),
+    sport TEXT NOT NULL,
+    starts_at TIMESTAMPTZ NOT NULL,
+    location_name TEXT NOT NULL,
+    lat DOUBLE PRECISION NOT NULL,
+    lng DOUBLE PRECISION NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    review_token_hash TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    approved_at TIMESTAMPTZ)`;
+  await sql`CREATE INDEX IF NOT EXISTS events_status_starts ON events (status, starts_at)`;
+  await sql`CREATE INDEX IF NOT EXISTS events_review_token ON events (review_token_hash)`;
+  await sql`CREATE TABLE IF NOT EXISTS event_rsvps (
+    event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    roster_signup_id BIGINT NOT NULL REFERENCES roster_signups(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (event_id, roster_signup_id))`;
+  await sql`CREATE TABLE IF NOT EXISTS event_notifications (
+    event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    roster_signup_id BIGINT NOT NULL REFERENCES roster_signups(id),
+    sent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (event_id, roster_signup_id))`;
   console.log('Neon roster_signups table ready.');
   await setupStripeSandbox();
 

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Member Portal | Mansfield Athletic Club</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/portal.css">
+</head>
+<body>
+<header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" id="headerLogout" href="#" hidden>Log out</a></header>
+<main>
+<div class="wrap narrow" id="authWrap">
+  <div class="card">
+    <section id="login">
+      <h1>Member Login</h1>
+      <p class="sub">Your personal portal: pickup games, RSVPs and notification settings.</p>
+      <form id="loginForm">
+        <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+        <button class="full" type="submit">Log in</button>
+      </form>
+      <button class="link" id="showForgot" type="button">Forgot your password?</button>
+    </section>
+    <section id="forgot" hidden>
+      <h1>Reset Password</h1>
+      <p class="sub">Enter your email. If it has an account, we'll send a reset link.</p>
+      <form id="forgotForm">
+        <label for="femail">Email</label><input id="femail" type="email" autocomplete="username" required>
+        <button class="full" type="submit">Send reset link</button>
+      </form>
+      <button class="link" id="showLogin" type="button">Back to login</button>
+    </section>
+    <section id="setpw" hidden>
+      <h1 id="setTitle">Set Your Password</h1>
+      <p class="sub">Choose a password of at least 10 characters.</p>
+      <form id="setForm">
+        <label for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="10" maxlength="200" required>
+        <label for="npw2">Confirm password</label><input id="npw2" type="password" autocomplete="new-password" minlength="10" maxlength="200" required>
+        <button class="full" type="submit">Save password</button>
+      </form>
+    </section>
+    <div id="authMsg" class="msg" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<div class="wrap" id="portal" hidden>
+  <div class="card">
+    <h1>Welcome, <span id="who" style="color:var(--gold)">Athlete</span>.</h1>
+    <div id="badges"></div>
+    <div id="profile"></div>
+  </div>
+
+  <div class="card">
+    <h2>Upcoming pickups</h2>
+    <p class="sub">Members only. Please don't share times or locations outside the club.</p>
+    <div id="events"></div>
+    <div id="eventsMsg" class="msg" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h2>Notifications</h2>
+    <p class="sub">How should we email you when new pickups are scheduled?</p>
+    <label for="pref">Email me</label>
+    <select id="pref">
+      <option value="realtime">Right away when a new pickup is posted</option>
+      <option value="daily">One daily digest</option>
+      <option value="weekly">One weekly digest (Mondays)</option>
+    </select>
+    <div id="prefMsg" class="msg" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="card" id="captainTools" hidden>
+    <h2>Captain tools</h2>
+    <p class="sub">Schedule a pickup game. <span id="approvalNote">New games are reviewed before they're posted to members.</span></p>
+    <form id="eventForm">
+      <div class="grid2">
+        <div><label for="sport">Sport</label><select id="sport" required></select></div>
+        <div><label for="startsAt">Date and time</label><input id="startsAt" type="datetime-local" required></div>
+      </div>
+      <label for="locName">Location name</label><input id="locName" maxlength="120" placeholder="e.g. Cedar Hill Ridge trailhead" required>
+      <label>Drop a pin (tap the map)</label>
+      <div id="pickMap" role="application" aria-label="Map: tap to drop a pin"></div>
+      <div class="count" id="pinNote">No pin yet.</div>
+      <label for="notes">Notes (optional)</label><textarea id="notes" maxlength="500" placeholder="e.g. Wear a red shirt so we can find you."></textarea>
+      <button class="full" type="submit">Schedule pickup</button>
+      <div id="createMsg" class="msg" role="status" aria-live="polite"></div>
+    </form>
+    <h2 style="margin-top:22px">Your games</h2>
+    <div id="mine"></div>
+  </div>
+
+  <div class="card"><button class="ghost" id="logout" type="button">Log out</button></div>
+</div>
+</main>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const token = params.get('token') || '';
+  const mode = params.get('mode') === 'reset' ? 'reset' : 'set';
+  const SPORTS = ['Trail running', '3v3 basketball', '4v4 sand volleyball', 'Ultimate frisbee', 'Softball', 'Flag football', 'Weighted-vest ruck', 'Pickleball', 'Soccer', 'Spikeball', 'Disc golf', 'Cycling', 'Strava segment challenge', 'Other'];
+  const TZ = 'America/Chicago';
+  const fmt = d => new Date(d).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ });
+  function el(tag, props, kids) {
+    const n = document.createElement(tag);
+    Object.entries(props || {}).forEach(([k, v]) => { if (k === 'text') n.textContent = v; else if (k === 'onclick') n.onclick = v; else n.setAttribute(k, v); });
+    (kids || []).forEach(k => n.appendChild(k));
+    return n;
+  }
+  function say(id, t, ok) { const m = $(id); m.textContent = t || ''; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+  function showAuth(id) { ['login', 'forgot', 'setpw'].forEach(s => { $(s).hidden = s !== id; }); $('authWrap').hidden = false; $('portal').hidden = true; $('headerLogout').hidden = true; say('authMsg', ''); }
+  async function api(url, data) {
+    const opt = data === undefined ? { credentials: 'same-origin' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), credentials: 'same-origin' };
+    const r = await fetch(url, opt);
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    return { ok: r.ok, status: r.status, body: j };
+  }
+
+  $('showForgot').onclick = () => showAuth('forgot');
+  $('showLogin').onclick = () => showAuth('login');
+  $('loginForm').onsubmit = async e => {
+    e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
+    const r = await api('/api/captain-login', { email: $('email').value, password: $('password').value });
+    b.disabled = false;
+    if (r.ok) loadPortal(); else say('authMsg', r.body.message || 'Could not log in.');
+  };
+  $('forgotForm').onsubmit = async e => {
+    e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
+    const r = await api('/api/captain-forgot', { email: $('femail').value });
+    b.disabled = false; say('authMsg', r.body.message || 'If that email has an account, a reset link is on its way.', r.ok);
+  };
+  $('setForm').onsubmit = async e => {
+    e.preventDefault();
+    if ($('npw').value !== $('npw2').value) return say('authMsg', 'Passwords do not match.');
+    const b = e.target.querySelector('button'); b.disabled = true;
+    const r = await api('/api/captain-reset', { token, password: $('npw').value });
+    b.disabled = false;
+    if (r.ok) { history.replaceState(null, '', '/portal'); showAuth('login'); say('authMsg', 'Password saved. Log in below.', true); } else say('authMsg', r.body.message || 'Could not save password.');
+  };
+  async function logout(e) { if (e) e.preventDefault(); await api('/api/captain-logout', {}); showAuth('login'); }
+  $('logout').onclick = logout; $('headerLogout').onclick = logout;
+
+  function renderProfile(p, captain) {
+    $('who').textContent = (p.name || 'Athlete').split(' ')[0];
+    const badges = $('badges'); badges.textContent = '';
+    badges.appendChild(el('span', { class: 'badge', text: 'Member' }));
+    if (captain) badges.appendChild(el('span', { class: 'badge', text: 'Captain' }));
+    const pf = $('profile'); pf.textContent = '';
+    [['Name', p.name], ['Email', p.email], ['Plan', (p.billingPeriod === 'annual' ? 'Annual' : 'Monthly') + (p.captainAddon ? ' + Club Captain' : '')],
+     ['Member since', p.memberSince ? new Date(p.memberSince).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: TZ }) : '']]
+      .filter(x => x[1]).forEach(([k, v]) => pf.appendChild(el('div', { class: 'kv' }, [el('span', { text: k }), el('span', { text: v })])));
+  }
+
+  function eventCard(ev) {
+    const going = el('span', { class: 'count', text: ev.going > 0 ? ev.going + ' going' : 'Be the first' });
+    const btn = el('button', { type: 'button', text: ev.me ? "I'm out" : "I'm in" });
+    if (ev.me) btn.className = 'ghost';
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const r = await api('/api/events?action=rsvp', { e: ev.id, going: !ev.me });
+      btn.disabled = false;
+      if (r.ok) { ev.me = r.body.me; ev.going = r.body.going; refreshEvents(); } else say('eventsMsg', r.body.message || 'Could not save your RSVP.');
+    };
+    return el('div', { class: 'event' }, [
+      el('div', { class: 'sport', text: ev.sport }), el('div', { class: 'when', text: fmt(ev.starts_at) }),
+      el('div', { class: 'where', text: ev.location_name + ' · ' }, [el('a', { href: `https://www.google.com/maps/search/?api=1&query=${ev.lat},${ev.lng}`, target: '_blank', rel: 'noopener', text: 'Open map' })]),
+      ev.notes ? el('div', { class: 'notes', text: ev.notes }) : el('span'),
+      el('div', { class: 'row' }, [btn, going]),
+    ]);
+  }
+
+  let state = null;
+  function refreshEvents() {
+    const box = $('events'); box.textContent = '';
+    if (!state.events.length) box.appendChild(el('p', { class: 'sub', text: 'No pickups scheduled yet. You\'ll get an email when one is posted.' }));
+    state.events.forEach(ev => box.appendChild(eventCard(ev)));
+    const mine = $('mine'); mine.textContent = '';
+    (state.mine || []).forEach(m => {
+      const cancel = el('button', { type: 'button', class: 'ghost', text: 'Cancel', onclick: async () => {
+        if (!confirm('Cancel this game? Members who RSVP\'d will be emailed.')) return;
+        const r = await api('/api/events?action=cancel', { id: m.id });
+        if (r.ok) loadPortal(); else say('createMsg', r.body.message || 'Could not cancel.');
+      } });
+      mine.appendChild(el('div', { class: 'event' }, [
+        el('div', { class: 'sport', text: m.sport + ' · ' + m.status }), el('div', { class: 'when', text: fmt(m.starts_at) }),
+        el('div', { class: 'where', text: m.location_name + ' · ' + (m.going > 0 ? m.going + ' going' : '0 going') }), el('div', { class: 'row' }, [cancel]),
+      ]));
+    });
+    if (state.mine && !state.mine.length) mine.appendChild(el('p', { class: 'sub', text: 'No upcoming games yet.' }));
+  }
+
+  async function loadPortal() {
+    const r = await api('/api/events?action=members');
+    if (!r.ok) return showAuth('login');
+    state = r.body;
+    $('authWrap').hidden = true; $('portal').hidden = false; $('headerLogout').hidden = false;
+    renderProfile(state.profile || {}, state.captain);
+    $('pref').value = state.notifyPref || 'realtime';
+    $('captainTools').hidden = !state.captain;
+    refreshEvents();
+    if (state.captain) initCaptain();
+  }
+
+  $('pref').onchange = async () => {
+    const r = await api('/api/events?action=prefs', { pref: $('pref').value });
+    say('prefMsg', r.ok ? 'Saved.' : (r.body.message || 'Could not save.'), r.ok);
+  };
+
+  // Captain tools: Leaflet + OpenStreetMap loaded only when needed.
+  let mapReady = false, pin = null, map = null, marker = null;
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const css = el('link', { rel: 'stylesheet', href: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css' }); document.head.appendChild(css);
+      const s = el('script', { src: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js' }); s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+  async function initCaptain() {
+    if (mapReady) return; mapReady = true;
+    SPORTS.forEach(s => $('sport').appendChild(el('option', { value: s, text: s })));
+    try { await loadLeaflet(); } catch (e) { return say('createMsg', 'The map could not load. Check your connection and refresh.'); }
+    map = L.map('pickMap').setView([32.5632, -97.1417], 11);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+    map.on('click', e => {
+      pin = { lat: e.latlng.lat, lng: e.latlng.lng };
+      if (marker) marker.setLatLng(e.latlng); else marker = L.marker(e.latlng).addTo(map);
+      $('pinNote').textContent = `Pin set (${pin.lat.toFixed(5)}, ${pin.lng.toFixed(5)}).`;
+    });
+  }
+  $('eventForm').onsubmit = async e => {
+    e.preventDefault();
+    if (!pin) return say('createMsg', 'Tap the map to drop a pin first.');
+    const when = new Date($('startsAt').value);
+    if (Number.isNaN(when.getTime())) return say('createMsg', 'Pick a date and time.');
+    const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
+    const r = await api('/api/events?action=create', { sport: $('sport').value, startsAt: when.toISOString(), locationName: $('locName').value, lat: pin.lat, lng: pin.lng, notes: $('notes').value });
+    b.disabled = false;
+    if (r.ok) {
+      say('createMsg', r.body.eventStatus === 'approved' ? 'Posted! Members are being notified.' : 'Submitted for review. Members are notified once it\'s approved.', true);
+      e.target.reset(); $('pinNote').textContent = 'No pin yet.'; pin = null; if (marker) { marker.remove(); marker = null; }
+      loadPortal();
+    } else say('createMsg', r.body.message || 'Could not schedule.');
+  };
+
+  if (token) { $('setTitle').textContent = mode === 'reset' ? 'Reset Your Password' : 'Create Your Account'; showAuth('setpw'); }
+  else loadPortal();
+})();
+</script>
+</body>
+</html>
