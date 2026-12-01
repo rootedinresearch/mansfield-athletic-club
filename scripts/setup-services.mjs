@@ -97,6 +97,11 @@ async function setup() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (event_id, roster_signup_id))`;
   await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS capacity INTEGER`;
+  await sql`CREATE TABLE IF NOT EXISTS member_workouts (
+    member_id BIGINT NOT NULL REFERENCES roster_signups(id),
+    day DATE NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (member_id, day))`;
   await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS owner_comment TEXT`;
   await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS decided_at TIMESTAMPTZ`;
   await sql`ALTER TABLE event_rsvps ADD COLUMN IF NOT EXISTS checked_in_at TIMESTAMPTZ`;

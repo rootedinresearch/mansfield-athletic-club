@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Member Portal | Mansfield Athletic Club</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/portal.css">
 </head>
 <body>
@@ -52,13 +53,16 @@
 </div>
 
 <div class="wrap" id="portal" hidden>
-  <div class="card">
+  <div class="card" data-tab="home" id="homeHero"></div>
+  <div class="card" data-tab="home" id="homeNext"></div>
+  <div class="card" data-tab="home" id="homeGoal"></div>
+  <div class="card" data-tab="account">
     <h1>Welcome, <span id="who" style="color:var(--gold)">Athlete</span>.</h1>
     <div id="badges"></div>
     <div id="profile"></div>
   </div>
 
-  <div class="card" id="photoCard">
+  <div class="card" id="photoCard" data-tab="account">
     <h2>Profile photo</h2>
     <p class="sub">Add a photo of your face. It shows in a circle with your name. Captains get a blue ring. Members who proved a sub-13:00 mile get the gold Badass Badge.</p>
     <div class="crop">
@@ -76,14 +80,15 @@
     <div id="photoMsg" class="msg" role="status" aria-live="polite"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-tab="schedule">
+    <h1 class="sr">Schedule</h1>
     <h2>Upcoming pickups</h2>
     <p class="sub">Members only. Please don't share times or locations outside the club.</p>
     <div id="events"></div>
     <div id="eventsMsg" class="msg" role="status" aria-live="polite"></div>
   </div>
 
-  <div class="card" id="billingCard">
+  <div class="card" id="billingCard" data-tab="account">
     <h2>Membership &amp; billing</h2>
     <div id="billing"><p class="sub">Loading your billing details…</p></div>
     <div id="billMsg" class="msg" role="status" aria-live="polite"></div>
@@ -91,7 +96,7 @@
     <div id="invoices"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-tab="account">
     <h2>Account email</h2>
     <p class="sub">This is your login and where we send receipts and game emails. We email a confirmation link to the new address before anything changes.</p>
     <form id="emailForm">
@@ -102,7 +107,7 @@
     <div id="emailMsg" class="msg" role="status" aria-live="polite"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-tab="account">
     <h2>Notifications</h2>
     <p class="sub">How should we email you when new pickups are scheduled?</p>
     <label for="pref">Email me</label>
@@ -114,7 +119,7 @@
     <div id="prefMsg" class="msg" role="status" aria-live="polite"></div>
   </div>
 
-  <div class="card" id="captainTools" hidden>
+  <div class="card" id="captainTools" data-tab="schedule" hidden>
     <h2>Captain tools</h2>
     <p class="sub">Schedule a pickup game. <span id="approvalNote">New games are reviewed before they're posted to members.</span></p>
     <form id="eventForm">
@@ -145,8 +150,11 @@
     <div id="mine"></div>
   </div>
 
-  <div class="card"><button class="ghost" id="logout" type="button">Log out</button></div>
+  <div class="card" data-tab="account"><button class="ghost" id="logout" type="button">Log out</button></div>
 </div>
+<nav class="tabbar" id="tabbar" aria-label="Member sections" hidden>
+  <button type="button" data-go="home">Home</button><button type="button" data-go="schedule">Schedule</button><button type="button" data-go="account">Account</button>
+</nav>
 </main>
 <script src="/assets/map-places.js"></script>
 <script src="/assets/avatar.js"></script>
@@ -225,8 +233,10 @@
   let sel = null, weekStart = null, openId = null;
 
   function toast(text) {
-    const t = el('div', { class: 'toast', role: 'status', text });
-    document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+    let box = document.getElementById('toastbox');
+    if (!box) { box = el('div', { id: 'toastbox', class: 'toastbox', role: 'status', 'aria-live': 'polite' }); document.body.appendChild(box); }
+    const t = el('div', { class: 'toast', text });
+    box.appendChild(t); setTimeout(() => t.remove(), 4500);
   }
 
   async function reserve(ev, want) {
@@ -250,7 +260,7 @@
 
   function faces(ev, max) {
     const people = ev.people || [];
-    const row = el('span', { class: 'facestack' });
+    const row = el('span', { class: 'facestack', 'aria-hidden': 'true' });
     people.slice(0, max).forEach(pp => row.appendChild(personAvatar(pp, 28)));
     if (people.length > max) row.appendChild(el('span', { class: 'more', text: '+' + (people.length - max) }));
     return row;
@@ -259,7 +269,7 @@
   function schedCard(ev) {
     const left = spotsLeft(ev);
     const status = ev.me ? ['Going', 'going'] : left === 0 ? ['Full', 'full'] : ['Available', 'avail'];
-    const card = el('button', { type: 'button', class: 'sched', 'aria-label': ev.sport + ', ' + clock(ev.starts_at) + ', ' + status[0] });
+    const card = el('button', { type: 'button', class: 'sched' });
     card.appendChild(el('div', { class: 'toprow' }, [el('span', { class: 'time', text: clock(ev.starts_at) }), el('span', { class: 'st ' + status[1], text: status[0] })]));
     card.appendChild(el('div', { class: 'ttl', text: ev.sport }));
     card.appendChild(el('div', { class: 'sub2', text: ev.location_name }));
@@ -267,13 +277,13 @@
       el('span', { class: 'capt' }, ev.captainPerson ? [personAvatar(ev.captainPerson, 24), el('span', { text: ev.captain })] : []),
       el('span', { class: 'cap' }, [faces(ev, 4), el('span', { text: ev.going + ' going · ' + spotsText(ev) })]),
     ]));
-    card.onclick = () => { openId = ev.id; refreshEvents(); window.scrollTo({ top: $('events').offsetTop - 12 }); };
+    card.onclick = () => { openId = ev.id; refreshEvents(); window.scrollTo({ top: 0 }); const t = document.querySelector('.dtitle'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } };
     return card;
   }
 
   function detailView(ev) {
     const back = el('button', { type: 'button', class: 'back', 'aria-label': 'Back to schedule', text: '← Schedule' });
-    back.onclick = () => { openId = null; refreshEvents(); };
+    back.onclick = () => { openId = null; refreshEvents(); const h = document.querySelector('.dayhead'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } };
     const row = (label, kid) => el('div', { class: 'drow' }, [el('div', { class: 'dlabel', text: label }), kid]);
     const attendees = el('div', { class: 'attendees' });
     if (!(ev.people || []).length) attendees.appendChild(el('p', { class: 'sub', text: 'No one yet. Be the first.' }));
@@ -306,10 +316,10 @@
     if (weekStart <= firstWeek) prev.disabled = true; if (weekStart >= lastWeek) next.disabled = true;
     prev.onclick = () => { weekStart = addDays(weekStart, -7); sel = weekStart; renderSchedule(); };
     next.onclick = () => { weekStart = addDays(weekStart, 7); sel = weekStart; renderSchedule(); };
-    const strip = el('div', { class: 'days', role: 'tablist' });
+    const strip = el('div', { class: 'days', role: 'group', 'aria-label': 'Choose a day' });
     for (let i = 0; i < 7; i++) {
       const k = addDays(weekStart, i), has = byDay[k] ? ' has' : '';
-      const d = el('button', { type: 'button', role: 'tab', class: 'day' + has + (k === sel ? ' sel' : '') + (k === today ? ' today' : ''), 'aria-selected': String(k === sel),
+      const d = el('button', { type: 'button', class: 'day' + has + (k === sel ? ' sel' : '') + (k === today ? ' today' : ''), 'aria-pressed': String(k === sel),
         'aria-label': dayTitle(k) + (byDay[k] ? ', ' + byDay[k].length + ' pickup' + (byDay[k].length > 1 ? 's' : '') : ', none') }, [
         el('span', { class: 'dow', text: DOW[i] }), el('span', { class: 'num', text: String(Number(k.slice(8))) })]);
       d.onclick = () => { sel = k; renderSchedule(); };
@@ -558,6 +568,68 @@
     else { e.target.checked = !e.target.checked; say('photoMsg', r.body.message || 'Could not save.'); }
   };
 
+  // ---- Bottom tabs and Home ----
+  let curTab = 'home';
+  function showTab(t, keepScroll) {
+    curTab = t;
+    document.querySelectorAll('#portal [data-tab]').forEach(n => n.classList.toggle('tabhide', n.dataset.tab !== t));
+    document.querySelectorAll('#tabbar button').forEach(b => { const on = b.dataset.go === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    try { history.replaceState(null, '', '#' + t); } catch (e) {}
+    const names = { home: 'Home', schedule: 'Schedule', account: 'Account' };
+    document.title = names[t] + ' | Mansfield Athletic Club';
+    if (!keepScroll) { window.scrollTo(0, 0); const h = document.querySelector('#portal [data-tab="' + t + '"]:not(.tabhide) :is(h1,h2)'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+    if (t === 'home') loadHome();
+  }
+  document.querySelectorAll('#tabbar button').forEach(b => { b.onclick = () => showTab(b.dataset.go); });
+
+  function meter(done, goal, label) {
+    const segs = el('div', { class: 'segs', role: 'img', 'aria-label': label + ': ' + done + ' of ' + goal });
+    for (let i = 0; i < goal; i++) segs.appendChild(el('span', { class: i < done ? 'on' : '' }));
+    return segs;
+  }
+
+  async function loadHome() {
+    const [h, pr] = await Promise.all([api('/api/account?action=home'), api('/api/account?action=profile')]);
+    if (!h.ok) return;
+    const st = h.body.stats, p = pr.ok ? pr.body : {};
+    const nm = (state && state.profile && state.profile.name) || p.name || 'Athlete';
+    const parts = nm.split(' ');
+    const hero = $('homeHero'); hero.textContent = '';
+    const av = MacAvatar.make({ src: p.hasPhoto ? '/api/account?action=avatar&me=1' : null, name: nm, captain: p.captain, badass: p.badass, size: 84 });
+    const addPhoto = el('button', { type: 'button', class: 'link', text: 'Add your photo' });
+    addPhoto.onclick = () => { showTab('account'); setTimeout(() => $('photoCard').scrollIntoView(), 50); };
+    hero.appendChild(el('div', { class: 'hero' }, [av, el('div', {}, [
+      el('h1', { text: parts[0] + (parts[1] ? ' ' + parts[1][0] + '.' : '') }), MacAvatar.tags({ captain: p.captain, badass: p.badass }), p.hasPhoto ? el('span') : addPhoto])]));
+    const nx = $('homeNext'); nx.textContent = '';
+    nx.appendChild(el('h2', { text: 'Coming up' }));
+    if (h.body.next) {
+      const n = h.body.next;
+      const b = el('button', { type: 'button', class: 'sched' }, [
+        el('div', { class: 'toprow' }, [el('span', { class: 'time', text: fmt(n.starts_at) }), el('span', { class: 'st going', text: 'Going' })]),
+        el('div', { class: 'ttl', text: n.sport }), el('div', { class: 'sub2', text: n.location_name })]);
+      b.onclick = () => { openId = n.id; sel = dayKey(n.starts_at); weekStart = weekStartOf(sel); showTab('schedule'); refreshEvents(); };
+      nx.appendChild(b);
+    } else {
+      nx.appendChild(el('p', { class: 'sub', text: 'Nothing reserved yet.' }));
+      nx.appendChild(el('button', { type: 'button', text: 'Find a pickup', onclick: () => showTab('schedule') }));
+    }
+    const g = $('homeGoal'); g.textContent = '';
+    g.appendChild(el('h2', { text: 'Move twice a week' }));
+    g.appendChild(el('p', { class: 'sub', text: 'Pickups you are checked in to and workouts you log both count. One per day.' }));
+    g.appendChild(el('div', { class: 'goalrow' }, [el('span', { text: 'This week' }), el('strong', { text: st.week + ' of ' + st.weekGoal })]));
+    g.appendChild(meter(Math.min(st.week, st.weekGoal), st.weekGoal, 'This week'));
+    g.appendChild(el('div', { class: 'goalrow' }, [el('span', { text: 'This month' }), el('strong', { text: st.month + ' of ' + st.monthGoal })]));
+    g.appendChild(meter(Math.min(st.month, st.monthGoal), st.monthGoal, 'This month'));
+    if (st.streak > 0) g.appendChild(el('p', { class: 'streak', text: st.streak + '-week streak' }));
+    const logged = h.body.loggedToday;
+    const lb = el('button', { type: 'button', class: logged ? 'ghost' : '', text: logged ? 'Logged today. Undo' : 'I worked out today' });
+    lb.onclick = async () => { lb.disabled = true; const r = await api('/api/account?action=workout-log', { on: !logged }); if (r.ok) { toast(logged ? 'Removed.' : 'Logged. Nice work.'); loadHome(); } else { lb.disabled = false; toast(r.body.message || 'Could not save.'); } };
+    g.appendChild(el('div', { style: 'margin-top:14px' }, [lb]));
+    const tiles = el('dl', { class: 'tiles' });
+    [['Week', st.week], ['Month', st.month], ['Year', st.year], ['All time', st.allTime]].forEach(([k, v]) => tiles.appendChild(el('div', { class: 'tile' }, [el('dt', { text: k }), el('dd', { text: String(v) })])));
+    g.appendChild(tiles);
+  }
+
   async function loadPortal() {
     const r = await api('/api/events?action=members');
     if (!r.ok) return showAuth('login');
@@ -570,6 +642,9 @@
     loadBillingCard();
     loadPhotoCard();
     if (state.captain) initCaptain();
+    $('tabbar').hidden = false;
+    const hh = location.hash;
+    showTab(/^#ev-\d+$/.test(hh) || hh === '#schedule' ? 'schedule' : hh === '#account' ? 'account' : 'home', true);
   }
 
   $('pref').onchange = async () => {
