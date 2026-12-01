@@ -1,5 +1,5 @@
-:root{--void:#08080A;--card:#111114;--edge:#232329;--bone:#F4F4F6;--ash:#9A9AA3;--gold:#D9A441;--soft:#C9C9D1;--blue:#4DA3FF;--ph:#1b1b20;--phb:#3a3a42;--errc:#ff8a80;--okc:#8fe3a3;--note:#16161a;--dangerb:#7a3b37;color-scheme:dark}
-:root[data-theme="light"]{--void:#F3F1EA;--card:#FFFFFF;--edge:#CFCBC0;--bone:#15151A;--ash:#53535C;--gold:#8A5C00;--soft:#3B3B44;--blue:#0B57B0;--ph:#E7E4DB;--phb:#B9B5A9;--errc:#B3261E;--okc:#1B6E34;--note:#EFEBDD;--dangerb:#B3261E;color-scheme:light}
+:root{--void:#08080A;--card:#111114;--edge:#232329;--bone:#F4F4F6;--ash:#BDBDC6;--line:#6B6B76;--gold:#D9A441;--soft:#C9C9D1;--blue:#4DA3FF;--ph:#1b1b20;--phb:#3a3a42;--errc:#ff8a80;--okc:#8fe3a3;--note:#16161a;--dangerb:#7a3b37;color-scheme:dark}
+:root[data-theme="light"]{--void:#F3F1EA;--card:#FFFFFF;--edge:#CFCBC0;--bone:#15151A;--ash:#45454E;--line:#7E7A6E;--gold:#6B4700;--soft:#3B3B44;--blue:#0B57B0;--ph:#E7E4DB;--phb:#B9B5A9;--errc:#9C1B14;--okc:#14572A;--note:#EFEBDD;--dangerb:#B3261E;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--void);color:var(--bone);font-family:Inter,Helvetica,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
 header{padding:18px 20px;border-bottom:1px solid var(--edge);display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -187,3 +187,13 @@ header a.nav{white-space:nowrap}
 .dayhead.small{font-size:13px;margin:14px 0 0}
 
 .st.sub{color:var(--gold);border-color:var(--gold)}
+
+/* Legibility pass: heavier weights, text contrast 7:1 or better, visible control borders (3:1+) */
+body{font-weight:500;font-size:16px;line-height:1.5}
+.sub,.sub2,.count,.dlabel,.notes,label,p,li,dd,dt{font-weight:500}
+.sub2,.count,.dlabel{font-size:14px}
+h1,h2,h3,.ttl,.dtitle,.st,.badge,.tag,.tile dd,.streak,.time,.dayhead,.sport,.mdow{font-weight:600}
+button,button.ghost,.day,.mday,.tabbar button,.tabbar a{font-weight:700}
+.st,.badge,.tag{font-size:12px}
+input,select,textarea,button.ghost,button.sched,.monthcal,.tag,.mday.today,.themebtn,.stickybar{border-color:var(--line)}
+.st.full{border-color:var(--ash);color:var(--ash)}
