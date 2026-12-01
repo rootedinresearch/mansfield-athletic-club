@@ -208,10 +208,15 @@
       .filter(x => x[1]).forEach(([k, v]) => pf.appendChild(el('div', { class: 'kv' }, [el('span', { text: k }), el('span', { text: v })])));
   }
 
+  const photoUrl = slug => '/api/account?action=avatar&m=1&s=' + encodeURIComponent(slug);
+  const personAvatar = (pp, size) => MacAvatar.make({ src: pp.slug ? photoUrl(pp.slug) : null, name: pp.name, captain: pp.captain, badass: pp.badass, size });
+
   function eventCard(ev) {
     const names = ev.attendees || [];
     const going = el('span', { class: 'count', text: ev.going > 0 ? ev.going + ' going' : 'Be the first' });
-    const namesBox = el('div', { class: 'names', hidden: '', text: names.join(' · ') });
+    const namesBox = el('div', { class: 'names', hidden: '' });
+    if ((ev.people || []).length) ev.people.forEach(pp => namesBox.appendChild(el('span', { class: 'who' }, [personAvatar(pp, 30), el('span', { text: pp.name + (pp.captain ? ' (Captain)' : '') })])));
+    else namesBox.textContent = names.join(' · ');
     if (names.length) {
       going.classList.add('hasnames'); going.title = names.join(', '); going.tabIndex = 0; going.setAttribute('role', 'button');
       going.setAttribute('aria-label', ev.going + ' going: ' + names.join(', ') + '. Press to show or hide names.');
@@ -224,7 +229,7 @@
       btn.disabled = true;
       const r = await api('/api/events?action=rsvp', { e: ev.id, going: !ev.me });
       btn.disabled = false;
-      if (r.ok) { ev.me = r.body.me; ev.going = r.body.going; refreshEvents(); } else say('eventsMsg', r.body.message || 'Could not save your RSVP.');
+      if (r.ok) { ev.me = r.body.me; ev.going = r.body.going; ev.attendees = r.body.attendees; ev.people = r.body.people; refreshEvents(); } else say('eventsMsg', r.body.message || 'Could not save your RSVP.');
     };
     return el('div', { class: 'event' }, [
       el('div', { class: 'sport', text: ev.sport }), el('div', { class: 'when', text: fmt(ev.starts_at) }),
@@ -301,7 +306,7 @@
         if (res.ok) { p.checkedIn = want; } else { box.checked = !want; say('createMsg', res.body.message || 'Could not save check-in.'); }
         lab.classList.toggle('in', p.checkedIn); refreshSummary();
       };
-      const lab = el('label', { class: 'rosteritem' + (p.checkedIn ? ' in' : '') }, [box, el('span', { text: p.name })]);
+      const lab = el('label', { class: 'rosteritem' + (p.checkedIn ? ' in' : '') }, [box, personAvatar(p, 32), el('span', { text: p.name })]);
       grid.appendChild(lab);
     });
     refreshSummary(); panel.append(summary, grid);

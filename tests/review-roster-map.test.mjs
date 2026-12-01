@@ -27,6 +27,9 @@ test('presentMemberEvent exposes short names only', () => {
   assert.ok(!JSON.stringify(out).includes('Hladik'));
   assert.ok(!('captain_full_name' in out) && !('attendee_names' in out));
   assert.deepEqual(presentMemberEvent({ id: 2 }).attendees, []);
+  const p = presentMemberEvent({ attendee_info: [{ n: 'Greg Hladik', s: 'abc', c: true, b: false }] }).people;
+  assert.deepEqual(p, [{ name: 'Greg H.', slug: 'abc', captain: true, badass: false }]);
+  assert.ok(!JSON.stringify(p).includes('Hladik'));
 });
 
 const ev = { id: 9, sport: 'Soccer', starts_at: '2026-12-05T20:00:00Z', location_name: 'Park <b>', lat: 1, lng: 2 };
@@ -78,11 +81,11 @@ test('Captain roster: only their approved events, short names, check-in state', 
   const sql = async (s, ...v) => {
     const q = s.join('?'); calls.push(q);
     if (/SELECT 1 FROM events/.test(q)) return v[1] === 7 ? [{ '?column?': 1 }] : [];
-    return [{ member_id: 3, full_name: 'Greg Hladik', checked_in_at: '2026-12-05T20:00:00Z' }, { member_id: 4, full_name: 'Mike Smith', checked_in_at: null }];
+    return [{ member_id: 3, full_name: 'Greg Hladik', checked_in_at: '2026-12-05T20:00:00Z', slug: 'abc', captain: true, badass: true }, { member_id: 4, full_name: 'Mike Smith', checked_in_at: null }];
   };
   assert.equal(await captainRoster(sql, 99, 5), null);
   const rows = await captainRoster(sql, 7, 5);
-  assert.deepEqual(rows, [{ memberId: 3, name: 'Greg H.', checkedIn: true }, { memberId: 4, name: 'Mike S.', checkedIn: false }]);
+  assert.deepEqual(rows, [{ memberId: 3, name: 'Greg H.', checkedIn: true, slug: 'abc', captain: true, badass: true }, { memberId: 4, name: 'Mike S.', checkedIn: false, slug: null, captain: false, badass: false }]);
   assert.ok(calls.some(q => /payment_status = 'paid'/.test(q)));
   assert.ok(!JSON.stringify(rows).includes('Hladik'));
 });

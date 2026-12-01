@@ -44,3 +44,9 @@ test('admin and profile routes require a session', async () => {
   const cross = await handle(new Request('https://club.test/api/account?action=admin-badge', { method: 'POST', headers: { origin: 'https://evil.test' } }));
   assert.equal(cross.status, 403);
 });
+
+test('member photo view requires login', async () => {
+  const { handle } = await import('../lib/account-api.mjs');
+  const r = await handle(new Request('https://club.test/api/account?action=avatar&m=1&s=abc'));
+  assert.equal(r.status, 401);
+});
