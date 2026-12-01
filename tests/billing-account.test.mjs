@@ -112,7 +112,7 @@ test('updateCustomerEmail sets the Stripe receipt email', async () => {
 
 test('removeFutureRsvps only touches future sessions on/after the cutoff', async () => {
   let q, vals;
-  const sql = async (s, ...v) => { q = s.join('?'); vals = v; return [{ event_id: 1 }, { event_id: 2 }]; };
+  const sql = async (s, ...v) => { if (!q) { q = s.join('?'); vals = v; } return [{ event_id: 1 }, { event_id: 2 }]; };
   assert.equal(await removeFutureRsvps(sql, 42, '2026-12-30T00:00:00Z'), 2);
   assert.match(q, /DELETE FROM event_rsvps/);
   assert.match(q, /starts_at > now\(\)/);
