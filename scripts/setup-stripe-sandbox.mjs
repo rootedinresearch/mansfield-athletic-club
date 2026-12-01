@@ -40,7 +40,7 @@ export async function setupStripeSandbox(env = process.env, fetchImpl = fetch) {
     }
     if (price.livemode !== false || !price.active || price.product !== productId || price.unit_amount !== amount || price.currency !== 'usd' || price.recurring?.interval !== interval || price.recurring?.interval_count !== 1) throw new Error('Stripe sandbox Captain price validation failed.');
   }
-  let coupon = await stripe(`coupons/${encodeURIComponent(plans.coupon)}`);
+  let coupon = await stripe(`coupons/${encodeURIComponent(plans.coupon)}?expand[]=applies_to`);
   if (coupon.status === 404 || coupon.data?.error?.code === 'resource_missing') {
     const old = await stripe(`coupons/${LEGACY_FOUNDING_COUPON}`);
     if (!old.ok && old.status !== 404 && old.data?.error?.code !== 'resource_missing') throw new Error('Stripe sandbox legacy redemption count unavailable.');
@@ -53,6 +53,7 @@ export async function setupStripeSandbox(env = process.env, fetchImpl = fetch) {
       'metadata[previous_redemptions]': String(used),
       'metadata[tagline]': 'Twenty guys. The original roster. Where Mansfield Athletic Club began.' });
   }
+  if (coupon.ok) coupon = await stripe(`coupons/${encodeURIComponent(plans.coupon)}?expand[]=applies_to`);
   if (!coupon.ok || coupon.data.livemode !== false || coupon.data.percent_off !== 100 || coupon.data.duration !== 'once' ||
       coupon.data.name !== 'THE STARTING LINEUP' || coupon.data.max_redemptions + Number(coupon.data.metadata?.previous_redemptions || 0) !== 20 ||
       coupon.data.applies_to?.products?.length !== 1 || coupon.data.applies_to.products[0] !== SANDBOX_PRODUCT) {
