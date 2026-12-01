@@ -3,7 +3,7 @@
 Living handoff for Mansfield Athletic Club (76063). Any agent or person picking this project up should read this file first, do the next unchecked item, and update this file in the same PR as the work.
 
 **Goal:** first real sale (a paid Stripe subscription invoice greater than $0).
-**Last updated:** 2026-12-01 (sandbox webhook repointed; Vercel bypass key created).
+**Last updated:** 2026-12-01 (owner sandbox test passed; review comments, Captain names, attendee roster/check-in and nearby-parks map added in the feat/review-comments-roster-map PR).
 **Real payments:** OFF. `LIVE_PAYMENTS_ENABLED` is not set. Do not turn it on without the owner's explicit approval.
 
 ## Where things live
@@ -28,6 +28,10 @@ Detail: [payments-handoff.md](payments-handoff.md) (live catalog IDs, sandbox ev
 - Captain accounts: auto-invite after payment, login, password reset, billing-synced access.
 - Pickup events: Captains post, owner approves via emailed `/review?token=` link, members RSVP ("I'm in"), paid-member-only counts, anti-flood limits, daily/weekly digests via Vercel cron.
 - Event scheduler: calendar date picker, 15-minute steps, 5 AM to 11 PM Central. Member Login link on the home page.
+- Pin picker: larger map (Enlarge/Shrink button) plus a "Nearby parks and trailheads" list for the current map view. Data comes live from OpenStreetMap (Overpass API, queried from the Captain's browser, `assets/map-places.js`); nothing is hardcoded. Tapping one sets the pin and location name.
+- Owner review (`/review?token=`): a comment box on approve (optional) and reject (required). The Captain is emailed the decision, the comment and a link to the request in their portal (`/portal#ev-<id>`). Rejected requests show the reason in the portal with "Edit & resubmit" (prefills sport, place, pin and notes).
+- Members see the Captain's name (first name + last initial) on each event, and a hover/tap list of attendees (first name + last initial). The public page still shows counts only, never names.
+- Captain roster and check-in: each approved game (upcoming and the last 30 days) has a "Roster & check-in" panel with checkboxes. Stored in `event_rsvps.checked_in_at`. Needs the schema columns `events.owner_comment`, `events.decided_at`, `event_rsvps.checked_in_at`, which `npm run vercel-build` adds automatically.
 - Live switch is code-complete and gated: live key is used only when `VERCEL_ENV=production` AND `LIVE_PAYMENTS_ENABLED=1` AND `LIVE_STRIPE_SECRET_KEY` is a live key.
 
 ## Task list to first sale (do in order)
@@ -35,8 +39,9 @@ Detail: [payments-handoff.md](payments-handoff.md) (live catalog IDs, sandbox ev
 Legend: **[OWNER]** needs dashboard access or a decision only the owner can make. **[AGENT]** a coding agent can do it.
 
 ### A. Finish sandbox verification
-- [ ] **[OWNER]** Run one full sandbox flow on the Preview deployment: signup, test card `4242 4242 4242 4242`, confirmation page. Then confirm: `[TEST]` owner alert email arrives (check spam), Captain create-account email arrives (if Captain selected), post an event as a Captain, approve it from the review email, RSVP as a member.
-- [ ] **[AGENT]** After the owner's test, read Vercel runtime logs (one read) to confirm the Stripe webhook POST returned 200 on the current sandbox webhook, and read the Neon row to confirm `payment_status = 'paid'`.
+- [x] **[OWNER]** Full sandbox flow on Preview (signup, test card, owner alert, Captain account, post/approve event, RSVP). Owner reported 2026-12-01 that it all worked. (Runtime logs for the last 3 hours were empty when an agent checked, so the webhook 200 is owner-reported, not independently confirmed.)
+- [ ] **[OWNER]** Re-test on the PR preview once the review-comments PR is merged or previewed: approve one request with a comment, reject one with a reason (confirm the Captain email and its portal link), check a roster and tick check-ins, open the map and tap a nearby park.
+- [ ] **[AGENT]** Confirm the Stripe webhook POST returned 200 on the current sandbox webhook and read the Neon row to confirm `payment_status = 'paid'` (not yet independently confirmed).
 - [ ] **[OWNER]** Cancel the test subscription in the sandbox; test-cancel one to confirm `customer.subscription.deleted` revokes access.
 - [ ] **[OWNER]** Confirm Production env vars exist: `OWNER_ALERT_EMAIL` and `CRON_SECRET` are confirmed present (Production and Preview). Still to check: `EVENT_LINK_SECRET`, `SITE_URL`.
 
@@ -61,7 +66,7 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 - [ ] **[OWNER]** Remove sandbox test rows (campaign `mac-sandbox-20261201-0332` and any later test rows) when convenient.
 - [ ] **[OWNER]** After sandbox testing is done, revoke the Vercel "Protection Bypass for Automation" key (project Settings > Deployment Protection) and delete the sandbox webhook's bypass URL.
 - [ ] **[OWNER]** Delete the extra empty Stripe sandboxes (`acct_1Uhee1Q3bIdfbaRc`, `acct_1Uhe7yS2Iv09z808`, `acct_1UhcxRGgKYEq5Lgm`) ONLY after Garden Cheat Codes is set up and working. First check no Vercel integration is wired to them. Agents cannot delete Stripe accounts.
-- [ ] **[AGENT]** Nice to have: owner view of RSVPs and pending events, edit posted events.
+- [ ] **[AGENT]** Nice to have: owner dashboard of pending requests/RSVPs across all Captains, edit a posted event in place (today a Captain cancels and reposts, or resubmits a rejected one).
 
 ## Standing rules
 

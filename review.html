@@ -16,11 +16,13 @@
   const fmt = d => new Date(d).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ });
   const el = (t, p, k) => { const n = document.createElement(t); Object.entries(p || {}).forEach(([a, v]) => a === 'text' ? n.textContent = v : n.setAttribute(a, v)); (k || []).forEach(c => n.appendChild(c)); return n; };
   async function decide(decision) {
-    const r = await fetch('/api/events?action=review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, decision }) });
+    const comment = ($('comment') ? $('comment').value : '').trim();
+    if (decision === 'reject' && !comment) { $('msg').className = 'msg err'; $('msg').textContent = 'Add a reason so the Captain knows what to change.'; $('comment').focus(); return; }
+    const r = await fetch('/api/events?action=review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, decision, comment }) });
     const j = await r.json().catch(() => ({}));
     $('msg').className = 'msg ' + (r.ok ? 'ok' : 'err');
-    $('msg').textContent = r.ok ? (decision === 'approve' ? 'Approved. Members are being notified.' : 'Rejected. Nothing was sent.') : (j.message || 'Could not save.');
-    if (r.ok) $('body').querySelectorAll('button').forEach(b => { b.disabled = true; });
+    $('msg').textContent = r.ok ? (decision === 'approve' ? 'Approved. Members are being notified, and the Captain has been emailed.' : 'Rejected. The Captain has been emailed your reason.') : (j.message || 'Could not save.');
+    if (r.ok) $('body').querySelectorAll('button,textarea').forEach(b => { b.disabled = true; });
   }
   fetch('/api/events?action=review-get&token=' + encodeURIComponent(token)).then(async r => {
     const j = await r.json().catch(() => ({}));
@@ -33,7 +35,10 @@
       ev.notes ? el('div', { class: 'notes', text: ev.notes }) : el('span'),
       el('div', { class: 'count', style: 'margin-top:10px', text: 'Status: ' + ev.status }),
     ]));
+    if (ev.owner_comment) body.append(el('div', { class: 'count', style: 'margin-top:10px', text: 'Your comment: ' + ev.owner_comment }));
     if (ev.status === 'pending') {
+      body.append(el('label', { for: 'comment', text: 'Comment for the Captain (required to reject, optional to approve)' }),
+        el('textarea', { id: 'comment', maxlength: '1000', placeholder: 'e.g. Please move this to a public park, or confirm the field is reserved.' }));
       const a = el('button', { type: 'button', class: 'full', text: 'Approve & notify members' }); a.onclick = () => decide('approve');
       const x = el('button', { type: 'button', class: 'full ghost', text: 'Reject' }); x.onclick = () => decide('reject');
       body.append(a, x);

@@ -30,7 +30,29 @@ button:disabled{opacity:.6;cursor:wait}
 .event .row{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
 .count{color:var(--ash);font-size:13px}
 a{color:var(--gold)}
-#pickMap{height:260px;border:1px solid var(--edge);margin-top:6px}
+#pickMap{height:clamp(340px,58vh,560px);border:1px solid var(--edge);margin-top:6px}
+#pickMap.big{height:82vh}
+.mapbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
+button.small{padding:7px 12px;font-size:12px}
+.places{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:8px}
+button.place{display:block;text-align:left;background:var(--void);color:var(--bone);border:1px solid var(--edge);padding:10px 12px;text-transform:none;letter-spacing:0;font-family:inherit;font-weight:400;font-size:14px}
+button.place strong{display:block;font-weight:600}
+button.place span{color:var(--ash);font-size:12px}
+button.place:hover,button.place:focus-visible{border-color:var(--gold)}
+.event .captain{color:#C9C9D1;font-size:13px;margin-top:6px}
+.count.hasnames{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.names{color:#C9C9D1;font-size:13px;margin-top:10px;line-height:1.6}
+h3.subhead{font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:15px;color:var(--ash);margin:22px 0 0}
+.ownernote{border-left:3px solid var(--gold);background:#16161a;padding:8px 12px;margin-top:10px;font-size:13px;line-height:1.5}
+.ownernote.bad{border-left-color:#ff8a80}
+.ownernote strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--ash);margin-bottom:2px}
+.event.flash{border-color:var(--gold)}
+.rosterpanel{margin-top:12px;border-top:1px solid var(--edge);padding-top:12px}
+.rosterhead{margin-bottom:8px}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.rosteritem{display:flex;align-items:center;gap:8px;margin:0;padding:7px 9px;border:1px solid var(--edge);background:var(--void);font-size:14px;text-transform:none;letter-spacing:0;color:var(--bone);cursor:pointer}
+.rosteritem.in{border-color:var(--gold)}
+.rosteritem input{width:18px;height:18px;padding:0;accent-color:var(--gold)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:480px){.grid2{grid-template-columns:1fr}}
 .kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--edge)}.kv span:first-child{color:var(--ash)}
 [hidden]{display:none!important}
