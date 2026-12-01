@@ -136,3 +136,7 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 ## Captain tab (PR pending)
 - Captain tools moved off Schedule into their own bottom-nav tab. The tab only appears for members who are Captains (new Captains land on it right after upgrading). Schedule stays clean for everyone.
 - Social feed: not started. Options to decide later: build a simple in-club feed (post, photo, reactions) in our own database, or link out to a private group (GroupMe, WhatsApp, Discord, Facebook group) to avoid building and moderating one.
+## Give up Captain (PR pending)
+- Account > Membership & Billing now has "Give up Captain" (keeps the membership) next to "Cancel entire membership". Captain ends immediately: the Captain price is removed from the subscription with no proration or refund, hosted future games are cancelled and attendees emailed.
+- Upgrade call-out wording: button "Make me a Captain"; blurb ends "You can give up your Captain status at any point in your Account."
+- Decision to confirm with Greg: Captain ends now (simple) versus at the end of the paid period (needs a Stripe subscription schedule).

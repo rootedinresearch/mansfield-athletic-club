@@ -75,3 +75,20 @@ test('charged but not added raises an alert for the owner', async () => {
   assert.equal(r.code, 'charged_not_added');
   assert.equal(r.alert.invoiceId, 'in_1');
 });
+
+import { removeCaptain } from '../lib/captain-upgrade.mjs';
+test('giving up Captain removes only the Captain item, with no proration', async () => {
+  const items = [{ id: 'si_base', price: { product: 'prod_base' } }, { id: 'si_cap', price: { product: 'mac_club_captain_v1', lookup_key: 'mac_captain_monthly_v1' } }];
+  const calls = [];
+  const f = async (url, init = {}) => {
+    const path = url.replace('https://api.stripe.com/v1/', ''); calls.push({ path, method: init.method || 'GET', body: init.body });
+    return { ok: true, status: 200, json: async () => (path.startsWith('subscriptions/') ? { id: 'sub_1', customer: 'cus_1', items: { data: items } } : {}) };
+  };
+  const r = await removeCaptain(row, env, f);
+  assert.equal(r.ok, true);
+  const del = calls.filter(c => c.method === 'DELETE');
+  assert.deepEqual(del.map(c => c.path), ['subscription_items/si_cap']);
+  assert.match(del[0].body, /proration_behavior=none/);
+  const none = await removeCaptain(row, env, async () => ({ ok: true, status: 200, json: async () => ({ id: 'sub_1', customer: 'cus_1', items: { data: [items[0]] } }) }));
+  assert.equal(none.already, true);
+});
