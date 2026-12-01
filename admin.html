@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Admin | Mansfield Athletic Club</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/portal.css">
+<style>.arow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--edge)}.arow .who{flex:1;min-width:0}.arow .who small{display:block;color:var(--ash);font-size:12px;overflow:hidden;text-overflow:ellipsis}.arow button{padding:8px 12px;font-size:12px}</style></head><body>
+<header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" id="out" href="#" hidden>Log out</a></header>
+<main><div class="wrap">
+<div class="card" id="signin" hidden>
+  <h1>Owner Admin</h1>
+  <p class="sub">We email a one-time login link to the club owner address. It works for 30 minutes.</p>
+  <button class="full" id="sendLink" type="button">Email me a login link</button>
+  <div id="msg" class="msg" role="status" aria-live="polite"></div>
+</div>
+<div class="card" id="panel" hidden>
+  <h1>Badass Badge</h1>
+  <p class="sub">After a member sends a 1-mile run under 13:00 (Strava, Apple Fitness or Garmin screenshot), find them here and award the badge. It shows on their profile photo.</p>
+  <input id="q" placeholder="Search by name or email" aria-label="Search members">
+  <div class="count" id="count" style="margin-top:8px"></div>
+  <div id="list"></div>
+  <div id="pmsg" class="msg" role="status" aria-live="polite"></div>
+</div>
+</div></main>
+<script src="/assets/avatar.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var all = [];
+  function api(action, data) {
+    var opts = data === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) };
+    return fetch('/api/account?action=' + action, Object.assign({ credentials: 'same-origin' }, opts)).then(function (r) { return r.json().then(function (b) { return { ok: r.ok, status: r.status, body: b }; }); });
+  }
+  function say(id, t, ok) { var m = $(id); m.textContent = t || ''; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+  function render() {
+    var q = $('q').value.trim().toLowerCase(), list = $('list'); list.textContent = '';
+    var rows = all.filter(function (m) { return !q || (m.name + ' ' + m.email).toLowerCase().indexOf(q) >= 0; });
+    $('count').textContent = rows.length + ' of ' + all.length + ' paid members. ' + all.filter(function (m) { return m.badass; }).length + ' with the badge.';
+    rows.forEach(function (m) {
+      var row = document.createElement('div'); row.className = 'arow';
+      row.appendChild(MacAvatar.make({ src: '', name: m.name, captain: m.captain, badass: m.badass, size: 44 }));
+      var who = document.createElement('div'); who.className = 'who';
+      var nm = document.createElement('strong'); nm.textContent = m.name; who.appendChild(nm);
+      var sm = document.createElement('small'); sm.textContent = m.email + ' · joined ' + new Date(m.joined).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); who.appendChild(sm);
+      row.appendChild(who);
+      var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = m.badass ? 'Remove badge' : 'Award badge'; if (m.badass) btn.className = 'ghost';
+      btn.onclick = function () {
+        if (m.badass && !confirm('Remove the Badass Badge from ' + m.name + '?')) return;
+        btn.disabled = true;
+        api('admin-badge', { id: m.id, on: !m.badass }).then(function (r) {
+          if (r.ok) { m.badass = r.body.badass; say('pmsg', (m.badass ? 'Badge awarded to ' : 'Badge removed from ') + m.name + '.', true); render(); }
+          else { btn.disabled = false; say('pmsg', r.body.message || 'Could not save.'); }
+        });
+      };
+      row.appendChild(btn); list.appendChild(row);
+    });
+  }
+  function load() {
+    return api('admin-members').then(function (r) {
+      if (!r.ok) { $('panel').hidden = true; $('signin').hidden = false; $('out').hidden = true; return; }
+      all = r.body.members; $('signin').hidden = true; $('panel').hidden = false; $('out').hidden = false; render();
+    });
+  }
+  $('q').oninput = render;
+  $('sendLink').onclick = function () {
+    $('sendLink').disabled = true;
+    api('admin-link', {}).then(function (r) { $('sendLink').disabled = false; say('msg', r.body.message || 'Done.', r.ok); });
+  };
+  $('out').onclick = function (e) { e.preventDefault(); api('admin-logout', {}).then(load); };
+  var token = new URLSearchParams(location.search).get('token');
+  if (token) {
+    history.replaceState(null, '', '/admin');
+    api('admin-verify', { token: token }).then(function (r) { if (!r.ok) { $('signin').hidden = false; say('msg', r.body.message || 'Could not sign in.'); } else load(); });
+  } else load();
+})();
+</script></body></html>
