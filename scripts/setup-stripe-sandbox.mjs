@@ -23,12 +23,12 @@ export async function setupStripeSandbox(env = process.env, fetchImpl = fetch) {
     }
   }
   let coupon = await stripe(`coupons/${encodeURIComponent(plans.coupon)}`);
-  if (coupon.status === 404) {
+  if (coupon.status === 404 || coupon.data?.error?.code === 'resource_missing') {
     coupon = await stripe('coupons', { id: plans.coupon, name: 'Founding monthly members: first month free',
       percent_off: '100', duration: 'once', max_redemptions: '20' });
   }
   if (!coupon.ok || coupon.data.livemode !== false || coupon.data.percent_off !== 100 || coupon.data.duration !== 'once' || coupon.data.max_redemptions !== 20) {
-    throw new Error(`Stripe sandbox founding coupon validation failed (HTTP ${coupon.status}; code ${coupon.data?.error?.code || 'none'}; percent ${coupon.data.percent_off ?? 'missing'}; duration ${coupon.data.duration || 'missing'}; cap ${coupon.data.max_redemptions ?? 'missing'}; live ${coupon.data.livemode ?? 'missing'}).`);
+    throw new Error(`Stripe sandbox founding coupon validation failed (HTTP ${coupon.status}; code ${coupon.data?.error?.code || 'none'}; detail ${String(coupon.data?.error?.message || coupon.data?.message || '').replace(/(?:sk|rk|whsec)_[A-Za-z0-9_]+/g, '[redacted]').slice(0, 300)}; percent ${coupon.data.percent_off ?? 'missing'}; duration ${coupon.data.duration || 'missing'}; cap ${coupon.data.max_redemptions ?? 'missing'}; live ${coupon.data.livemode ?? 'missing'}).`);
   }
   console.log('Stripe sandbox: monthly $7.99, annual $79.99 verified; founding first invoice free for monthly only.');
 }
