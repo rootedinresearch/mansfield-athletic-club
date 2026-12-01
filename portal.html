@@ -41,6 +41,12 @@
         <button class="full" type="submit">Save password</button>
       </form>
     </section>
+    <section id="emailc" hidden>
+      <h1>Confirm New Email</h1>
+      <p class="sub">Press the button to switch your Mansfield Athletic Club login and receipts to your new email address.</p>
+      <button class="full" id="emailConfirmBtn" type="button">Confirm new email</button>
+      <button class="link" id="emailToLogin" type="button" hidden>Go to login</button>
+    </section>
     <div id="authMsg" class="msg" role="status" aria-live="polite"></div>
   </div>
 </div>
@@ -57,6 +63,25 @@
     <p class="sub">Members only. Please don't share times or locations outside the club.</p>
     <div id="events"></div>
     <div id="eventsMsg" class="msg" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="card" id="billingCard">
+    <h2>Membership &amp; billing</h2>
+    <div id="billing"><p class="sub">Loading your billing details…</p></div>
+    <div id="billMsg" class="msg" role="status" aria-live="polite"></div>
+    <h3 class="subhead">Billing history</h3>
+    <div id="invoices"></div>
+  </div>
+
+  <div class="card">
+    <h2>Account email</h2>
+    <p class="sub">This is your login and where we send receipts and game emails. We email a confirmation link to the new address before anything changes.</p>
+    <form id="emailForm">
+      <label for="newEmail">New email</label><input id="newEmail" type="email" autocomplete="email" maxlength="254" required>
+      <label for="emailPw">Your current password</label><input id="emailPw" type="password" autocomplete="current-password" required>
+      <button class="full" type="submit">Send confirmation link</button>
+    </form>
+    <div id="emailMsg" class="msg" role="status" aria-live="polite"></div>
   </div>
 
   <div class="card">
@@ -110,7 +135,7 @@
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const token = params.get('token') || '';
-  const mode = params.get('mode') === 'reset' ? 'reset' : 'set';
+  const mode = ['reset', 'email'].includes(params.get('mode')) ? params.get('mode') : 'set';
   const SPORTS = ['Trail running', '3v3 basketball', '4v4 sand volleyball', 'Ultimate frisbee', 'Softball', 'Flag football', 'Weighted-vest ruck', 'Pickleball', 'Soccer', 'Spikeball', 'Disc golf', 'Cycling', 'Strava segment challenge', 'Other'];
   const TZ = 'America/Chicago';
   const fmt = d => new Date(d).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ });
@@ -121,7 +146,7 @@
     return n;
   }
   function say(id, t, ok) { const m = $(id); m.textContent = t || ''; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
-  function showAuth(id) { ['login', 'forgot', 'setpw'].forEach(s => { $(s).hidden = s !== id; }); $('authWrap').hidden = false; $('portal').hidden = true; $('headerLogout').hidden = true; say('authMsg', ''); }
+  function showAuth(id) { ['login', 'forgot', 'setpw', 'emailc'].forEach(s => { $(s).hidden = s !== id; }); $('authWrap').hidden = false; $('portal').hidden = true; $('headerLogout').hidden = true; say('authMsg', ''); }
   async function api(url, data) {
     const opt = data === undefined ? { credentials: 'same-origin' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), credentials: 'same-origin' };
     const r = await fetch(url, opt);
@@ -270,6 +295,73 @@
     $('eventForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  // ---- Membership & billing (live from Stripe via /api/account) ----
+  const usd = c => (c == null ? '' : (c / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' }));
+  const day = d => new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: TZ });
+  const STATUS_LABEL = { active: 'Active', trialing: 'Active', past_due: 'Payment past due', canceled: 'Ended', unpaid: 'Unpaid' };
+  const INV_LABEL = { paid: 'Paid', open: 'Due', void: 'Void', uncollectible: 'Unpaid' };
+  const kvRow = (k, v) => el('div', { class: 'kv' }, [el('span', { text: k }), el('span', { text: v })]);
+
+  async function loadBillingCard() {
+    const box = $('billing'), list = $('invoices');
+    const r = await api('/api/account?action=billing');
+    box.textContent = ''; list.textContent = '';
+    if (!r.ok) { box.appendChild(el('p', { class: 'sub', text: 'Could not load billing right now. Refresh to try again.' })); return; }
+    const b = r.body.billing;
+    if (!b) { box.appendChild(el('p', { class: 'sub', text: 'Billing details are not available for this account. Email us and we will help.' })); return; }
+    box.appendChild(kvRow('Plan', (b.billingPeriod === 'annual' ? 'Annual' : 'Monthly') + ' · ' + usd(b.amountCents) + (b.billingPeriod === 'annual' ? ' per year' : ' per month')));
+    box.appendChild(kvRow('Status', b.cancelAtPeriodEnd ? 'Ending' : (STATUS_LABEL[b.status] || b.status)));
+    if (b.cancelAtPeriodEnd) {
+      box.appendChild(kvRow('Membership ends', b.accessEnds ? day(b.accessEnds) : 'End of your paid time'));
+      box.appendChild(el('p', { class: 'sub', style: 'margin-top:12px', text: 'You will not be charged again. You keep access until that date.' }));
+    } else if (b.nextPayment) {
+      box.appendChild(kvRow('Next payment', day(b.nextPayment.date) + (b.nextPayment.amountCents != null ? ' · ' + usd(b.nextPayment.amountCents) : '')));
+    }
+    const row = el('div', { class: 'row' });
+    row.appendChild(el('button', { type: 'button', text: 'Update card', onclick: async e => {
+      e.target.disabled = true; const x = await api('/api/account?action=portal', {}); e.target.disabled = false;
+      if (x.ok && x.body.url) location.href = x.body.url; else say('billMsg', x.body.message || 'Could not open card updates.');
+    } }));
+    if (b.cancelAtPeriodEnd) {
+      row.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Keep my membership', onclick: async e => {
+        e.target.disabled = true; const x = await api('/api/account?action=resume', {}); e.target.disabled = false;
+        if (x.ok) { say('billMsg', 'Done. Your membership will keep renewing.', true); loadBillingCard(); } else say('billMsg', x.body.message || 'Could not update.');
+      } }));
+    } else if (b.status === 'active' || b.status === 'trialing') {
+      row.appendChild(el('button', { type: 'button', class: 'ghost danger', text: 'Cancel membership', onclick: async e => {
+        const end = b.nextPayment ? day(b.nextPayment.date) : 'the end of your paid time';
+        if (!confirm('Cancel your membership?\n\nYou will not be charged again and you keep access until ' + end + '. You will be removed from any sessions after that date. Payments made after your first 14 days are not refundable.')) return;
+        e.target.disabled = true; const x = await api('/api/account?action=cancel', { confirm: true }); e.target.disabled = false;
+        if (x.ok) {
+          const n = x.body.removedFromSessions || 0;
+          say('billMsg', 'Membership canceled. You keep access until ' + (x.body.accessEnds ? day(x.body.accessEnds) : 'the end of your paid time') + (n ? '. Removed from ' + n + ' later session' + (n === 1 ? '' : 's') + '.' : '.'), true);
+          loadPortal();
+        } else say('billMsg', x.body.message || 'Could not cancel.');
+      } }));
+    }
+    box.appendChild(row);
+    if (!b.invoices.length) list.appendChild(el('p', { class: 'sub', text: 'No invoices yet.' }));
+    b.invoices.forEach(i => list.appendChild(el('div', { class: 'invrow' }, [
+      el('span', { text: day(i.date) }), el('span', { text: usd(i.amountCents) }), el('span', { class: 'count', text: INV_LABEL[i.status] || i.status }),
+      i.url ? el('a', { href: i.url, target: '_blank', rel: 'noopener', text: 'Receipt' }) : el('span'),
+    ])));
+  }
+
+  $('emailForm').onsubmit = async e => {
+    e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
+    const r = await api('/api/account?action=email-request', { email: $('newEmail').value, password: $('emailPw').value });
+    b.disabled = false;
+    say('emailMsg', r.body.message || (r.ok ? 'Check your new inbox.' : 'Could not send.'), r.ok);
+    if (r.ok) { $('emailPw').value = ''; }
+  };
+  $('emailConfirmBtn').onclick = async () => {
+    const b = $('emailConfirmBtn'); b.disabled = true;
+    const r = await api('/api/account?action=email-confirm', { token });
+    if (r.ok) { say('authMsg', 'Email updated to ' + r.body.email + '. Log in with your new email.', true); b.hidden = true; $('emailToLogin').hidden = false; history.replaceState(null, '', '/portal'); }
+    else { b.disabled = false; say('authMsg', r.body.message || 'Could not confirm.'); }
+  };
+  $('emailToLogin').onclick = () => showAuth('login');
+
   async function loadPortal() {
     const r = await api('/api/events?action=members');
     if (!r.ok) return showAuth('login');
@@ -279,6 +371,7 @@
     $('pref').value = state.notifyPref || 'realtime';
     $('captainTools').hidden = !state.captain;
     refreshEvents();
+    loadBillingCard();
     if (state.captain) initCaptain();
   }
 
@@ -409,7 +502,8 @@
     } else say('createMsg', r.body.message || 'Could not schedule.');
   };
 
-  if (token) { $('setTitle').textContent = mode === 'reset' ? 'Reset Your Password' : 'Create Your Account'; showAuth('setpw'); }
+  if (token && mode === 'email') showAuth('emailc');
+  else if (token) { $('setTitle').textContent = mode === 'reset' ? 'Reset Your Password' : 'Create Your Account'; showAuth('setpw'); }
   else loadPortal();
 })();
 </script>

@@ -3,7 +3,7 @@
 Living handoff for Mansfield Athletic Club (76063). Any agent or person picking this project up should read this file first, do the next unchecked item, and update this file in the same PR as the work.
 
 **Goal:** first real sale (a paid Stripe subscription invoice greater than $0).
-**Last updated:** 2026-12-01 (owner sandbox test passed; review comments, Captain names, attendee roster/check-in and nearby-parks map added in the feat/review-comments-roster-map PR).
+**Last updated:** 2026-12-01 (review comments, roster/check-in and nearby-parks map are merged; member billing portal added in the feat/member-billing-account PR).
 **Real payments:** OFF. `LIVE_PAYMENTS_ENABLED` is not set. Do not turn it on without the owner's explicit approval.
 
 ## Where things live
@@ -34,6 +34,13 @@ Detail: [payments-handoff.md](payments-handoff.md) (live catalog IDs, sandbox ev
 - Captain roster and check-in: each approved game (upcoming and the last 30 days) has a "Roster & check-in" panel with checkboxes. Stored in `event_rsvps.checked_in_at`. Needs the schema columns `events.owner_comment`, `events.decided_at`, `event_rsvps.checked_in_at`, which `npm run vercel-build` adds automatically.
 - Live switch is code-complete and gated: live key is used only when `VERCEL_ENV=production` AND `LIVE_PAYMENTS_ENABLED=1` AND `LIVE_STRIPE_SECRET_KEY` is a live key.
 
+- Member self-service (portal cards, API in `lib/account-api.mjs` and `lib/billing.mjs`, route `api/account.mjs`):
+  - **Membership & billing:** plan and price, status, next payment date and amount, billing history with Stripe receipt links. All read live from Stripe for the signed-in member's own customer and subscription.
+  - **Cancel membership:** stops renewal at the end of the paid period (`cancel_at_period_end`), so access continues until then (matches the Terms). It immediately removes the member from sessions that start after that date, emails a confirmation, and a **Keep my membership** button undoes it. New RSVPs and Captain-hosted games beyond the paid-through date are blocked while cancelling. When Stripe reports the subscription ended (`customer.subscription.deleted`), the member is removed from every remaining future session and any future games they host are cancelled (attendees emailed).
+  - **Update card:** opens a Stripe-hosted Billing Portal session limited to card updates and invoice history (no cancel, no plan change). The portal configuration is found by metadata `mac_portal=mac_member_portal_v1` or created on first use. Sandbox config: `bpc_1UhuSnGixHxSNN9BlMobvO3A`.
+  - **Change email:** requires the current password, emails a one-hour confirmation link to the NEW address, and only on clicking confirm updates the login, roster email and the Stripe customer's receipt email, signs out all sessions, and notifies the old address. Limit 3 requests per hour.
+  - Schema added by `vercel-build`: `roster_signups.cancel_at_period_end`, `roster_signups.current_period_end`, `captain_tokens.new_email`.
+
 ## Task list to first sale (do in order)
 
 Legend: **[OWNER]** needs dashboard access or a decision only the owner can make. **[AGENT]** a coding agent can do it.
@@ -46,6 +53,9 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 - [ ] **[OWNER]** Confirm Production env vars exist: `OWNER_ALERT_EMAIL` and `CRON_SECRET` are confirmed present (Production and Preview). Still to check: `EVENT_LINK_SECRET`, `SITE_URL`.
 
 ### B. Pre-live hardening
+- [ ] **[OWNER]** Re-test member billing on the PR preview: view billing and history, click Update card (opens Stripe's page; test card 4242 4242 4242 4242), cancel a test member and confirm the date, removal from later sessions and the email, press Keep my membership, and change an email address end to end.
+- [ ] **[OWNER]** Decide whether to update the Terms and /cancel page: they say members email the club at least 7 days before renewal. Self-serve cancel works any time before renewal. (Not changed by an agent: it is policy text.)
+- [ ] **[AGENT]** Live Billing Portal: before go-live, confirm the live account accepts the portal configuration. Stripe may require a privacy policy URL (there is no /privacy page yet); add one or set it in Stripe Dashboard > Settings > Branding.
 - [ ] **[AGENT]** Bot protection / rate limiting on `/api/signup` before any ad spend (currently basic validation only).
 - [ ] **[AGENT]** Review refund and failed-renewal handling (`invoice.payment_failed`, refunds). Cancellations are handled; the rest is not.
 - [ ] **[OWNER]** Verify the Production `STRIPE_WEBHOOK_SECRET` is the signing secret of the LIVE webhook `we_1Uhhl32d7IaqsvTiLky84inE` (and Preview's is the sandbox one). Presence is confirmed; correctness is not.

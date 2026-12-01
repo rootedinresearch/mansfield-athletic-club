@@ -67,3 +67,8 @@ h3.subhead{font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase
 .calgrid .day.sel{background:var(--gold);color:var(--void);font-weight:700}
 .calgrid .day:disabled{opacity:.3;cursor:not-allowed}
 .caltime{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+
+button.danger{border-color:#7a3b37;color:#ff8a80}
+.invrow{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--edge);font-size:14px}
+.invrow .count{font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+@media(max-width:480px){.invrow{grid-template-columns:1.4fr .8fr .8fr auto;gap:6px;font-size:13px}.invrow .count{font-size:11px;letter-spacing:.04em}}
