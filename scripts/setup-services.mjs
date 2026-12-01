@@ -97,6 +97,19 @@ async function setup() {
   await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN NOT NULL DEFAULT false`;
   await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS current_period_end TIMESTAMPTZ`;
   await sql`ALTER TABLE captain_tokens ADD COLUMN IF NOT EXISTS new_email TEXT`;
+  await sql`CREATE TABLE IF NOT EXISTS membership_cancellations (
+    id BIGSERIAL PRIMARY KEY,
+    member_id BIGINT NOT NULL REFERENCES roster_signups(id),
+    source TEXT NOT NULL,
+    reason TEXT,
+    comment TEXT,
+    access_ends TIMESTAMPTZ,
+    owner_notified_at TIMESTAMPTZ,
+    member_notified_at TIMESTAMPTZ,
+    resumed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`ALTER TABLE membership_cancellations ADD COLUMN IF NOT EXISTS member_notified_at TIMESTAMPTZ`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS membership_cancellations_open ON membership_cancellations (member_id) WHERE resumed_at IS NULL`;
   await sql`CREATE TABLE IF NOT EXISTS event_notifications (
     event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
     roster_signup_id BIGINT NOT NULL REFERENCES roster_signups(id),

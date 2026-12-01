@@ -3,7 +3,7 @@
 Living handoff for Mansfield Athletic Club (76063). Any agent or person picking this project up should read this file first, do the next unchecked item, and update this file in the same PR as the work.
 
 **Goal:** first real sale (a paid Stripe subscription invoice greater than $0).
-**Last updated:** 2026-12-01 (review comments, roster/check-in and nearby-parks map are merged; member billing portal added in the feat/member-billing-account PR).
+**Last updated:** 2026-12-01 (review comments, roster/check-in and nearby-parks map merged; member billing portal in PR #18; cancel reasons, owner cancel alert, Terms v7 and Privacy page in the feat/cancel-reasons-privacy PR, which stacks on #18).
 **Real payments:** OFF. `LIVE_PAYMENTS_ENABLED` is not set. Do not turn it on without the owner's explicit approval.
 
 ## Where things live
@@ -39,7 +39,10 @@ Detail: [payments-handoff.md](payments-handoff.md) (live catalog IDs, sandbox ev
   - **Cancel membership:** stops renewal at the end of the paid period (`cancel_at_period_end`), so access continues until then (matches the Terms). It immediately removes the member from sessions that start after that date, emails a confirmation, and a **Keep my membership** button undoes it. New RSVPs and Captain-hosted games beyond the paid-through date are blocked while cancelling. When Stripe reports the subscription ended (`customer.subscription.deleted`), the member is removed from every remaining future session and any future games they host are cancelled (attendees emailed).
   - **Update card:** opens a Stripe-hosted Billing Portal session limited to card updates and invoice history (no cancel, no plan change). The portal configuration is found by metadata `mac_portal=mac_member_portal_v1` or created on first use. Sandbox config: `bpc_1UhuSnGixHxSNN9BlMobvO3A`.
   - **Change email:** requires the current password, emails a one-hour confirmation link to the NEW address, and only on clicking confirm updates the login, roster email and the Stripe customer's receipt email, signs out all sessions, and notifies the old address. Limit 3 requests per hour.
-  - Schema added by `vercel-build`: `roster_signups.cancel_at_period_end`, `roster_signups.current_period_end`, `captain_tokens.new_email`.
+  - **Cancel reasons and alerts** (`lib/cancellations.mjs`, table `membership_cancellations`): the portal cancel opens a panel with an optional reason list (12 choices incl. "Prefer not to say") and comment. Every cancellation emails the member a confirmation AND emails the owner (`OWNER_ALERT_EMAIL`, `[TEST]` tag outside production, with a running tally of reasons). Cancellations that start in Stripe (dashboard, ended subscription) are caught by the webhook and send the same two emails once. One open row per member prevents duplicates. Tally query: `SELECT COALESCE(c.reason,'no_answer') reason, COUNT(*) FROM membership_cancellations c JOIN roster_signups r ON r.id=c.member_id WHERE r.environment='production' GROUP BY 1 ORDER BY 2 DESC;`
+  - **Terms v7** (`TERMS_VERSION 2026-12-01-v7`): cancel in the member portal at least 7 days before renewal (email fallback). The 7 days is policy text only; the portal does not block a later cancel (Stripe simply stops the next renewal if it has not been charged yet).
+  - **Privacy policy** at `/privacy`, linked from every footer and set as the Billing Portal `privacy_policy_url`. Plain-language draft: have counsel review Terms and Privacy before ads.
+  - Schema added by `vercel-build`: `membership_cancellations` (+ unique open-row index), `roster_signups.cancel_at_period_end`, `roster_signups.current_period_end`, `captain_tokens.new_email`.
 
 ## Task list to first sale (do in order)
 
@@ -54,8 +57,9 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 
 ### B. Pre-live hardening
 - [ ] **[OWNER]** Re-test member billing on the PR preview: view billing and history, click Update card (opens Stripe's page; test card 4242 4242 4242 4242), cancel a test member and confirm the date, removal from later sessions and the email, press Keep my membership, and change an email address end to end.
-- [ ] **[OWNER]** Decide whether to update the Terms and /cancel page: they say members email the club at least 7 days before renewal. Self-serve cancel works any time before renewal. (Not changed by an agent: it is policy text.)
-- [ ] **[AGENT]** Live Billing Portal: before go-live, confirm the live account accepts the portal configuration. Stripe may require a privacy policy URL (there is no /privacy page yet); add one or set it in Stripe Dashboard > Settings > Branding.
+- [x] **[OWNER]** Terms and /cancel page updated to portal cancellation (Terms v7, 2026-12-01). Owner to confirm the wording and have counsel review Terms and Privacy.
+- [ ] **[OWNER]** Re-test cancel on the PR preview: open the reasons panel, cancel a test member, confirm the member email and the `[TEST]` owner email with the reason.
+- [ ] **[AGENT]** Live Billing Portal: before go-live, confirm the live account accepts the portal configuration (it now sends the terms and `/privacy` URLs).
 - [ ] **[AGENT]** Bot protection / rate limiting on `/api/signup` before any ad spend (currently basic validation only).
 - [ ] **[AGENT]** Review refund and failed-renewal handling (`invoice.payment_failed`, refunds). Cancellations are handled; the rest is not.
 - [ ] **[OWNER]** Verify the Production `STRIPE_WEBHOOK_SECRET` is the signing secret of the LIVE webhook `we_1Uhhl32d7IaqsvTiLky84inE` (and Preview's is the sandbox one). Presence is confirmed; correctness is not.
