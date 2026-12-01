@@ -94,6 +94,9 @@ async function setup() {
   await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS owner_comment TEXT`;
   await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS decided_at TIMESTAMPTZ`;
   await sql`ALTER TABLE event_rsvps ADD COLUMN IF NOT EXISTS checked_in_at TIMESTAMPTZ`;
+  await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN NOT NULL DEFAULT false`;
+  await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS current_period_end TIMESTAMPTZ`;
+  await sql`ALTER TABLE captain_tokens ADD COLUMN IF NOT EXISTS new_email TEXT`;
   await sql`CREATE TABLE IF NOT EXISTS event_notifications (
     event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
     roster_signup_id BIGINT NOT NULL REFERENCES roster_signups(id),
