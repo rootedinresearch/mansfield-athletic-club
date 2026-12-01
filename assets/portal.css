@@ -202,3 +202,6 @@ input,select,textarea,button.ghost,button.sched,.monthcal,.tag,.mday.today,.them
 .callout .subhead{margin:0 0 6px;color:var(--gold)}
 .callout button{margin-top:6px}
 .callout .confirmrow button{margin-right:10px}
+
+.tabbar.four{grid-template-columns:repeat(4,1fr)}
+.tabbar.four button{letter-spacing:.08em;padding:16px 4px}

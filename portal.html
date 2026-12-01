@@ -119,7 +119,7 @@
     <div id="prefMsg" class="msg" role="status" aria-live="polite"></div>
   </div>
 
-  <div class="card" id="captainTools" data-tab="schedule" hidden>
+  <div class="card" id="captainTools" data-tab="captain" hidden>
     <h2>Captain tools</h2>
     <p class="sub">Schedule a pickup game. <span id="approvalNote">New games are reviewed before they're posted to members.</span></p>
     <form id="eventForm">
@@ -154,7 +154,7 @@
   <div class="card" data-tab="account"><button class="ghost" id="logout" type="button">Log out</button></div>
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Member sections" hidden>
-  <button type="button" data-go="home">Home</button><button type="button" data-go="schedule">Schedule</button><button type="button" data-go="account">Account</button>
+  <button type="button" data-go="home">Home</button><button type="button" data-go="schedule">Schedule</button><button type="button" data-go="captain" id="captainTab" hidden>Captain</button><button type="button" data-go="account">Account</button>
 </nav>
 </main>
 <script src="/assets/map-places.js"></script>
@@ -382,15 +382,15 @@
     const go = el('button', { type: 'button', text: 'Become a Captain' });
     const msg = el('p', { class: 'count', role: 'status', 'aria-live': 'polite' });
     const confirm = el('div', { class: 'confirmrow', hidden: '' });
-    const yes = el('button', { type: 'button', text: 'Charge ' + today + ' and add Captain' });
+    const yes = el('button', { type: 'button', text: 'Make me a Captain' });
     const no = el('button', { type: 'button', class: 'ghost', text: 'Not now' });
-    confirm.append(el('p', { class: 'sub', text: "You'll be charged " + today + ' today on the card you already use. Then ' + price + ' is added to each renewal, with no change to your billing date. You can manage or cancel your membership any time in Account.' }), yes, no);
+    confirm.append(el('p', { class: 'sub', text: "You'll be charged " + today + ' today on the card you already use. Then ' + price + ' is added to each renewal, with no change to your billing date. You can give up your Captain status at any point in your Account.' }), yes, no);
     go.onclick = () => { go.hidden = true; confirm.hidden = false; yes.focus(); };
     no.onclick = () => { confirm.hidden = true; go.hidden = false; go.focus(); msg.textContent = ''; };
     yes.onclick = async () => {
       yes.disabled = no.disabled = true; msg.textContent = 'Working on it. Please do not close this page.';
       const r = await api('/api/account?action=captain-upgrade', { confirm: true });
-      if (r.ok) { msg.textContent = "You're a Captain. Loading your tools."; toast("You're a Captain now."); location.hash = '#schedule'; setTimeout(() => location.reload(), 900); return; }
+      if (r.ok) { msg.textContent = "You're a Captain. Opening your Captain tab."; toast("You're a Captain now."); location.hash = '#captain'; setTimeout(() => location.reload(), 900); return; }
       msg.textContent = r.body.message || 'Could not add Captain. You were not charged.';
       yes.disabled = no.disabled = false;
     };
@@ -543,6 +543,21 @@
     panel.appendChild(row);
     document.getElementById('billingCard').appendChild(panel);
   }
+  function openGiveUpPanel() {
+    const old = document.getElementById('giveUpPanel'); if (old) { old.remove(); return; }
+    const panel = el('div', { id: 'giveUpPanel', style: 'margin-top:14px;padding-top:14px;border-top:1px solid var(--edge)' });
+    panel.appendChild(el('p', { class: 'sub', text: 'You stay a member. Captain ends now and is removed from your renewals. Games you host are cancelled and the people who signed up are emailed. The current Captain charge is not refunded. Want to leave the club entirely? Use "Cancel entire membership" instead.' }));
+    const row = el('div', { class: 'row' });
+    row.appendChild(el('button', { type: 'button', class: 'ghost danger', text: 'Yes, give up Captain', onclick: async e => {
+      e.target.disabled = true;
+      const x = await api('/api/account?action=captain-give-up', { confirm: true });
+      if (x.ok) { say('billMsg', 'Captain removed. You are still a member.' + (x.body.cancelledGames ? ' ' + x.body.cancelledGames + ' hosted game' + (x.body.cancelledGames === 1 ? '' : 's') + ' cancelled.' : ''), true); setTimeout(() => location.reload(), 1200); }
+      else { e.target.disabled = false; say('billMsg', x.body.message || 'Could not give up Captain.'); }
+    } }));
+    row.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Keep Captain', onclick: () => panel.remove() }));
+    panel.appendChild(row);
+    document.getElementById('billingCard').appendChild(panel);
+  }
   async function loadBillingCard() {
     const box = $('billing'), list = $('invoices');
     const r = await api('/api/account?action=billing');
@@ -569,7 +584,8 @@
         if (x.ok) { say('billMsg', 'Done. Your membership will keep renewing.', true); loadBillingCard(); } else say('billMsg', x.body.message || 'Could not update.');
       } }));
     } else if (b.status === 'active' || b.status === 'trialing') {
-      row.appendChild(el('button', { type: 'button', class: 'ghost danger', text: 'Cancel membership', onclick: () => openCancelPanel(b) }));
+      if (state && state.captain) row.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Give up Captain', onclick: () => openGiveUpPanel() }));
+      row.appendChild(el('button', { type: 'button', class: 'ghost danger', text: 'Cancel entire membership', onclick: () => openCancelPanel(b) }));
     }
     box.appendChild(row);
     if (!b.invoices.length) list.appendChild(el('p', { class: 'sub', text: 'No invoices yet.' }));
@@ -664,7 +680,7 @@
     document.querySelectorAll('#portal [data-tab]').forEach(n => n.classList.toggle('tabhide', n.dataset.tab !== t));
     document.querySelectorAll('#tabbar button').forEach(b => { const on = b.dataset.go === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     try { history.replaceState(null, '', '#' + t); } catch (e) {}
-    const names = { home: 'Home', schedule: 'Schedule', account: 'Account' };
+    const names = { home: 'Home', schedule: 'Schedule', captain: 'Captain', account: 'Account' };
     document.title = names[t] + ' | Mansfield Athletic Club';
     if (!keepScroll) { window.scrollTo(0, 0); const h = document.querySelector('#portal [data-tab="' + t + '"]:not(.tabhide) :is(h1,h2)'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
     if (t === 'home') loadHome();
@@ -727,13 +743,14 @@
     renderProfile(state.profile || {}, state.captain);
     $('pref').value = state.notifyPref || 'realtime';
     $('captainTools').hidden = !state.captain;
+    $('captainTab').hidden = !state.captain; $('tabbar').classList.toggle('four', Boolean(state.captain));
     refreshEvents();
     loadBillingCard();
     loadPhotoCard();
     if (state.captain) initCaptain();
     $('tabbar').hidden = false;
     const hh = location.hash;
-    showTab(/^#ev-\d+$/.test(hh) || hh === '#schedule' ? 'schedule' : hh === '#account' ? 'account' : 'home', true);
+    showTab(/^#ev-\d+$/.test(hh) || hh === '#schedule' ? 'schedule' : hh === '#account' ? 'account' : hh === '#captain' && state.captain ? 'captain' : 'home', true);
   }
 
   $('pref').onchange = async () => {
