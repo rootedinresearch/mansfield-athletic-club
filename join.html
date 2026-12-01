@@ -135,21 +135,18 @@
         </div>
     </header>
 
-    <!-- 6. SECTION 04 — FOUNDING ROSTER OPT-IN -->
+    <!-- 6. Qualifier and roster signup -->
     <section id="roster" class="py-16 sm:py-24 bg-card">
         <div class="max-w-3xl mx-auto px-4 sm:px-6">
             <div class="bg-void border border-gold/40 p-6 sm:p-10 rounded-sm">
                 <!-- FORM VIEW -->
                 <div id="rosterFormContainer">
                     <div class="border-b border-edge pb-6 mb-7">
-                        <p class="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-2">
-                            SECTION 04 // FOUNDING ROSTER OPT-IN
-                        </p>
                         <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-bone">
-                            Claim Your Roster Spot.
+                            Claim Your Spot On The Roster.
                         </h2>
                         <p class="text-sm text-ash mt-2">
-                            Get added to the Mansfield pin-drop text list for weekend nap-time runs, pickup competitions, and getting active twice a week (a pickup game counts).
+                            Take the quick qualifier to see if you qualify to join the club. If you do, you'll be added to the Mansfield pin-drop text list for weekend nap-time meetups, pickup competitions, and getting active twice a week (a pickup game counts).
                         </p>
                     </div>
 
@@ -174,7 +171,7 @@
                             <input type="hidden" id="quiz_age" data-quiz="age" data-question="Are you in your 30s or 40s (age 30 to 49)?" value="">
                             <input type="hidden" id="quiz_local" data-quiz="local" data-question="Do you live or work in or near Mansfield (76063)?" value="">
                             <input type="hidden" id="quiz_athlete" data-quiz="athlete" data-question="Did you play competitive sports (high school, college, club, or military)?" value="">
-                            <input type="hidden" id="quiz_mile" data-quiz="mile" data-question="Can you run a mile in 13:00 or faster right now?" value="">
+                            <input type="hidden" id="quiz_mile" data-quiz="mile" data-question="Can you run one mile in under 13 minutes? You will need to send proof within 14 days of signing up to keep your membership." value="">
                             <input type="hidden" id="quiz_commit" data-quiz="commit" data-question="Can you get out and be active twice a week? (A pickup game counts.)" value="">
                             <input type="hidden" id="quiz_afford" data-quiz="afford" data-question="Can you afford $7.99 per month to be a part of this community?" value="">
                             <div class="flex items-center justify-between gap-3 mb-5">
@@ -198,7 +195,7 @@
                             <div id="quizPass" class="quiz-stage text-center py-4" hidden>
                                 <span class="inline-block bg-gold/15 border border-gold text-gold font-display text-[11px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-sm mb-3">✓ All 6 Cleared</span>
                                 <h3 class="font-display text-3xl sm:text-4xl font-bold uppercase text-bone">Congratulations, <span class="text-gold">you qualify!</span></h3>
-                                <p class="text-sm text-ash mt-2">Now lock in your contact info to claim your roster spot.</p>
+                                <p class="text-sm text-ash mt-2">Now lock in your contact info to claim your spot on the roster.</p>
                                 <button type="button" id="quizContinue" onclick="continueToContact()" class="mt-5 w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base py-4 rounded-sm transition cursor-pointer">Continue →</button>
                                 <button type="button" onclick="restartQuiz()" class="mt-3 text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold underline underline-offset-4 cursor-pointer">Change my answers</button>
                             </div>
@@ -334,7 +331,7 @@
 
                         <p class="text-[11px] text-ash text-center">Monthly members can enter eligible promo codes at checkout when no automatic founding discount applies.</p>
                         <button type="submit" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base py-4 rounded-sm transition cursor-pointer">
-                            CLAIM YOUR ROSTER SPOT →
+                            CLAIM YOUR SPOT ON THE ROSTER →
                         </button>
                         <p id="rosterSubmitError" role="alert" hidden style="color:#fca5a5;" class="text-sm"></p>
                         </div>
@@ -944,7 +941,7 @@
         async function submitRosterForm(event) {
             event.preventDefault();
             const submitBtn = event.target.querySelector('button[type="submit"]');
-            const originalBtnText = submitBtn ? submitBtn.textContent : 'CLAIM YOUR ROSTER SPOT →';
+            const originalBtnText = submitBtn ? submitBtn.textContent : 'CLAIM YOUR SPOT ON THE ROSTER →';
             if (submitBtn) {
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'LOCKING IN SPOT...';
