@@ -89,6 +89,10 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 - [ ] **[OWNER]** Delete the extra empty Stripe sandboxes (`acct_1Uhee1Q3bIdfbaRc`, `acct_1Uhe7yS2Iv09z808`, `acct_1UhcxRGgKYEq5Lgm`) ONLY after Garden Cheat Codes is set up and working. First check no Vercel integration is wired to them. Agents cannot delete Stripe accounts.
 - [ ] **[AGENT]** Nice to have: owner dashboard of pending requests/RSVPs across all Captains, edit a posted event in place (today a Captain cancels and reposts, or resubmits a rejected one).
 
+### F. Post-live list (after launch, owner's call)
+- [ ] **[AGENT]** Game day notification: on the day of a pickup, notify members who RSVP'd (email first; text only for members who opted in to SMS). Include time, place, Captain, and their role (player, sub or waitlist). Decide timing (for example the morning of, plus a reminder 2 hours before) and a quiet-hours rule when building it. Also notify a member when a cancel moves them up from sub or waitlist.
+- [ ] **[AGENT]** Social: per-game chat first, then a simple member feed in our own database (Neon), so there is no new server or subscription. If the club outgrows it, evaluate HumHub or Discourse with single sign-on. Cheapest alternative with no build: a "Club chat" link to a private Discord or GroupMe.
+
 ## Standing rules
 
 1. No real payments, live-mode writes, or deleting resources without explicit owner approval.
