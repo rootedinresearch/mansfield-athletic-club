@@ -72,3 +72,28 @@ test('terms and cancel page say portal cancellation 7 days before renewal; priva
   for (const f of ['index', 'about', 'cancel', 'contact', 'join', 'terms']) assert.match(r(f + '.html'), /href="\/privacy"/);
   assert.match(r('lib/billing.mjs'), /privacy_policy_url/);
 });
+
+test('owner alert is retried when the cancellation row exists but the earlier send failed', async () => {
+  const sent = [];
+  const sql = fakeSql([[/INSERT INTO membership_cancellations/, []], [/owner_notified_at IS NULL\s*$|resumed_at IS NULL AND owner_notified_at IS NULL/, [{ id: 4 }]],
+    [/SET owner_notified_at = now\(\)/, [{ member_id: 1 }]], [/FROM membership_cancellations c JOIN roster_signups/, [{ full_name: 'Bo', email: 'bo@real.org', billing_period: 'monthly', environment: 'production', source: 'stripe' }]]]);
+  const r = await handleStripeCancel(sql, 1, {}, env, mailFetch(sent));
+  assert.equal(r.created, false);
+  assert.equal(sent.length, 1); assert.ok(JSON.stringify(sent[0].body.to).includes('owner@example.org'));
+});
+
+test('ended subscription email does not promise access; Stripe-side resume closes the row only for newer events', async () => {
+  const { syncSubscription } = await import('../lib/subscription-sync.mjs');
+  const sent = [];
+  const mk = answers => fakeSql([[/UPDATE roster_signups SET/, [{ id: 1 }]], ...answers]);
+  const canceled = { id: 'sub_1', status: 'canceled', cancel_at_period_end: false, items: { data: [{ current_period_end: 1798800000, price: {} }] } };
+  const sql = mk([[/INSERT INTO membership_cancellations/, [{ id: 3 }]], [/SELECT full_name, email FROM roster_signups/, [{ full_name: 'Bo Lee', email: 'bo@real.org' }]]]);
+  const realFetch = globalThis.fetch; globalThis.fetch = mailFetch(sent);
+  try { await syncSubscription(sql, canceled, env); } finally { globalThis.fetch = realFetch; }
+  const ins = sql.log.find(l => /INSERT INTO membership_cancellations/.test(l.q));
+  assert.equal(ins.vals[2], null, 'no access end for an ended subscription');
+  const active = { id: 'sub_1', status: 'active', cancel_at_period_end: false, items: { data: [] } };
+  const sql2 = mk([]);
+  await syncSubscription(sql2, active, env, 1796145300);
+  assert.ok(sql2.log.some(l => /SET resumed_at = now\(\)/.test(l.q) && /created_at < to_timestamp/.test(l.q)));
+});

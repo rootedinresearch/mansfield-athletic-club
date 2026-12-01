@@ -22,7 +22,7 @@ export default {
       } catch { console.error('Webhook update failed'); return new Response('Retry', { status: 500 }); }
     }
     if (['customer.subscription.updated', 'customer.subscription.deleted'].includes(event.type) && process.env.DATABASE_URL) {
-      try { await syncSubscription(neon(process.env.DATABASE_URL), event.data.object, process.env); }
+      try { await syncSubscription(neon(process.env.DATABASE_URL), event.data.object, process.env, event.created); }
       catch { console.error('Subscription sync failed'); return new Response('Retry', { status: 500 }); }
     }
     return Response.json({ received: true });
