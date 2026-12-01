@@ -56,7 +56,7 @@ export async function setupStripeSandbox(env = process.env, fetchImpl = fetch) {
   if (!coupon.ok || coupon.data.livemode !== false || coupon.data.percent_off !== 100 || coupon.data.duration !== 'once' ||
       coupon.data.name !== 'THE STARTING LINEUP' || coupon.data.max_redemptions + Number(coupon.data.metadata?.previous_redemptions || 0) !== 20 ||
       coupon.data.applies_to?.products?.length !== 1 || coupon.data.applies_to.products[0] !== SANDBOX_PRODUCT) {
-    throw new Error('Stripe sandbox Starting Lineup coupon validation failed.');
+    throw new Error(`Stripe sandbox Starting Lineup coupon validation failed (HTTP ${coupon.status}; name ${coupon.data.name || 'missing'}; cap ${coupon.data.max_redemptions ?? 'missing'}; previous ${coupon.data.metadata?.previous_redemptions ?? 'missing'}; products ${JSON.stringify(coupon.data.applies_to || null)}; detail ${String(coupon.data?.error?.message || '').slice(0, 200)}).`);
   }
   // Stop the old unrestricted coupon from discounting Captain through manual codes.
   const old = await stripe(`coupons/${LEGACY_FOUNDING_COUPON}`);
