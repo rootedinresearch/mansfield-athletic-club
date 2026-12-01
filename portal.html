@@ -89,7 +89,10 @@
       <label for="locName">Location name</label><input id="locName" maxlength="120" placeholder="e.g. Cedar Hill Ridge trailhead" required>
       <label>Drop a pin (tap the map)</label>
       <div id="pickMap" role="application" aria-label="Map: tap to drop a pin"></div>
-      <div class="count" id="pinNote">No pin yet.</div>
+      <div class="mapbar"><div class="count" id="pinNote">No pin yet.</div><button type="button" class="ghost small" id="mapSize" aria-pressed="false">Enlarge map</button></div>
+      <label>Nearby parks and trailheads</label>
+      <div class="count" id="placeNote">Loading the map…</div>
+      <div class="places" id="placeList"></div>
       <label for="notes">Notes (optional)</label><textarea id="notes" maxlength="500" placeholder="e.g. Wear a red shirt so we can find you."></textarea>
       <button class="full" type="submit">Schedule pickup</button>
       <div id="createMsg" class="msg" role="status" aria-live="polite"></div>
@@ -101,6 +104,7 @@
   <div class="card"><button class="ghost" id="logout" type="button">Log out</button></div>
 </div>
 </main>
+<script src="/assets/map-places.js"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -161,7 +165,15 @@
   }
 
   function eventCard(ev) {
+    const names = ev.attendees || [];
     const going = el('span', { class: 'count', text: ev.going > 0 ? ev.going + ' going' : 'Be the first' });
+    const namesBox = el('div', { class: 'names', hidden: '', text: names.join(' · ') });
+    if (names.length) {
+      going.classList.add('hasnames'); going.title = names.join(', '); going.tabIndex = 0; going.setAttribute('role', 'button');
+      going.setAttribute('aria-label', ev.going + ' going: ' + names.join(', ') + '. Press to show or hide names.');
+      const toggle = () => { namesBox.hidden = !namesBox.hidden; };
+      going.onclick = toggle; going.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+    }
     const btn = el('button', { type: 'button', text: ev.me ? "I'm out" : "I'm in" });
     if (ev.me) btn.className = 'ghost';
     btn.onclick = async () => {
@@ -173,8 +185,9 @@
     return el('div', { class: 'event' }, [
       el('div', { class: 'sport', text: ev.sport }), el('div', { class: 'when', text: fmt(ev.starts_at) }),
       el('div', { class: 'where', text: ev.location_name + ' · ' }, [el('a', { href: `https://www.google.com/maps/search/?api=1&query=${ev.lat},${ev.lng}`, target: '_blank', rel: 'noopener', text: 'Open map' })]),
+      ev.captain ? el('div', { class: 'captain', text: 'Captain: ' + ev.captain }) : el('span'),
       ev.notes ? el('div', { class: 'notes', text: ev.notes }) : el('span'),
-      el('div', { class: 'row' }, [btn, going]),
+      el('div', { class: 'row' }, [btn, going]), namesBox,
     ]);
   }
 
@@ -184,18 +197,77 @@
     if (!state.events.length) box.appendChild(el('p', { class: 'sub', text: 'No pickups scheduled yet. You\'ll get an email when one is posted.' }));
     state.events.forEach(ev => box.appendChild(eventCard(ev)));
     const mine = $('mine'); mine.textContent = '';
-    (state.mine || []).forEach(m => {
-      const cancel = el('button', { type: 'button', class: 'ghost', text: 'Cancel', onclick: async () => {
+    const list = state.mine || [];
+    const nowMs = Date.now();
+    const upcoming = list.filter(m => new Date(m.starts_at).getTime() >= nowMs);
+    const past = list.filter(m => new Date(m.starts_at).getTime() < nowMs).reverse();
+    upcoming.forEach(m => mine.appendChild(mineCard(m)));
+    if (!upcoming.length) mine.appendChild(el('p', { class: 'sub', text: 'No upcoming games yet.' }));
+    if (past.length) {
+      mine.appendChild(el('h3', { class: 'subhead', text: 'Past games (last 30 days)' }));
+      past.forEach(m => mine.appendChild(mineCard(m)));
+    }
+    const h = location.hash.match(/^#ev-(\d+)$/);
+    if (h) { const t = document.getElementById('ev-' + h[1]); if (t) { t.classList.add('flash'); t.scrollIntoView({ block: 'center' }); } }
+  }
+
+  const STATUS = { pending: 'Awaiting review', approved: 'Approved', rejected: 'Not approved' };
+  function mineCard(m) {
+    const kids = [
+      el('div', { class: 'sport', text: m.sport + ' · ' + (STATUS[m.status] || m.status) }), el('div', { class: 'when', text: fmt(m.starts_at) }),
+      el('div', { class: 'where', text: m.location_name + ' · ' + (m.going > 0 ? m.going + ' going' : '0 going') }),
+    ];
+    if (m.owner_comment) kids.push(el('div', { class: 'ownernote' + (m.status === 'rejected' ? ' bad' : '') }, [
+      el('strong', { text: m.status === 'rejected' ? 'Why it was not approved' : 'Note from the club' }), el('div', { text: m.owner_comment })]));
+    const row = el('div', { class: 'row' });
+    const isPast = new Date(m.starts_at).getTime() < Date.now();
+    if (m.status === 'rejected') row.appendChild(el('button', { type: 'button', text: 'Edit & resubmit', onclick: () => resubmit(m) }));
+    if (m.status === 'approved') {
+      const panel = el('div', { class: 'rosterpanel', hidden: '' });
+      const rb = el('button', { type: 'button', class: 'ghost', text: 'Roster & check-in' });
+      rb.onclick = async () => { panel.hidden = !panel.hidden; if (!panel.hidden && !panel.dataset.loaded) { panel.dataset.loaded = '1'; await loadRoster(m, panel); } };
+      row.appendChild(rb); kids.push(row, panel);
+    } else kids.push(row);
+    if (m.status !== 'rejected' && !isPast) {
+      row.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Cancel', onclick: async () => {
         if (!confirm('Cancel this game? Members who RSVP\'d will be emailed.')) return;
         const r = await api('/api/events?action=cancel', { id: m.id });
         if (r.ok) loadPortal(); else say('createMsg', r.body.message || 'Could not cancel.');
-      } });
-      mine.appendChild(el('div', { class: 'event' }, [
-        el('div', { class: 'sport', text: m.sport + ' · ' + m.status }), el('div', { class: 'when', text: fmt(m.starts_at) }),
-        el('div', { class: 'where', text: m.location_name + ' · ' + (m.going > 0 ? m.going + ' going' : '0 going') }), el('div', { class: 'row' }, [cancel]),
-      ]));
+      } }));
+    }
+    return el('div', { class: 'event', id: 'ev-' + m.id }, kids);
+  }
+
+  async function loadRoster(m, panel) {
+    panel.textContent = 'Loading roster…';
+    const r = await api('/api/events?action=roster&id=' + m.id);
+    panel.textContent = '';
+    if (!r.ok) { panel.dataset.loaded = ''; panel.appendChild(el('p', { class: 'count', text: r.body.message || 'Could not load the roster.' })); return; }
+    const people = r.body.roster;
+    if (!people.length) { panel.appendChild(el('p', { class: 'count', text: 'No RSVPs yet.' })); return; }
+    const summary = el('div', { class: 'count rosterhead' });
+    const grid = el('div', { class: 'roster' });
+    const refreshSummary = () => { summary.textContent = people.length + ' going · ' + people.filter(p => p.checkedIn).length + ' checked in'; };
+    people.forEach(p => {
+      const box = el('input', { type: 'checkbox', 'aria-label': 'Check in ' + p.name }); box.checked = p.checkedIn;
+      box.onchange = async () => {
+        const want = box.checked; box.disabled = true;
+        const res = await api('/api/events?action=checkin', { id: m.id, memberId: p.memberId, checked: want });
+        box.disabled = false;
+        if (res.ok) { p.checkedIn = want; } else { box.checked = !want; say('createMsg', res.body.message || 'Could not save check-in.'); }
+        lab.classList.toggle('in', p.checkedIn); refreshSummary();
+      };
+      const lab = el('label', { class: 'rosteritem' + (p.checkedIn ? ' in' : '') }, [box, el('span', { text: p.name })]);
+      grid.appendChild(lab);
     });
-    if (state.mine && !state.mine.length) mine.appendChild(el('p', { class: 'sub', text: 'No upcoming games yet.' }));
+    refreshSummary(); panel.append(summary, grid);
+  }
+
+  function resubmit(m) {
+    $('sport').value = m.sport; $('locName').value = m.location_name; $('notes').value = m.notes || '';
+    if (map) setPin(L.latLng(m.lat, m.lng), null, 16);
+    say('createMsg', 'Loaded your earlier request. Pick a new date and time, fix what the club asked for, then submit again.', true);
+    $('eventForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   async function loadPortal() {
@@ -228,12 +300,47 @@
     if (mapReady) return; mapReady = true;
     SPORTS.forEach(s => $('sport').appendChild(el('option', { value: s, text: s })));
     try { await loadLeaflet(); } catch (e) { return say('createMsg', 'The map could not load. Check your connection and refresh.'); }
-    map = L.map('pickMap').setView([32.5632, -97.1417], 11);
+    map = L.map('pickMap').setView([32.5632, -97.1417], 12);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
-    map.on('click', e => {
-      pin = { lat: e.latlng.lat, lng: e.latlng.lng };
-      if (marker) marker.setLatLng(e.latlng); else marker = L.marker(e.latlng).addTo(map);
-      $('pinNote').textContent = `Pin set (${pin.lat.toFixed(5)}, ${pin.lng.toFixed(5)}).`;
+    placeLayer = L.layerGroup().addTo(map);
+    map.on('click', e => setPin(e.latlng));
+    map.on('moveend', () => { if (quietMove) { quietMove = false; return; } clearTimeout(placeTimer); placeTimer = setTimeout(loadPlaces, 700); });
+    $('mapSize').onclick = () => {
+      const big = $('pickMap').classList.toggle('big');
+      $('mapSize').textContent = big ? 'Shrink map' : 'Enlarge map'; $('mapSize').setAttribute('aria-pressed', String(big));
+      map.invalidateSize(); if (big) $('pickMap').scrollIntoView({ block: 'nearest' });
+    };
+    loadPlaces();
+  }
+
+  // Pin + optional location name. `zoom` recenters the map so the Captain sees the surroundings.
+  let placeLayer = null, placeTimer = null, quietMove = false, placeSeq = 0;
+  function setPin(latlng, name, zoom) {
+    pin = { lat: latlng.lat, lng: latlng.lng };
+    if (marker) marker.setLatLng(latlng); else marker = L.marker(latlng).addTo(map);
+    $('pinNote').textContent = `Pin set (${pin.lat.toFixed(5)}, ${pin.lng.toFixed(5)}).`;
+    if (name) $('locName').value = name.slice(0, 120);
+    if (zoom) { quietMove = true; map.setView(latlng, Math.max(map.getZoom(), zoom)); }
+  }
+  const miles = km => (km * 0.621371);
+  async function loadPlaces() {
+    if (!map || !window.MacPlaces) return;
+    const note = $('placeNote'), box = $('placeList'), seq = ++placeSeq;
+    if (map.getZoom() < 12) { note.textContent = 'Zoom in a little to see nearby parks and trailheads.'; box.textContent = ''; placeLayer.clearLayers(); return; }
+    note.textContent = 'Looking for parks and trailheads…';
+    const b = map.getBounds(), c = map.getCenter();
+    let list;
+    try { list = await MacPlaces.fetchPlaces({ south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() }, { lat: c.lat, lng: c.lng }); }
+    catch (e) { if (seq === placeSeq) { note.textContent = 'Nearby parks could not load. You can still tap the map to drop a pin.'; box.textContent = ''; placeLayer.clearLayers(); } return; }
+    if (seq !== placeSeq) return;
+    box.textContent = ''; placeLayer.clearLayers();
+    if (list === null) { note.textContent = 'Zoom in a little to see nearby parks and trailheads.'; return; }
+    if (!list.length) { note.textContent = 'No named parks or trailheads in this view. Pan the map or tap to drop a pin.'; return; }
+    note.textContent = 'Tap one to set the pin and the location name. Nearest first, from OpenStreetMap.';
+    list.forEach(p => {
+      const choose = () => setPin(L.latLng(p.lat, p.lng), p.name, 16);
+      L.circleMarker([p.lat, p.lng], { radius: 7, color: '#D9A441', weight: 2, fillColor: '#08080A', fillOpacity: 0.9 }).bindTooltip(p.name).on('click', choose).addTo(placeLayer);
+      box.appendChild(el('button', { type: 'button', class: 'place', onclick: choose }, [el('strong', { text: p.name }), el('span', { text: p.label + ' · ' + miles(p.distKm).toFixed(1) + ' mi' })]));
     });
   }
 
