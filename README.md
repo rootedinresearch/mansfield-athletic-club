@@ -1,5 +1,7 @@
 # Mansfield Athletic Club (76063) — Vercel + GitHub Deployment Package
 
+**Current operational status:** see [Payments handoff and go-live checklist](docs/payments-handoff.md) (December 1, 2026), including sandbox test results, verified webhook delivery, live catalog IDs, and branch merge audit. Real payments remain unactivated.
+
 ## Included Files
 - `index.html`: Production-ready landing page with sandbox preview scripts stripped out and a database-backed `/api/signup` endpoint for the Founding Roster form.
 - `google-apps-script.gs`: Legacy Google receiver, no longer used.
@@ -7,7 +9,7 @@
 
 ## 1. Signup database and project inbox
 
-Neon Free stores roster entries. AgentMail Free provides a project inbox; sending, notifications, and automatic replies are intentionally disabled. Integrations inject `DATABASE_URL` and `AGENTMAIL_API_KEY` on Vercel. Never place these in browser code or Git.
+Neon Free stores roster entries. AgentMail Free provides a project inbox. Welcome-email sending is implemented (see guard rails below); autonomous replies are not enabled. The most recent checkout email delivery has not been independently verified. Integrations inject `DATABASE_URL` and `AGENTMAIL_API_KEY` on Vercel. Never place these in browser code or Git.
 
 `npm run vercel-build` creates the `roster_signups` table if absent, finds or creates the named AgentMail inbox using a stable client ID, and writes only its public email address to generated `assets/contact.json`. It fails rather than publishing a deployment without a working schema/inbox. Preview and production database connections are provided by Neon; rows include an environment marker. Preview verification writes sample rows only.
 
