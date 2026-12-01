@@ -162,6 +162,7 @@
                         </style>
                         <div id="quizCard" class="bg-card border border-gold/35 p-5 sm:p-7 rounded-sm" tabindex="-1">
                             <input type="hidden" id="quiz_man" data-quiz="man" data-question="This is a men's club. Are you a man?" value="">
+                            <input type="hidden" id="quiz_age" data-quiz="age" data-question="Are you in your 30s or 40s (age 30 to 49)?" value="">
                             <input type="hidden" id="quiz_local" data-quiz="local" data-question="Do you live or work in or near Mansfield (76063)?" value="">
                             <input type="hidden" id="quiz_athlete" data-quiz="athlete" data-question="Did you play competitive sports (high school, college, club, or military)?" value="">
                             <input type="hidden" id="quiz_mile" data-quiz="mile" data-question="Can you run a mile in 13:00 or faster right now?" value="">
@@ -171,9 +172,9 @@
                                 <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
                                     Quick Qualifier // Do You Fit The Roster?
                                 </p>
-                                <span id="quizCounter" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash shrink-0">1 / 6</span>
+                                <span id="quizCounter" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash shrink-0">1 / 7</span>
                             </div>
-                            <div class="flex items-center gap-1.5 mb-6" aria-hidden="true"><span class="quiz-dot" data-dot="0"></span><span class="quiz-dot" data-dot="1"></span><span class="quiz-dot" data-dot="2"></span><span class="quiz-dot" data-dot="3"></span><span class="quiz-dot" data-dot="4"></span><span class="quiz-dot" data-dot="5"></span></div>
+                            <div class="flex items-center gap-1.5 mb-6" aria-hidden="true"><span class="quiz-dot" data-dot="0"></span><span class="quiz-dot" data-dot="1"></span><span class="quiz-dot" data-dot="2"></span><span class="quiz-dot" data-dot="3"></span><span class="quiz-dot" data-dot="4"></span><span class="quiz-dot" data-dot="5"></span><span class="quiz-dot" data-dot="6"></span></div>
                             <div id="quizStage" class="quiz-stage" aria-live="polite">
                                 <h3 id="quizQuestion" class="font-display text-2xl sm:text-3xl font-bold uppercase text-bone leading-tight min-h-[4.5rem] sm:min-h-[5rem]"></h3>
                                 <div class="grid grid-cols-2 gap-3 mt-6" role="group" aria-labelledby="quizQuestion">
@@ -921,6 +922,14 @@
             return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : '';
         }
 
+        // Same rule as lib/qualify.mjs PROFILE (30 to 49 inclusive); the server re-checks it.
+        function ageFromIso(iso, today = new Date()) {
+            const [y, m, d] = iso.split('-').map(Number);
+            let age = today.getFullYear() - y;
+            if (today.getMonth() + 1 < m || (today.getMonth() + 1 === m && today.getDate() < d)) age -= 1;
+            return age;
+        }
+
         let rosterRequestId = crypto.randomUUID();
 
         async function submitRosterForm(event) {
@@ -958,8 +967,10 @@
             const controller = typeof AbortController === 'function' ? new AbortController() : null;
             const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
             try {
-                if (Object.values(quiz).some(v => v !== 'yes' && v !== 'no')) throw new Error('Please answer all 6 qualifier questions.');
+                if (Object.values(quiz).some(v => v !== 'yes' && v !== 'no')) throw new Error('Please answer all qualifier questions.');
                 if (!dob) throw new Error('Enter your date of birth as MM/DD/YYYY.');
+                const dobAge = ageFromIso(dob);
+                if (dobAge < 30 || dobAge > 49) throw new Error('Membership is for men ages 30 to 49. Check that your date of birth is correct.');
                 if (!document.getElementById('termsCheck').checked) throw new Error('Please agree to the Terms and Conditions.');
                 const response = await fetch('/api/signup', {
                     signal: controller ? controller.signal : undefined,

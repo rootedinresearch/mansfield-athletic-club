@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { randomUUID } from 'node:crypto';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 
-const payload = { name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), termsAccepted: true, dob: '1990-05-01', quiz: { man: 'yes', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
+const payload = { name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), termsAccepted: true, dob: '1990-05-01', quiz: { man: 'yes', age: 'yes', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
 function request(data = payload, origin = 'https://example.com') {
   return new Request('https://example.com/api/signup', { method: 'POST', headers: { origin }, body: JSON.stringify(data) });
 }
@@ -188,10 +188,10 @@ test('terms block replaces the 3 rules and is required', async () => {
   assert.doesNotMatch(html, /10:00|10-minute/);
 });
 
-test('6-question tap quiz, cancel/contact pages, workouts messaging', async () => {
+test('7-question tap quiz, cancel/contact pages, workouts messaging', async () => {
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   const { QUIZ, scoreQuiz } = await import('../lib/qualify.mjs');
-  assert.equal(QUIZ.length, 6);
+  assert.equal(QUIZ.length, 7);
   assert.deepEqual(scoreQuiz({ ...payload.quiz, afford: 'no' }, '1990-05-01', new Date('2026-11-30')).reasons, ['afford']);
   assert.doesNotMatch(html, /<select/);
   for (const q of QUIZ) assert.match(html, new RegExp(`id="quiz_${q.id}"`));
@@ -258,4 +258,24 @@ test('terms v7: flat 14-day refund; founding offer is first month free', async (
   }
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   assert.match(join, /THE STARTING LINEUP/);
+});
+
+test('age gate: quiz asks the 30-to-49 question and DOB must land in 30..49 inclusive (server and form)', async () => {
+  const { scoreQuiz, QUIZ } = await import('../lib/qualify.mjs');
+  const today = new Date('2026-12-01T12:00:00Z');
+  assert.ok(QUIZ.some(q => q.id === 'age' && /30s or 40s/.test(q.question)));
+  assert.deepEqual(scoreQuiz({ ...payload.quiz, age: 'no' }, '1990-05-01', today).reasons, ['age']);
+  assert.equal(scoreQuiz({ ...payload.quiz }, '1990-05-01', today).qualified, true);
+  // Boundaries on 2026-12-01: born 1996-12-01 is exactly 30; 1996-12-02 is 29; 1976-12-02 is 49; 1976-12-01 is 50.
+  assert.equal(scoreQuiz(payload.quiz, '1996-12-01', today).qualified, true);
+  assert.deepEqual(scoreQuiz(payload.quiz, '1996-12-02', today).reasons, ['age']);
+  assert.equal(scoreQuiz(payload.quiz, '1976-12-02', today).qualified, true);
+  assert.deepEqual(scoreQuiz(payload.quiz, '1976-12-01', today).reasons, ['age']);
+  // A missing age answer cannot qualify.
+  const { age: _omit, ...noAge } = payload.quiz;
+  assert.equal(scoreQuiz(noAge, '1990-05-01', today).qualified, false);
+  const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
+  assert.match(html, /id="quiz_age"/);
+  assert.equal((html.match(/data-dot="\d"/g) || []).length, QUIZ.length);
+  assert.match(html, /dobAge < 30 \|\| dobAge > 49/);
 });
