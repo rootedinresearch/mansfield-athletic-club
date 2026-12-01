@@ -181,7 +181,7 @@
                                     <button type="button" class="quiz-btn bg-void border border-edge hover:border-gold text-bone font-display text-xl sm:text-2xl font-bold uppercase tracking-[0.14em] py-5 sm:py-6 rounded-sm cursor-pointer" data-answer="no" onclick="answerQuiz('no')" aria-pressed="false">No</button>
                                 </div>
                                 <div class="flex items-center justify-between mt-5">
-                                    <button type="button" id="quizBack" onclick="quizBack()" class="text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold cursor-pointer disabled:opacity-30" disabled>← Back</button>
+                                    <button type="button" id="quizBackButton" onclick="goBackQuiz()" class="text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold cursor-pointer disabled:opacity-30" disabled>← Back</button>
                                     <span class="text-[11px] text-ash">Tap an answer or press Y / N</span>
                                 </div>
                             </div>
@@ -221,8 +221,8 @@
                         </div>
 
                         <div>
-                            <label for="dateOfBirth" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Date of Birth (DD/MM/YYYY) *</label>
-                            <input type="text" id="dateOfBirth" required="" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" oninput="formatDobInput(this)" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
+                            <label for="dateOfBirth" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Date of Birth (MM/DD/YYYY) *</label>
+                            <input type="text" id="dateOfBirth" required="" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="MM/DD/YYYY" pattern="\d{2}/\d{2}/\d{4}" oninput="formatDobInput(this)" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
                         </div>
 
                         <!-- Selectable Sport/Workout Pills (All 15 Competitions) -->
@@ -282,13 +282,35 @@
                             </div>
                         </div>
 
+                        <fieldset class="bg-card border border-gold/35 p-4 rounded-sm space-y-3">
+                            <legend class="text-gold font-display uppercase">Choose your membership</legend>
+                            <label class="flex items-center gap-3"><input type="radio" name="billingPeriod" value="monthly" checked> Monthly — $7.99 USD/month</label>
+                            <label class="flex items-center gap-3"><input type="radio" name="billingPeriod" value="annual"> Annual — $79.99 USD/year, charged upfront</label>
+                            <p class="text-xs text-ash">Renews automatically until canceled. The first-month-free founding offer applies only to monthly memberships. Annual memberships are not eligible for that offer or promo codes.</p>
+                        </fieldset>
+
+                        <div class="bg-card border border-gold/35 p-4 rounded-sm space-y-3">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input id="clubCaptain" type="checkbox" class="accent-[#D9A441] w-4 h-4 mt-1">
+                                <span><strong class="font-display text-gold uppercase">Club Captain — +$7 more per month</strong><br>
+                                Help organize meetups, coordinate games, and bring the squad together.</span>
+                            </label>
+                            <p class="text-xs text-ash">Monthly: $14.99/month total. Annual: +$84/year, $163.99/year total charged upfront. Optional and recurring with your membership.</p>
+                            <p class="text-xs text-ash">Starting Lineup members still pay Captain: $7 for month one, then $14.99/month. The free month covers base membership only.</p>
+                        </div>
+                        <div class="bg-card border border-gold/35 p-4 rounded-sm">
+                            <p class="font-display text-gold uppercase">THE STARTING LINEUP</p>
+                            <p class="text-sm">Twenty guys. The original roster. Where Mansfield Athletic Club began.</p>
+                            <p class="text-xs text-ash">First month of base monthly membership free, limited to twenty total redemptions. Club Captain is extra. Annual plans excluded.</p>
+                        </div>
+
                         <!-- Terms and Conditions (version: lib/signup-handler.mjs TERMS_VERSION) -->
                         <div class="bg-card border border-gold/35 p-4 sm:p-5 space-y-3 rounded-sm">
                             <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
                                 Terms and Conditions
                             </p>
                             <ol class="space-y-2 text-xs sm:text-sm text-bone">
-                                <li><strong class="text-gold uppercase font-display tracking-wider mr-1">01.</strong> This is a monthly subscription.</li>
+                                <li><strong class="text-gold uppercase font-display tracking-wider mr-1">01.</strong> This subscription renews at $7.99 USD monthly or $79.99 USD annually. Optional Club Captain adds $7 monthly or $84 annually ($14.99/month or $163.99/year total).</li>
                                 <li><strong class="text-gold uppercase font-display tracking-wider mr-1">02.</strong> You have 14 days from your initial purchase to try us. If it's not for you, email us within those 14 days for a full refund of your initial purchase.</li>
                                 <li><strong class="text-gold uppercase font-display tracking-wider mr-1">03.</strong> Your subscription continues until canceled. After the first 14 days, you can cancel anytime by <a id="termsCancelEmail" class="text-gold underline" href="mailto:mansfield-athletic-club-76063@agentmail.to?subject=Cancel%20my%20membership">emailing us</a> at least 7 days before your next billing date, and we'll cancel your subscription before it renews. You keep access through the end of your paid time with us. Payments made after the first 14 days aren't refundable, including annual memberships.</li>
                                 <li><strong class="text-gold uppercase font-display tracking-wider mr-1">04.</strong> SMS / Text Messages: By providing your phone number and opting in, you agree to receive text messages from Mansfield Athletic Club, including marketing and account-related messages. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of membership.</li>
@@ -300,7 +322,7 @@
                             </label>
                         </div>
 
-                        <p class="text-[11px] text-ash text-center">Have a promo code? You can enter it at checkout.</p>
+                        <p class="text-[11px] text-ash text-center">Monthly members can enter eligible promo codes at checkout when no automatic founding discount applies.</p>
                         <button type="submit" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base py-4 rounded-sm transition cursor-pointer">
                             CLAIM YOUR ROSTER SPOT →
                         </button>
@@ -336,9 +358,9 @@
                     </div>
 
                     <div id="membershipCheckout" class="bg-card border border-gold/35 p-4 space-y-3 rounded-sm" hidden>
-                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Founding Member Offer</p>
-                        <p class="text-xs sm:text-sm text-bone">First 20 founding members get their first month free.</p>
-                        <p class="text-[11px] text-ash">Have a promo code? You can enter it at checkout.</p>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">THE STARTING LINEUP</p>
+                        <p class="text-xs sm:text-sm text-bone">Twenty guys. The original roster. Where Mansfield Athletic Club began. First base monthly invoice free; Captain is extra. Annual plans excluded.</p>
+                        <p class="text-[11px] text-ash">Monthly members can enter eligible promo codes at checkout when no automatic founding discount applies.</p>
                         <p id="checkoutError" role="alert" hidden style="color:#fca5a5;"></p>
                         <button type="button" onclick="startMembershipCheckout()" id="checkoutBtn" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs sm:text-sm py-3.5 rounded-sm transition cursor-pointer">
                             Start Membership →
@@ -773,8 +795,19 @@
         // ---- Qualifier quiz (one question at a time) ----
         const QUIZ_INPUTS = () => Array.from(document.querySelectorAll('[data-quiz]'));
         let quizIndex = 0;
+        let quizTransitionTimer = null;
+        let quizAnswerTimer = null;
+        let quizAnswerPending = false;
+
+        function cancelQuizTimers() {
+            clearTimeout(quizAnswerTimer);
+            clearTimeout(quizTransitionTimer);
+            quizAnswerPending = false;
+            document.getElementById('quizStage').classList.remove('is-leaving', 'is-entering');
+        }
 
         function renderQuiz(direction) {
+            clearTimeout(quizTransitionTimer);
             const inputs = QUIZ_INPUTS();
             const stage = document.getElementById('quizStage');
             const draw = () => {
@@ -782,7 +815,7 @@
                 document.getElementById('quizQuestion').textContent = input.dataset.question;
                 document.getElementById('quizCounter').textContent = `${quizIndex + 1} / ${inputs.length}`;
                 stage.querySelectorAll('.quiz-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.answer === input.value)));
-                document.getElementById('quizBack').disabled = quizIndex === 0;
+                document.getElementById('quizBackButton').disabled = quizIndex === 0;
                 document.querySelectorAll('[data-dot]').forEach(dot => {
                     const n = Number(dot.dataset.dot);
                     dot.classList.toggle('is-done', n < quizIndex);
@@ -791,11 +824,11 @@
             };
             if (!direction) { draw(); return; }
             stage.classList.add('is-leaving');
-            setTimeout(() => {
+            quizTransitionTimer = setTimeout(() => {
                 draw();
                 stage.classList.remove('is-leaving');
                 stage.classList.add('is-entering');
-                requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('is-entering')));
+                requestAnimationFrame(() => requestAnimationFrame(() => { stage.classList.remove('is-entering'); quizAnswerPending = false; }));
             }, 180);
         }
 
@@ -804,11 +837,14 @@
         }
 
         function answerQuiz(answer) {
+            if (quizAnswerPending || document.getElementById('quizStage').hidden || !['yes', 'no'].includes(answer)) return;
+            quizAnswerPending = true;
             const inputs = QUIZ_INPUTS();
             inputs[quizIndex].value = answer;
             document.querySelectorAll('#quizStage .quiz-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.answer === answer)));
-            setTimeout(() => {
+            quizAnswerTimer = setTimeout(() => {
                 if (quizIndex < inputs.length - 1) { quizIndex += 1; renderQuiz(1); return; }
+                quizAnswerPending = false;
                 showQuizResult();
             }, 220);
         }
@@ -824,11 +860,14 @@
             if (focusEl && focusEl.focus) focusEl.focus();
         }
 
-        function quizBack() {
-            if (quizIndex > 0) { quizIndex -= 1; renderQuiz(-1); }
+        function goBackQuiz() {
+            cancelQuizTimers();
+            if (quizIndex > 0) { quizIndex -= 1; renderQuiz(); }
         }
 
         function restartQuiz() {
+            cancelQuizTimers();
+            document.getElementById('quizCard').classList.remove('hidden');
             quizIndex = 0;
             document.getElementById('quizPass').hidden = true;
             document.getElementById('quizFail').hidden = true;
@@ -866,7 +905,10 @@
 
         function dobToIso(value) {
             const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((value || '').trim());
-            return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+            if (!m) return '';
+            const iso = `${m[3]}-${m[1]}-${m[2]}`;
+            const date = new Date(`${iso}T00:00:00Z`);
+            return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : '';
         }
 
         let rosterRequestId = crypto.randomUUID();
@@ -907,7 +949,7 @@
             const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
             try {
                 if (Object.values(quiz).some(v => v !== 'yes' && v !== 'no')) throw new Error('Please answer all 6 qualifier questions.');
-                if (!dob) throw new Error('Enter your date of birth as DD/MM/YYYY.');
+                if (!dob) throw new Error('Enter your date of birth as MM/DD/YYYY.');
                 if (!document.getElementById('termsCheck').checked) throw new Error('Please agree to the Terms and Conditions.');
                 const response = await fetch('/api/signup', {
                     signal: controller ? controller.signal : undefined,
@@ -915,6 +957,8 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         name, phone, email, dob, quiz, competitions: tagsList,
+                        clubCaptain: document.getElementById('clubCaptain').checked,
+                        billingPeriod: document.querySelector('input[name="billingPeriod"]:checked').value,
                         requestId: rosterRequestId,
                         termsAccepted: document.getElementById('termsCheck').checked,
                         smsConsent: Boolean(document.getElementById('smsConsent') && document.getElementById('smsConsent').checked),

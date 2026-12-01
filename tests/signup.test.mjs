@@ -56,11 +56,11 @@ test('form retains inputs and submission ID on failure, confirms only success', 
     if (!elements.has(id)) elements.set(id, { value: '', hidden: true, checked: true, textContent: '', classList: { add() {}, remove() {} } });
     return elements.get(id);
   }
-  el('fullName').value = 'Integration Test'; el('mobileNumber').value = payload.phone; el('emailAddress').value = payload.email; el('dateOfBirth').value = '01/05/1990';
+  el('fullName').value = 'Integration Test'; el('mobileNumber').value = payload.phone; el('emailAddress').value = payload.email; el('dateOfBirth').value = '05/01/1990';
   const button = { textContent: 'Claim', disabled: false };
   let succeeded = false;
   const attempts = [];
-  const context = vm.createContext({ crypto: { randomUUID }, document: { getElementById: el, querySelectorAll: () => Object.entries(payload.quiz).map(([k, v]) => ({ dataset: { quiz: k }, value: v })) }, selectedSportTags: new Set(['Running']), utmSource: 'test', urlParams: new URLSearchParams(), window: { location: { origin: 'https://example.com', pathname: '/' } }, adStats: { clicks: 0, leads: [] }, saveAdStats() {}, updateAdStatsUI() {}, fetch: async (url, options) => {
+  const context = vm.createContext({ crypto: { randomUUID }, document: { getElementById: el, querySelector: () => ({ value: 'monthly' }), querySelectorAll: () => Object.entries(payload.quiz).map(([k, v]) => ({ dataset: { quiz: k }, value: v })) }, selectedSportTags: new Set(['Running']), utmSource: 'test', urlParams: new URLSearchParams(), window: { location: { origin: 'https://example.com', pathname: '/' } }, adStats: { clicks: 0, leads: [] }, saveAdStats() {}, updateAdStatsUI() {}, fetch: async (url, options) => {
     if (url === '/assets/contact.json') return { ok: false };
     assert.equal(url, '/api/signup'); attempts.push(JSON.parse(options.body));
     const data = succeeded ? { status: 'ok', receipt: '42', qualified: true, emailed: true, checkout: false } : { status: 'error', message: 'Database write failed' };
@@ -135,16 +135,22 @@ test('stripe checkout applies founding coupon, falls back when exhausted', async
   assert.equal(b.url, 'https://checkout/full'); assert.equal(b.foundingFreeMonth, false);
 });
 
-test('quiz comes first; DOB is a DD/MM/YYYY text field converted to ISO', async () => {
+test('quiz comes first; DOB is a MM/DD/YYYY text field converted to ISO', async () => {
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   const form = html.slice(html.indexOf('<form id="rosterForm"'));
   assert.ok(form.indexOf('id="quiz_man"') < form.indexOf('id="fullName"'));
   assert.ok(form.indexOf('id="quiz_commit"') < form.indexOf('id="dateOfBirth"'));
-  assert.match(html, /id="dateOfBirth"[^>]*placeholder="DD\/MM\/YYYY"/);
+  assert.match(html, /id="dateOfBirth"[^>]*placeholder="MM\/DD\/YYYY"/);
   const code = html.slice(html.indexOf('function formatDobInput'), html.indexOf('let rosterRequestId'));
   const ctx = vm.createContext({}); vm.runInContext(code, ctx);
   const input = { value: '01051990' }; ctx.formatDobInput(input); assert.equal(input.value, '01/05/1990');
-  assert.equal(ctx.dobToIso('01/05/1990'), '1990-05-01'); assert.equal(ctx.dobToIso('1/5/90'), '');
+  assert.equal(ctx.dobToIso('01/05/1990'), '1990-01-05'); assert.equal(ctx.dobToIso('1/5/90'), '');
+  assert.equal(ctx.dobToIso('12/31/1990'), '1990-12-31');
+  assert.equal(ctx.dobToIso('31/12/1990'), '');
+  assert.equal(ctx.dobToIso('02/29/2000'), '2000-02-29');
+  assert.equal(ctx.dobToIso('02/29/2001'), '');
+  assert.equal(ctx.dobToIso('04/31/1990'), '');
+  assert.equal(ctx.dobToIso('00/12/1990'), '');
 });
 
 test('qualified signup is saved as pending BEFORE redirecting to Stripe; no welcome email until paid', async () => {
@@ -176,7 +182,7 @@ test('terms block replaces the 3 rules and is required', async () => {
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /ruleCheck|Confirm All 3 Rules/);
   assert.match(html, /id="termsCheck" required/);
-  assert.match(html, /This is a monthly subscription\./);
+  assert.match(html, /This subscription renews at \$7\.99 USD monthly or \$79\.99 USD annually/);
   assert.match(html, /cancel anytime by <a id="termsCancelEmail"[^>]*href="mailto:mansfield-athletic-club-76063@agentmail\.to\?subject=Cancel%20my%20membership">emailing us<\/a> at least 7 days before your next billing date/);
   assert.doesNotMatch(html, /gym squad/i);
   assert.doesNotMatch(html, /10:00|10-minute/);
@@ -234,22 +240,22 @@ test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MOD
   assert.equal(r.foundingFreeMonth, true); assert.equal(calls.length, 1); assert.equal(calls[0].get('allow_promotion_codes'), null);
   ({ r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: 'C' }, false));
   assert.equal(r.foundingFreeMonth, false); assert.equal(calls[1].get('allow_promotion_codes'), 'true'); assert.equal(calls[1].get('discounts[0][coupon]'), null);
-  ({ r, calls } = await run({}));
+  ({ r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: '' }));
   assert.equal(calls.length, 1); assert.equal(calls[0].get('allow_promotion_codes'), 'true');
   ({ r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: 'C', FOUNDING_MODE: 'code' }));
   assert.equal(calls.length, 1); assert.equal(calls[0].get('discounts[0][coupon]'), null); assert.equal(calls[0].get('allow_promotion_codes'), 'true');
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
-  assert.match(join, /Have a promo code\? You can enter it at checkout\./);
+  assert.match(join, /Monthly members can enter eligible promo codes/);
 });
 
-test('terms v4: flat 14-day refund; founding offer is first month free', async () => {
+test('terms v6: flat 14-day refund; founding offer is first month free', async () => {
   const { TERMS_VERSION } = await import('../lib/signup-handler.mjs');
-  assert.equal(TERMS_VERSION, '2026-11-30-v4');
+  assert.equal(TERMS_VERSION, '2026-12-01-v6');
   for (const f of ['join.html', 'terms.html']) {
     const h = await readFile(new URL(`../${f}`, import.meta.url), 'utf8');
     assert.match(h, /You have 14 days from your initial purchase to try us/);
     assert.doesNotMatch(h, /next billing cycle based on|two months free|2 months free/i);
   }
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
-  assert.match(join, /First 20 founding members get their first month free\./);
+  assert.match(join, /THE STARTING LINEUP/);
 });

@@ -1,3 +1,4 @@
+import { setupStripeSandbox } from './setup-stripe-sandbox.mjs';
 import { neon } from '@neondatabase/serverless';
 import { mkdir, writeFile } from 'node:fs/promises';
 
@@ -37,8 +38,11 @@ async function setup() {
     ADD COLUMN IF NOT EXISTS stripe_subscription_id TEXT,
     ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS sms_consent BOOLEAN NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS club_captain BOOLEAN NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS billing_period TEXT NOT NULL DEFAULT 'monthly',
     ADD COLUMN IF NOT EXISTS sms_consent_at TIMESTAMPTZ`;
   console.log('Neon roster_signups table ready.');
+  await setupStripeSandbox();
 
   const headers = { Authorization: `Bearer ${process.env.AGENTMAIL_API_KEY}`, 'Content-Type': 'application/json' };
   const clientId = 'mansfield-athletic-club-primary-v1';
@@ -78,7 +82,7 @@ async function setup() {
 
 setup().catch(error => {
   // Never print provider errors that could contain connection strings or keys.
-  const safe = /^(Connect |AgentMail |Project inbox)/.test(error.message) ? error.message : 'Service initialization failed; check provider connection and permissions.';
+  const safe = /^(Connect |AgentMail |Project inbox|Stripe sandbox)/.test(error.message) ? error.message : 'Service initialization failed; check provider connection and permissions.';
   console.error(safe);
   process.exitCode = 1;
 });
