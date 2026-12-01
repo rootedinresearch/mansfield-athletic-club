@@ -70,3 +70,12 @@ test('createEvent enforces per-Captain pending and daily limits in the INSERT it
   assert.match(q, /24 hours/);
   assert.ok(vals.includes(MAX_PENDING_EVENTS) && vals.includes(MAX_EVENTS_PER_DAY));
 });
+
+import { notifyRealtime } from '../lib/events-store.mjs';
+test('Real-time notify for a specific approved event is not limited by the 14-day digest window', async () => {
+  let q = '';
+  const sql = async (strings) => { q += strings.join('?'); return []; };
+  await notifyRealtime(sql, 5, {});
+  assert.match(q, /e\.id = \?::bigint OR \(\?::bigint IS NULL AND e\.starts_at < now\(\) \+ interval '14 days'\)/);
+  assert.doesNotMatch(q, /e\.starts_at > now\(\) AND e\.starts_at < now\(\)/);
+});
