@@ -126,3 +126,13 @@ test('live mode uses live catalog, ignores env overrides, and validates price an
   // price that is not live-mode -> refuse
   await assert.rejects(createCheckout({ ...base, billingPeriod: 'monthly' }, env, mk({ livemode: false })), /Live membership price invalid/);
 });
+
+test('sandbox setup in Production with live payments enabled still validates sandbox IDs, not live ones', async () => {
+  const seen = [];
+  const mock = async (url) => {
+    seen.push(url);
+    throw new Error('stop after first call');
+  };
+  await assert.rejects(setupStripeSandbox({ VERCEL_ENV: 'production', LIVE_PAYMENTS_ENABLED: '1', LIVE_STRIPE_SECRET_KEY: 'sk_live_mock', STRIPE_SECRET_KEY: 'sk_test_mock' }, mock), /stop after first call/);
+  assert.ok(seen[0].endsWith(SANDBOX_MONTHLY_PRICE));
+});

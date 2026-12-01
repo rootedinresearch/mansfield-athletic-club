@@ -3,7 +3,8 @@ import { membershipConfig, SANDBOX_PRODUCT, LEGACY_FOUNDING_COUPON } from '../li
 export async function setupStripeSandbox(env = process.env, fetchImpl = fetch) {
   // Never provision or change live Stripe resources from a deployment build.
   if (!/^(sk|rk)_test_/.test(env.STRIPE_SECRET_KEY || '')) return;
-  const plans = membershipConfig(env);
+  // Sandbox provisioning always uses the sandbox catalog, even when Production has live payments enabled.
+  const plans = membershipConfig({ ...env, LIVE_PAYMENTS_ENABLED: undefined, LIVE_STRIPE_SECRET_KEY: undefined });
   async function stripe(path, params, method) {
     const r = await fetchImpl(`https://api.stripe.com/v1/${path}`, {
       method: method || (params ? 'POST' : 'GET'),
