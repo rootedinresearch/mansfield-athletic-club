@@ -44,7 +44,8 @@ async function setup() {
     ADD COLUMN IF NOT EXISTS owner_notified_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS subscription_status TEXT,
     ADD COLUMN IF NOT EXISTS captain_active BOOLEAN NOT NULL DEFAULT false,
-    ADD COLUMN IF NOT EXISTS captain_invited_at TIMESTAMPTZ`;
+    ADD COLUMN IF NOT EXISTS captain_invited_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS notify_pref TEXT NOT NULL DEFAULT 'realtime'`;
   await sql`CREATE TABLE IF NOT EXISTS captain_accounts (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     roster_signup_id BIGINT NOT NULL UNIQUE REFERENCES roster_signups(id),
@@ -70,6 +71,31 @@ async function setup() {
     at TIMESTAMPTZ NOT NULL DEFAULT now(),
     ok BOOLEAN NOT NULL)`;
   await sql`CREATE INDEX IF NOT EXISTS captain_login_attempts_email_at ON captain_login_attempts (email, at)`;
+  await sql`CREATE TABLE IF NOT EXISTS events (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    created_by_account_id BIGINT NOT NULL REFERENCES captain_accounts(id),
+    sport TEXT NOT NULL,
+    starts_at TIMESTAMPTZ NOT NULL,
+    location_name TEXT NOT NULL,
+    lat DOUBLE PRECISION NOT NULL,
+    lng DOUBLE PRECISION NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    review_token_hash TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    approved_at TIMESTAMPTZ)`;
+  await sql`CREATE INDEX IF NOT EXISTS events_status_starts ON events (status, starts_at)`;
+  await sql`CREATE INDEX IF NOT EXISTS events_review_token ON events (review_token_hash)`;
+  await sql`CREATE TABLE IF NOT EXISTS event_rsvps (
+    event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    roster_signup_id BIGINT NOT NULL REFERENCES roster_signups(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (event_id, roster_signup_id))`;
+  await sql`CREATE TABLE IF NOT EXISTS event_notifications (
+    event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    roster_signup_id BIGINT NOT NULL REFERENCES roster_signups(id),
+    sent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (event_id, roster_signup_id))`;
   console.log('Neon roster_signups table ready.');
   await setupStripeSandbox();
 
