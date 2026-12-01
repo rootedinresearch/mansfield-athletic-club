@@ -78,3 +78,61 @@ test('Captain uses a separate recurring price and requires a product-scoped foun
   }
   await assert.rejects(createCheckout({ signup: { id: 1 }, origin: 'https://example.com', clubCaptain: true }, { STRIPE_SECRET_KEY: 'sk_test_mock' }, async url => ({ ok: true, json: async () => url.includes('prices?') ? { data: [{ id: 'p', active: true, currency: 'usd', unit_amount: 700, recurring: { interval: 'month' } }] } : {} })), /restricted to base/);
 });
+
+import { stripeSecretKey, isLiveMode, LIVE_MONTHLY_PRICE, LIVE_ANNUAL_PRICE, LIVE_FOUNDING_COUPON, LIVE_MEMBERSHIP_PRODUCT } from '../lib/membership-plans.mjs';
+
+test('live key is never used unless Production AND LIVE_PAYMENTS_ENABLED=1', () => {
+  const live = 'sk_live_mock';
+  const sandbox = 'sk_test_mock';
+  // Production, key present, switch off -> sandbox
+  assert.equal(stripeSecretKey({ VERCEL_ENV: 'production', LIVE_STRIPE_SECRET_KEY: live, STRIPE_SECRET_KEY: sandbox }), sandbox);
+  // Preview with switch on -> still sandbox
+  assert.equal(stripeSecretKey({ VERCEL_ENV: 'preview', LIVE_PAYMENTS_ENABLED: '1', LIVE_STRIPE_SECRET_KEY: live, STRIPE_SECRET_KEY: sandbox }), sandbox);
+  // Live key mistakenly in STRIPE_SECRET_KEY on Preview -> refused
+  assert.equal(stripeSecretKey({ VERCEL_ENV: 'preview', LIVE_PAYMENTS_ENABLED: '1', STRIPE_SECRET_KEY: live }), '');
+  // Production + switch -> live
+  const on = { VERCEL_ENV: 'production', LIVE_PAYMENTS_ENABLED: '1', LIVE_STRIPE_SECRET_KEY: live, STRIPE_SECRET_KEY: sandbox };
+  assert.equal(stripeSecretKey(on), live);
+  assert.equal(isLiveMode(on), true);
+  assert.equal(isLiveMode({ STRIPE_SECRET_KEY: sandbox }), false);
+});
+
+test('live mode uses live catalog, ignores env overrides, and validates price and coupon scope', async () => {
+  const env = { VERCEL_ENV: 'production', LIVE_PAYMENTS_ENABLED: '1', LIVE_STRIPE_SECRET_KEY: 'sk_live_mock', STRIPE_PRICE_ID: 'price_sandbox', STRIPE_FOUNDING_COUPON_ID: 'sandbox_coupon' };
+  assert.equal(membershipConfig(env).monthly, LIVE_MONTHLY_PRICE);
+  assert.equal(membershipConfig(env).coupon, LIVE_FOUNDING_COUPON);
+  const posts = [];
+  const mk = ({ couponProducts = [LIVE_MEMBERSHIP_PRODUCT], livemode = true } = {}) => async (url, o) => {
+    const path = new URL(url).pathname;
+    if (path.includes('/prices/')) {
+      const monthly = path.endsWith(LIVE_MONTHLY_PRICE);
+      return { ok: true, json: async () => ({ livemode, active: true, product: LIVE_MEMBERSHIP_PRODUCT, currency: 'usd', unit_amount: monthly ? 799 : 7999, recurring: { interval: monthly ? 'month' : 'year' } }) };
+    }
+    if (path.includes('/coupons/')) return { ok: true, json: async () => ({ livemode: true, percent_off: 100, duration: 'once', applies_to: { products: couponProducts } }) };
+    posts.push(new URLSearchParams(o.body));
+    return { ok: true, json: async () => ({ id: 'cs_live_mock', url: 'https://checkout.stripe.com/x' }) };
+  };
+  const base = { signup: { id: 1, email: 'a@b.com' }, origin: 'https://example.com' };
+  const monthly = await createCheckout({ ...base, billingPeriod: 'monthly' }, env, mk());
+  assert.equal(monthly.foundingFreeMonth, true);
+  assert.equal(posts[0].get('line_items[0][price]'), LIVE_MONTHLY_PRICE);
+  assert.equal(posts[0].get('discounts[0][coupon]'), LIVE_FOUNDING_COUPON);
+  const annual = await createCheckout({ ...base, billingPeriod: 'annual' }, env, mk());
+  assert.equal(annual.foundingFreeMonth, false);
+  assert.equal(posts[1].get('line_items[0][price]'), LIVE_ANNUAL_PRICE);
+  assert.equal(posts[1].get('discounts[0][coupon]'), null);
+  // coupon not restricted to base product -> refuse
+  await assert.rejects(createCheckout({ ...base, billingPeriod: 'monthly' }, env, mk({ couponProducts: ['other'] })), /restricted to base/);
+  // price that is not live-mode -> refuse
+  await assert.rejects(createCheckout({ ...base, billingPeriod: 'monthly' }, env, mk({ livemode: false })), /Live membership price invalid/);
+});
+
+test('sandbox setup in Production with live payments enabled still validates sandbox IDs, not live ones', async () => {
+  const seen = [];
+  const mock = async (url) => {
+    seen.push(url);
+    throw new Error('stop after first call');
+  };
+  await assert.rejects(setupStripeSandbox({ VERCEL_ENV: 'production', LIVE_PAYMENTS_ENABLED: '1', LIVE_STRIPE_SECRET_KEY: 'sk_live_mock', STRIPE_SECRET_KEY: 'sk_test_mock' }, mock), /stop after first call/);
+  assert.ok(seen[0].endsWith(SANDBOX_MONTHLY_PRICE));
+});
