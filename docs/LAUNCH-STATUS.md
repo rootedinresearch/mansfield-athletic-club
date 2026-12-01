@@ -22,6 +22,7 @@ Detail: [payments-handoff.md](payments-handoff.md) (live catalog IDs, sandbox ev
 
 ## What is built and merged to `main`
 
+- About page: founder photo (`assets/founder-greg-hladik.jpg`, 1000px wide) in the site's grayscale/gold photo frame.
 - Landing page, quiz, signup (`/join`), Stripe Checkout (monthly/annual, Captain add-on, Starting Lineup coupon).
 - Entitlement follows live Stripe subscription state (active/trialing only), not just a completed Checkout Session.
 - Webhook handles `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated`, `customer.subscription.deleted` (live and sandbox endpoints both have all four).
@@ -40,6 +41,7 @@ Detail: [payments-handoff.md](payments-handoff.md) (live catalog IDs, sandbox ev
   - **Update card:** opens a Stripe-hosted Billing Portal session limited to card updates and invoice history (no cancel, no plan change). The portal configuration is found by metadata `mac_portal=mac_member_portal_v1` or created on first use. Sandbox config: `bpc_1UhuSnGixHxSNN9BlMobvO3A`.
   - **Change email:** requires the current password, emails a one-hour confirmation link to the NEW address, and only on clicking confirm updates the login, roster email and the Stripe customer's receipt email, signs out all sessions, and notifies the old address. Limit 3 requests per hour.
   - **Cancel reasons and alerts** (`lib/cancellations.mjs`, table `membership_cancellations`): the portal cancel opens a panel with an optional reason list (12 choices incl. "Prefer not to say") and comment. Every cancellation emails the member a confirmation AND emails the owner (`OWNER_ALERT_EMAIL`, `[TEST]` tag outside production, with a running tally of reasons). Cancellations that start in Stripe (dashboard, ended subscription) are caught by the webhook and send the same two emails once. One open row per member prevents duplicates; owner alerts are limited to one per member per 24 hours. If either email fails for a Stripe-side cancellation, the webhook answers 500 so Stripe redelivers and only the unsent email is retried (`owner_notified_at`, `member_notified_at`). Tally query: `SELECT COALESCE(c.reason,'no_answer') reason, COUNT(*) FROM membership_cancellations c JOIN roster_signups r ON r.id=c.member_id WHERE r.environment='production' GROUP BY 1 ORDER BY 2 DESC;`
+  - The cancel reasons list uses scoped radio styling (`#cancelPanel` in `assets/portal.css`); the global `input{width:100%}` rule had stretched the radios.
   - **Terms v7** (`TERMS_VERSION 2026-12-01-v7`): cancel in the member portal at least 7 days before renewal (email fallback). The 7 days is policy text only; the portal does not block a later cancel (Stripe simply stops the next renewal if it has not been charged yet).
   - **Privacy policy** at `/privacy`, linked from every footer and set as the Billing Portal `privacy_policy_url`. Plain-language draft: have counsel review Terms and Privacy before ads.
   - Schema added by `vercel-build`: `membership_cancellations` (+ unique open-row index), `roster_signups.cancel_at_period_end`, `roster_signups.current_period_end`, `captain_tokens.new_email`.
