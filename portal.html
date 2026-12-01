@@ -302,6 +302,38 @@
   const INV_LABEL = { paid: 'Paid', open: 'Due', void: 'Void', uncollectible: 'Unpaid' };
   const kvRow = (k, v) => el('div', { class: 'kv' }, [el('span', { text: k }), el('span', { text: v })]);
 
+  const CANCEL_REASONS = [['too_expensive','Too expensive'],['not_enough_time','Not enough time'],['schedule',"Meetup times don't work for me"],['too_far','Too far away'],['not_enough_players','Not enough people or games near me'],['skill_level',"Skill level wasn't a fit"],['injury','Injury or health'],['moving','Moving away'],['found_other','Found another club or league'],['not_expected',"Wasn't what I expected"],['other','Other'],['no_answer','Prefer not to say']];
+  function openCancelPanel(b) {
+    const old = document.getElementById('cancelPanel'); if (old) { old.remove(); return; }
+    const end = b.nextPayment ? day(b.nextPayment.date) : 'the end of your paid time';
+    const panel = el('div', { id: 'cancelPanel', style: 'margin-top:14px;padding-top:14px;border-top:1px solid #2a2a30' });
+    panel.appendChild(el('h3', { text: 'Before you go' }));
+    panel.appendChild(el('p', { class: 'sub', text: 'You will not be charged again and you keep access until ' + end + '. You will be removed from any sessions after that date. Payments made after your first 14 days are not refundable. Cancel at least 7 days before your renewal date to avoid the next charge.' }));
+    panel.appendChild(el('p', { class: 'sub', text: 'Optional: what is the main reason you are leaving?' }));
+    const name = 'cancelReason';
+    CANCEL_REASONS.forEach(([v, t]) => {
+      const inp = el('input', { type: 'radio', name, value: v });
+      panel.appendChild(el('label', { class: 'sub', style: 'display:block;margin:4px 0;cursor:pointer' }, [inp, document.createTextNode(' ' + t)]));
+    });
+    const ta = el('textarea', { id: 'cancelComment', maxlength: '500', rows: '3', placeholder: 'Anything else we should know? (optional)', style: 'width:100%;margin-top:8px' });
+    panel.appendChild(ta);
+    const row = el('div', { class: 'row', style: 'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap' });
+    row.appendChild(el('button', { type: 'button', class: 'ghost danger', text: 'Confirm cancellation', onclick: async e => {
+      const picked = panel.querySelector('input[name=' + name + ']:checked');
+      e.target.disabled = true;
+      const x = await api('/api/account?action=cancel', { confirm: true, reason: picked ? picked.value : 'no_answer', comment: ta.value });
+      e.target.disabled = false;
+      if (x.ok) {
+        const n = x.body.removedFromSessions || 0;
+        panel.remove();
+        say('billMsg', 'Membership canceled. A confirmation is on its way to your email. You keep access until ' + (x.body.accessEnds ? day(x.body.accessEnds) : 'the end of your paid time') + (n ? '. Removed from ' + n + ' later session' + (n === 1 ? '' : 's') + '.' : '.'), true);
+        loadPortal();
+      } else say('billMsg', x.body.message || 'Could not cancel.');
+    } }));
+    row.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Never mind', onclick: () => panel.remove() }));
+    panel.appendChild(row);
+    document.getElementById('billingCard').appendChild(panel);
+  }
   async function loadBillingCard() {
     const box = $('billing'), list = $('invoices');
     const r = await api('/api/account?action=billing');
@@ -328,16 +360,7 @@
         if (x.ok) { say('billMsg', 'Done. Your membership will keep renewing.', true); loadBillingCard(); } else say('billMsg', x.body.message || 'Could not update.');
       } }));
     } else if (b.status === 'active' || b.status === 'trialing') {
-      row.appendChild(el('button', { type: 'button', class: 'ghost danger', text: 'Cancel membership', onclick: async e => {
-        const end = b.nextPayment ? day(b.nextPayment.date) : 'the end of your paid time';
-        if (!confirm('Cancel your membership?\n\nYou will not be charged again and you keep access until ' + end + '. You will be removed from any sessions after that date. Payments made after your first 14 days are not refundable.')) return;
-        e.target.disabled = true; const x = await api('/api/account?action=cancel', { confirm: true }); e.target.disabled = false;
-        if (x.ok) {
-          const n = x.body.removedFromSessions || 0;
-          say('billMsg', 'Membership canceled. You keep access until ' + (x.body.accessEnds ? day(x.body.accessEnds) : 'the end of your paid time') + (n ? '. Removed from ' + n + ' later session' + (n === 1 ? '' : 's') + '.' : '.'), true);
-          loadPortal();
-        } else say('billMsg', x.body.message || 'Could not cancel.');
-      } }));
+      row.appendChild(el('button', { type: 'button', class: 'ghost danger', text: 'Cancel membership', onclick: () => openCancelPanel(b) }));
     }
     box.appendChild(row);
     if (!b.invoices.length) list.appendChild(el('p', { class: 'sub', text: 'No invoices yet.' }));
