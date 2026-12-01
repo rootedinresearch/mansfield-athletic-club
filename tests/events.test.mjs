@@ -91,3 +91,9 @@ test('createEvent takes an advisory lock in the same transaction as the capped i
   assert.match(seen[1], /INSERT INTO events/);
   assert.equal(r.id, 1);
 });
+
+test('events API module parses and exposes its handlers', async () => {
+  const m = await import('../lib/events-api.mjs');
+  assert.equal(typeof m.handle, 'function');
+  assert.equal(typeof m.cron, 'function');
+});
