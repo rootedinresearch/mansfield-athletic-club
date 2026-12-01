@@ -112,3 +112,4 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 ## How to update this file
 
 When you finish an item: tick it, add the date and one line of evidence (log line, row id, PR number), update **Last updated**, and include the change in your PR. If a new task appears, add it in the right section. Keep this file short; put long evidence in `payments-handoff.md`.
+- [ ] **[OWNER]** Bot protection on `/api/signup` (hidden honeypot field, 3s minimum fill time, 8 attempts per hour per hashed IP). The rate limit needs the new `signup_attempts` table: run `node scripts/setup-services.mjs` against the production database after merge (until then the limiter fails open and the honeypot and timing checks still work).

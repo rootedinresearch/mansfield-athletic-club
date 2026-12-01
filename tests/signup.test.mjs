@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { randomUUID } from 'node:crypto';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 
-const payload = { name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), termsAccepted: true, dob: '1990-05-01', quiz: { man: 'yes', age: 'yes', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
+const payload = { elapsedMs: 20000, name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), termsAccepted: true, dob: '1990-05-01', quiz: { man: 'yes', age: 'yes', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
 function request(data = payload, origin = 'https://example.com') {
   return new Request('https://example.com/api/signup', { method: 'POST', headers: { origin }, body: JSON.stringify(data) });
 }
@@ -278,4 +278,22 @@ test('age gate: quiz asks the 30-to-49 question and DOB must land in 30..49 incl
   assert.match(html, /id="quiz_age"/);
   assert.equal((html.match(/data-dot="\d"/g) || []).length, QUIZ.length);
   assert.match(html, /dobAge < 30 \|\| dobAge > 49/);
+});
+
+test('bot protection: honeypot, too-fast submits and rate limit', async () => {
+  let saves = 0;
+  const save = async () => { saves++; return 7; };
+  const handler = createSignupHandler(save);
+  const trap = await handler(request({ ...payload, website: 'http://spam.example' }));
+  assert.equal(trap.status, 200);
+  assert.equal((await trap.json()).receipt, '0');
+  assert.equal((await handler(request({ ...payload, elapsedMs: 500 }))).status, 400);
+  const { elapsedMs, ...noTiming } = payload;
+  assert.equal((await handler(request(noTiming))).status, 400);
+  assert.equal(saves, 0);
+  const limited = createSignupHandler(save, { allowSignup: async () => false });
+  assert.equal((await limited(request())).status, 429);
+  const broken = createSignupHandler(save, { allowSignup: async () => { throw new Error('db down'); } });
+  assert.equal((await broken(request())).status, 200);
+  assert.equal(saves, 1);
 });

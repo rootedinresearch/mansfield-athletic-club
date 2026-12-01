@@ -1,7 +1,23 @@
+import { createHash } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 import { sendWelcomeEmail } from '../lib/welcome-email.mjs';
 import { checkoutConfigured, createCheckout } from '../lib/stripe-checkout.mjs';
+
+const MAX_ATTEMPTS_PER_HOUR = 8;
+// Per-IP limit using a hashed IP (never stored raw). Throws if the table is missing; the handler fails open.
+async function allowSignup(request) {
+  if (!process.env.DATABASE_URL) return true;
+  const ip = (request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '').split(',')[0].trim();
+  if (!ip) return true;
+  const hash = createHash('sha256').update(`${process.env.EVENT_LINK_SECRET || ''}|${ip}`).digest('hex');
+  const sql = neon(process.env.DATABASE_URL);
+  await sql`DELETE FROM signup_attempts WHERE at < now() - interval '2 days'`;
+  const [row] = await sql`SELECT count(*)::int AS n FROM signup_attempts WHERE ip_hash = ${hash} AND at > now() - interval '1 hour'`;
+  if (row.n >= MAX_ATTEMPTS_PER_HOUR) return false;
+  await sql`INSERT INTO signup_attempts (ip_hash) VALUES (${hash})`;
+  return true;
+}
 
 export default {
   fetch: createSignupHandler(async entry => {
@@ -35,6 +51,7 @@ export default {
       }
       return result;
     },
+    allowSignup,
     checkoutEnabled: checkoutConfigured,
     startCheckout: async (entry, id, origin) => {
       const session = await createCheckout({ signup: { id, email: entry.email }, origin, billingPeriod: entry.billingPeriod, clubCaptain: entry.clubCaptain });

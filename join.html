@@ -152,6 +152,7 @@
 
                     <p id="rosterError" role="alert" hidden style="color:#fca5a5; margin-bottom:16px;"></p>
                     <form id="rosterForm" onsubmit="submitRosterForm(event)" class="space-y-5">
+                        <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;"><label>Leave this field empty<input type="text" id="hp_website" name="website" tabindex="-1" autocomplete="off"></label></div>
                         <!-- Qualifying Quiz (criteria live in lib/qualify.mjs; questions mirrored in data-question below) -->
                         <style>
                             .quiz-dot { width: 22px; height: 4px; background: #232329; border-radius: 2px; transition: background .25s ease, width .25s ease; }
@@ -936,6 +937,7 @@
             return age;
         }
 
+        const pageLoadedAt = Date.now();
         let rosterRequestId = crypto.randomUUID();
 
         async function submitRosterForm(event) {
@@ -987,6 +989,8 @@
                         clubCaptain: document.getElementById('clubCaptain').checked,
                         billingPeriod: document.querySelector('input[name="billingPeriod"]:checked').value,
                         requestId: rosterRequestId,
+                        website: (document.getElementById('hp_website') || {}).value || '',
+                        elapsedMs: Date.now() - pageLoadedAt,
                         termsAccepted: document.getElementById('termsCheck').checked,
                         smsConsent: Boolean(document.getElementById('smsConsent') && document.getElementById('smsConsent').checked),
                         utmSource: utmSource || 'direct',
