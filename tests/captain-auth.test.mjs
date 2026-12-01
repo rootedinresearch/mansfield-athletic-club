@@ -131,3 +131,15 @@ test('A session that actually sold the add-on grants Captain access and invites'
   assert.ok(sql.calls.some(c => c.q.includes('captain_invited_at')));
   assert.equal(r.clubCaptain, true);
 });
+
+import { issueResetToken } from '../lib/captain-accounts.mjs';
+test('reset token reservation is atomic: advisory lock + capped insert, null when over the limit', async () => {
+  const seen = [];
+  const sql = async strings => strings.join('?');
+  sql.transaction = async qs => { seen.push(...(await Promise.all(qs))); return [[], []]; };
+  assert.equal(await issueResetToken(sql, 4), null);
+  assert.match(seen[0], /pg_advisory_xact_lock/);
+  assert.match(seen[1], /WHERE \(SELECT count\(\*\) FROM captain_tokens/);
+  const ok = async () => [{ token_hash: 'x' }];
+  assert.equal(typeof await issueResetToken(ok, 4), 'string');
+});
