@@ -119,7 +119,7 @@
     <div id="prefMsg" class="msg" role="status" aria-live="polite"></div>
   </div>
 
-  <div class="card" id="captainTools" data-tab="schedule" hidden>
+  <div class="card" id="captainTools" data-tab="captain" hidden>
     <h2>Captain tools</h2>
     <p class="sub">Schedule a pickup game. <span id="approvalNote">New games are reviewed before they're posted to members.</span></p>
     <form id="eventForm">
@@ -154,7 +154,7 @@
   <div class="card" data-tab="account"><button class="ghost" id="logout" type="button">Log out</button></div>
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Member sections" hidden>
-  <button type="button" data-go="home">Home</button><button type="button" data-go="schedule">Schedule</button><button type="button" data-go="account">Account</button>
+  <button type="button" data-go="home">Home</button><button type="button" data-go="schedule">Schedule</button><button type="button" data-go="captain" id="captainTab" hidden>Captain</button><button type="button" data-go="account">Account</button>
 </nav>
 </main>
 <script src="/assets/map-places.js"></script>
@@ -390,7 +390,7 @@
     yes.onclick = async () => {
       yes.disabled = no.disabled = true; msg.textContent = 'Working on it. Please do not close this page.';
       const r = await api('/api/account?action=captain-upgrade', { confirm: true });
-      if (r.ok) { msg.textContent = "You're a Captain. Loading your tools."; toast("You're a Captain now."); location.hash = '#schedule'; setTimeout(() => location.reload(), 900); return; }
+      if (r.ok) { msg.textContent = "You're a Captain. Opening your Captain tab."; toast("You're a Captain now."); location.hash = '#captain'; setTimeout(() => location.reload(), 900); return; }
       msg.textContent = r.body.message || 'Could not add Captain. You were not charged.';
       yes.disabled = no.disabled = false;
     };
@@ -664,7 +664,7 @@
     document.querySelectorAll('#portal [data-tab]').forEach(n => n.classList.toggle('tabhide', n.dataset.tab !== t));
     document.querySelectorAll('#tabbar button').forEach(b => { const on = b.dataset.go === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     try { history.replaceState(null, '', '#' + t); } catch (e) {}
-    const names = { home: 'Home', schedule: 'Schedule', account: 'Account' };
+    const names = { home: 'Home', schedule: 'Schedule', captain: 'Captain', account: 'Account' };
     document.title = names[t] + ' | Mansfield Athletic Club';
     if (!keepScroll) { window.scrollTo(0, 0); const h = document.querySelector('#portal [data-tab="' + t + '"]:not(.tabhide) :is(h1,h2)'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
     if (t === 'home') loadHome();
@@ -727,13 +727,14 @@
     renderProfile(state.profile || {}, state.captain);
     $('pref').value = state.notifyPref || 'realtime';
     $('captainTools').hidden = !state.captain;
+    $('captainTab').hidden = !state.captain; $('tabbar').classList.toggle('four', Boolean(state.captain));
     refreshEvents();
     loadBillingCard();
     loadPhotoCard();
     if (state.captain) initCaptain();
     $('tabbar').hidden = false;
     const hh = location.hash;
-    showTab(/^#ev-\d+$/.test(hh) || hh === '#schedule' ? 'schedule' : hh === '#account' ? 'account' : 'home', true);
+    showTab(/^#ev-\d+$/.test(hh) || hh === '#schedule' ? 'schedule' : hh === '#account' ? 'account' : hh === '#captain' && state.captain ? 'captain' : 'home', true);
   }
 
   $('pref').onchange = async () => {
