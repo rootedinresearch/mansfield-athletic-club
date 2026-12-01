@@ -56,7 +56,7 @@ test('form retains inputs and submission ID on failure, confirms only success', 
     if (!elements.has(id)) elements.set(id, { value: '', hidden: true, checked: true, textContent: '', classList: { add() {}, remove() {} } });
     return elements.get(id);
   }
-  el('fullName').value = 'Integration Test'; el('mobileNumber').value = payload.phone; el('emailAddress').value = payload.email; el('dateOfBirth').value = '01/05/1990';
+  el('fullName').value = 'Integration Test'; el('mobileNumber').value = payload.phone; el('emailAddress').value = payload.email; el('dateOfBirth').value = '05/01/1990';
   const button = { textContent: 'Claim', disabled: false };
   let succeeded = false;
   const attempts = [];
@@ -135,16 +135,22 @@ test('stripe checkout applies founding coupon, falls back when exhausted', async
   assert.equal(b.url, 'https://checkout/full'); assert.equal(b.foundingFreeMonth, false);
 });
 
-test('quiz comes first; DOB is a DD/MM/YYYY text field converted to ISO', async () => {
+test('quiz comes first; DOB is a MM/DD/YYYY text field converted to ISO', async () => {
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   const form = html.slice(html.indexOf('<form id="rosterForm"'));
   assert.ok(form.indexOf('id="quiz_man"') < form.indexOf('id="fullName"'));
   assert.ok(form.indexOf('id="quiz_commit"') < form.indexOf('id="dateOfBirth"'));
-  assert.match(html, /id="dateOfBirth"[^>]*placeholder="DD\/MM\/YYYY"/);
+  assert.match(html, /id="dateOfBirth"[^>]*placeholder="MM\/DD\/YYYY"/);
   const code = html.slice(html.indexOf('function formatDobInput'), html.indexOf('let rosterRequestId'));
   const ctx = vm.createContext({}); vm.runInContext(code, ctx);
   const input = { value: '01051990' }; ctx.formatDobInput(input); assert.equal(input.value, '01/05/1990');
-  assert.equal(ctx.dobToIso('01/05/1990'), '1990-05-01'); assert.equal(ctx.dobToIso('1/5/90'), '');
+  assert.equal(ctx.dobToIso('01/05/1990'), '1990-01-05'); assert.equal(ctx.dobToIso('1/5/90'), '');
+  assert.equal(ctx.dobToIso('12/31/1990'), '1990-12-31');
+  assert.equal(ctx.dobToIso('31/12/1990'), '');
+  assert.equal(ctx.dobToIso('02/29/2000'), '2000-02-29');
+  assert.equal(ctx.dobToIso('02/29/2001'), '');
+  assert.equal(ctx.dobToIso('04/31/1990'), '');
+  assert.equal(ctx.dobToIso('00/12/1990'), '');
 });
 
 test('qualified signup is saved as pending BEFORE redirecting to Stripe; no welcome email until paid', async () => {

@@ -221,8 +221,8 @@
                         </div>
 
                         <div>
-                            <label for="dateOfBirth" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Date of Birth (DD/MM/YYYY) *</label>
-                            <input type="text" id="dateOfBirth" required="" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" oninput="formatDobInput(this)" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
+                            <label for="dateOfBirth" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Date of Birth (MM/DD/YYYY) *</label>
+                            <input type="text" id="dateOfBirth" required="" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="MM/DD/YYYY" pattern="\d{2}/\d{2}/\d{4}" oninput="formatDobInput(this)" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
                         </div>
 
                         <!-- Selectable Sport/Workout Pills (All 15 Competitions) -->
@@ -873,7 +873,10 @@
 
         function dobToIso(value) {
             const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((value || '').trim());
-            return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+            if (!m) return '';
+            const iso = `${m[3]}-${m[1]}-${m[2]}`;
+            const date = new Date(`${iso}T00:00:00Z`);
+            return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : '';
         }
 
         let rosterRequestId = crypto.randomUUID();
@@ -914,7 +917,7 @@
             const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
             try {
                 if (Object.values(quiz).some(v => v !== 'yes' && v !== 'no')) throw new Error('Please answer all 6 qualifier questions.');
-                if (!dob) throw new Error('Enter your date of birth as DD/MM/YYYY.');
+                if (!dob) throw new Error('Enter your date of birth as MM/DD/YYYY.');
                 if (!document.getElementById('termsCheck').checked) throw new Error('Please agree to the Terms and Conditions.');
                 const response = await fetch('/api/signup', {
                     signal: controller ? controller.signal : undefined,
