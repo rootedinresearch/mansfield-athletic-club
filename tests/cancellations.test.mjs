@@ -53,7 +53,7 @@ test('owner is alerted once; a lost claim sends nothing', async () => {
 
 test('Stripe-side cancel emails the member and the owner once; portal-recorded cancel sends nothing', async () => {
   const sent = [];
-  const sql = fakeSql([[/INSERT INTO membership_cancellations/, [{ id: 9 }]], [/SELECT full_name, email FROM roster_signups/, [{ full_name: 'Bo Lee', email: 'bo@real.org' }]],
+  const sql = fakeSql([[/INSERT INTO membership_cancellations/, [{ id: 9 }]], [/SET member_notified_at = now\(\)/, [{ id: 9 }]], [/SELECT full_name, email FROM roster_signups/, [{ full_name: 'Bo Lee', email: 'bo@real.org' }]],
     [/owner_notified_at = now\(\)/, [{ member_id: 1 }]], [/FROM membership_cancellations c JOIN roster_signups/, [{ full_name: 'Bo Lee', email: 'bo@real.org', billing_period: 'monthly', environment: 'production', source: 'stripe' }]]]);
   await handleStripeCancel(sql, 1, { accessEnds: '2026-12-31T00:00:00Z' }, env, mailFetch(sent));
   const tos = sent.map(s => JSON.stringify(s.body.to));
@@ -75,7 +75,7 @@ test('terms and cancel page say portal cancellation 7 days before renewal; priva
 
 test('owner alert is retried when the cancellation row exists but the earlier send failed', async () => {
   const sent = [];
-  const sql = fakeSql([[/INSERT INTO membership_cancellations/, []], [/owner_notified_at IS NULL\s*$|resumed_at IS NULL AND owner_notified_at IS NULL/, [{ id: 4 }]],
+  const sql = fakeSql([[/INSERT INTO membership_cancellations/, []], [/SELECT id, source, member_notified_at/, [{ id: 4, source: 'stripe', member_notified_at: '2026-12-01', owner_notified_at: null }]],
     [/SET owner_notified_at = now\(\)/, [{ member_id: 1 }]], [/FROM membership_cancellations c JOIN roster_signups/, [{ full_name: 'Bo', email: 'bo@real.org', billing_period: 'monthly', environment: 'production', source: 'stripe' }]]]);
   const r = await handleStripeCancel(sql, 1, {}, env, mailFetch(sent));
   assert.equal(r.created, false);
@@ -96,4 +96,16 @@ test('ended subscription email does not promise access; Stripe-side resume close
   const sql2 = mk([]);
   await syncSubscription(sql2, active, env, 1796145300);
   assert.ok(sql2.log.some(l => /SET resumed_at = now\(\)/.test(l.q) && /created_at < to_timestamp/.test(l.q)));
+});
+
+test('failed member email is unclaimed and thrown (webhook retries); portal-source rows get no member email from the webhook', async () => {
+  const failFetch = async () => ({ ok: false, status: 500, json: async () => ({}) });
+  const sql = fakeSql([[/INSERT INTO membership_cancellations/, [{ id: 9 }]], [/SELECT id, source, member_notified_at/, [{ id: 9, source: 'stripe', member_notified_at: null, owner_notified_at: '2026-12-01' }]],
+    [/SET member_notified_at = now\(\)/, [{ id: 9 }]], [/SELECT full_name, email FROM roster_signups/, [{ full_name: 'Bo Lee', email: 'bo@real.org' }]]]);
+  await assert.rejects(() => handleStripeCancel(sql, 1, {}, env, failFetch));
+  assert.ok(sql.log.some(l => /SET member_notified_at = NULL/.test(l.q)), 'claim released so a redelivery retries');
+  const sent = [];
+  const sql2 = fakeSql([[/INSERT INTO membership_cancellations/, []], [/SELECT id, source, member_notified_at/, [{ id: 2, source: 'portal', member_notified_at: null, owner_notified_at: '2026-12-01' }]]]);
+  await handleStripeCancel(sql2, 1, {}, env, mailFetch(sent));
+  assert.equal(sent.length, 0);
 });

@@ -105,8 +105,10 @@ async function setup() {
     comment TEXT,
     access_ends TIMESTAMPTZ,
     owner_notified_at TIMESTAMPTZ,
+    member_notified_at TIMESTAMPTZ,
     resumed_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`ALTER TABLE membership_cancellations ADD COLUMN IF NOT EXISTS member_notified_at TIMESTAMPTZ`;
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS membership_cancellations_open ON membership_cancellations (member_id) WHERE resumed_at IS NULL`;
   await sql`CREATE TABLE IF NOT EXISTS event_notifications (
     event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
