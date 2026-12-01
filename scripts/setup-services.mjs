@@ -40,7 +40,8 @@ async function setup() {
     ADD COLUMN IF NOT EXISTS sms_consent BOOLEAN NOT NULL DEFAULT false,
     ADD COLUMN IF NOT EXISTS club_captain BOOLEAN NOT NULL DEFAULT false,
     ADD COLUMN IF NOT EXISTS billing_period TEXT NOT NULL DEFAULT 'monthly',
-    ADD COLUMN IF NOT EXISTS sms_consent_at TIMESTAMPTZ`;
+    ADD COLUMN IF NOT EXISTS sms_consent_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS owner_notified_at TIMESTAMPTZ`;
   console.log('Neon roster_signups table ready.');
   await setupStripeSandbox();
 
