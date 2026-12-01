@@ -1115,6 +1115,7 @@
             return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
         }
 
+        const pageLoadedAt = Date.now();
         let rosterRequestId = crypto.randomUUID();
 
         async function submitRosterForm(event) {
@@ -1162,6 +1163,8 @@
                     body: JSON.stringify({
                         name, phone, email, dob, quiz, competitions: tagsList,
                         requestId: rosterRequestId,
+                        website: (document.getElementById('hp_website') || {}).value || '',
+                        elapsedMs: Date.now() - pageLoadedAt,
                         termsAccepted: document.getElementById('termsCheck').checked,
                         utmSource: utmSource || 'direct',
                         utmCampaign: urlParams.get('utm_campaign') || '',

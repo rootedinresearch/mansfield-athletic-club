@@ -71,6 +71,11 @@ async function setup() {
     at TIMESTAMPTZ NOT NULL DEFAULT now(),
     ok BOOLEAN NOT NULL)`;
   await sql`CREATE INDEX IF NOT EXISTS captain_login_attempts_email_at ON captain_login_attempts (email, at)`;
+  await sql`CREATE TABLE IF NOT EXISTS signup_attempts (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    ip_hash TEXT NOT NULL,
+    at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`CREATE INDEX IF NOT EXISTS signup_attempts_ip_at ON signup_attempts (ip_hash, at)`;
   await sql`CREATE TABLE IF NOT EXISTS events (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     created_by_account_id BIGINT NOT NULL REFERENCES captain_accounts(id),
