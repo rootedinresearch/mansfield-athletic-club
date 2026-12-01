@@ -22,6 +22,7 @@ Detail: [payments-handoff.md](payments-handoff.md) (live catalog IDs, sandbox ev
 
 ## What is built and merged to `main`
 
+- Age gate (ages 30 to 49 inclusive): quiz question 2 asks "Are you in your 30s or 40s?"; the form blocks a date of birth outside 30 to 49 before submitting, and the server re-checks it (`PROFILE` in `lib/qualify.mjs`; non-qualifiers are saved with `qualified = false`, no checkout or welcome email). The quiz is now 7 questions.
 - About page: founder photo (`assets/founder-greg-hladik.jpg`, 1000px wide) in the site's grayscale/gold photo frame.
 - Landing page, quiz, signup (`/join`), Stripe Checkout (monthly/annual, Captain add-on, Starting Lineup coupon).
 - Entitlement follows live Stripe subscription state (active/trialing only), not just a completed Checkout Session.
