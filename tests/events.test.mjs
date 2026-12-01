@@ -108,3 +108,12 @@ test('start times: 15-minute steps, 5:00 AM through 11:00 PM Chicago time', () =
   assert.equal(validStartClock(new Date('2026-12-06T05:00:00Z')), true, '11:00 PM CST');
   assert.equal(validStartClock(new Date('2026-12-06T05:15:00Z')), false, 'after 11:00 PM');
 });
+
+test('spot limit: blank means no limit, whole numbers 2 to 200 only', () => {
+  const now = new Date('2026-12-01T12:00:00Z');
+  const good = { sport: 'Ultimate frisbee', startsAt: '2026-12-06T21:00:00Z', locationName: 'Park', lat: 32.5, lng: -97.1 };
+  assert.equal(validateEvent(good, now).value.capacity, null);
+  assert.equal(validateEvent({ ...good, capacity: '' }, now).value.capacity, null);
+  assert.equal(validateEvent({ ...good, capacity: '16' }, now).value.capacity, 16);
+  for (const bad of ['1', '201', '2.5', 'abc', '-4']) assert.equal(validateEvent({ ...good, capacity: bad }, now).ok, false, bad);
+});
