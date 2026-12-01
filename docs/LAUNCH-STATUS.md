@@ -124,3 +124,9 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - A cancel promotes automatically (sub to player, waitlist to sub). Captain roster shows (sub)/(waitlist) tags; "going" counts players only.
 - Schema applies on build: `events.sub_spots`, `event_rsvps.role`.
 - Not built yet: email/notification when someone is moved up; Captain upgrade call-out ($7/mo add-on) awaiting Greg's choice of flow.
+
+## Captain upgrade (one tap, PR pending)
+- Non-Captain members see "Host your own pickups" on the Schedule tab. Confirm charges the full Captain price today ($7, or $84 for annual members, no proration), then adds the Captain price to their subscription with no proration so every renewal includes it (monthly next bill = membership + $7).
+- Server: `lib/captain-upgrade.mjs`, route `POST /api/account?action=captain-upgrade`. Draft invoice, pay on the subscription's saved card, void on decline, then `subscription_items` add. If the card is charged but the add fails, the owner is emailed with the invoice id.
+- Sandbox-tested with mocked Stripe only (5 tests). Still to do before go-live: one real sandbox upgrade click-through with a test card, and a decline test (card 4000 0000 0000 0341). No live charges until "go live."
+- Not built: removing Captain on its own (cancel membership today removes everything), refund handling.

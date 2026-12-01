@@ -197,3 +197,8 @@ button,button.ghost,.day,.mday,.tabbar button,.tabbar a{font-weight:700}
 .st,.badge,.tag{font-size:12px}
 input,select,textarea,button.ghost,button.sched,.monthcal,.tag,.mday.today,.themebtn,.stickybar{border-color:var(--line)}
 .st.full{border-color:var(--ash);color:var(--ash)}
+
+.callout{border:1px solid var(--gold);background:var(--card);padding:16px;margin-top:26px}
+.callout .subhead{margin:0 0 6px;color:var(--gold)}
+.callout button{margin-top:6px}
+.callout .confirmrow button{margin-right:10px}
