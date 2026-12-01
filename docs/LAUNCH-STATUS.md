@@ -74,7 +74,7 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 ## Vercel cost rules (owner is on on-demand billing)
 
 - Every push to any branch builds a preview; every merge to `main` builds production. Batch work into few commits and PRs.
-- **Docs-only changes:** put `[skip ci]` in the commit message AND the PR title so Vercel skips the build (the merge commit carries the PR title).
+- **Docs-only changes:** the project's Ignored Build Step (`git diff --quiet HEAD^ HEAD -- . ':(exclude)docs' ':(exclude)README.md'`) skips builds when a commit only touches `docs/` or `README.md`. Do not rely on `[skip ci]` in commit messages: it did NOT stop a build on PR #16. Keep docs changes in their own commits/PRs. Changing that setting is a project-settings write (no build cost).
 - Do not redeploy, promote, or create deployments unless needed. Prefer reads (deployments, runtime logs) over writes.
 - The sandbox webhook points at one existing Preview deployment (`mansfield-athletic-club-ei12c9m2x-...vercel.app`) to avoid extra builds. If that deployment is removed or the webhook code changes, repoint it to a current Preview deployment whose Preview env has the sandbox signing secret.
 - The `staging` branch exists but has no build of its own while it matches `main`.
