@@ -58,3 +58,15 @@ test('owner review email carries the review link', () => {
   const m = ownerReviewEmail({ ev: { ...good }, captainName: 'Cap', link: 'https://club.test/review?token=abc' });
   assert.ok(m.text.includes('https://club.test/review?token=abc'));
 });
+
+import { createEvent, MAX_PENDING_EVENTS, MAX_EVENTS_PER_DAY } from '../lib/events-store.mjs';
+
+test('createEvent enforces per-Captain pending and daily limits in the INSERT itself', async () => {
+  let q = '', vals = [];
+  const sql = async (strings, ...v) => { q = strings.join('?'); vals = v; return []; };
+  const r = await createEvent(sql, 7, { sport: 'Softball', startsAt: new Date().toISOString(), locationName: 'Park', lat: 1, lng: 2, notes: '' }, false);
+  assert.equal(r, null, 'blocked insert returns null');
+  assert.match(q, /status = 'pending'\) < \?/);
+  assert.match(q, /24 hours/);
+  assert.ok(vals.includes(MAX_PENDING_EVENTS) && vals.includes(MAX_EVENTS_PER_DAY));
+});

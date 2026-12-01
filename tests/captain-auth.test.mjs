@@ -98,10 +98,26 @@ function recordingSql(rowOverrides = {}) {
 }
 const paidSession = metadata => ({ id: 'cs_1', client_reference_id: '9', status: 'complete', payment_status: 'paid', customer: 'cus_1', subscription: 'sub_1', metadata });
 
+const activeSub = async id => ({ id, status: 'active', items: { data: [] } });
+const canceledSub = async id => ({ id, status: 'canceled', items: { data: [] } });
+
+test('Replaying an old completed session for a cancelled subscription does not restore access', async () => {
+  const sql = recordingSql({ club_captain: true });
+  const r = await recordCheckout(paidSession({ roster_signup_id: '9', club_captain: 'true' }), sql, canceledSub);
+  assert.ok(!sql.calls.some(c => c.q.includes('captain_active = true')), 'no Captain re-activation');
+  assert.ok(!sql.calls.some(c => c.q.includes('captain_invited_at')), 'no new invite');
+  assert.ok(!sql.calls.some(c => c.q.includes('owner_notified_at')), 'no owner alert');
+  assert.equal(r.retry, false);
+});
+
+test('A failed subscription lookup throws so Stripe/the page retries', async () => {
+  await assert.rejects(recordCheckout(paidSession({ roster_signup_id: '9' }), recordingSql(), async () => null));
+});
+
 test('Captain access comes from what the Checkout Session sold, not the roster row', async () => {
   // Earlier base-only session (metadata false) completes after the signup was re-submitted with Captain selected.
   const sql = recordingSql({ club_captain: false });
-  const r = await recordCheckout(paidSession({ roster_signup_id: '9', club_captain: 'false' }), sql);
+  const r = await recordCheckout(paidSession({ roster_signup_id: '9', club_captain: 'false' }), sql, activeSub);
   const main = sql.calls[0];
   assert.ok(main.vals.includes(false), 'club_captain written as false from session metadata');
   assert.ok(!sql.calls.some(c => c.q.includes('captain_active = true')), 'Captain access not granted');
@@ -110,7 +126,7 @@ test('Captain access comes from what the Checkout Session sold, not the roster r
 
 test('A session that actually sold the add-on grants Captain access and invites', async () => {
   const sql = recordingSql({ club_captain: true });
-  const r = await recordCheckout(paidSession({ roster_signup_id: '9', club_captain: 'true' }), sql);
+  const r = await recordCheckout(paidSession({ roster_signup_id: '9', club_captain: 'true' }), sql, activeSub);
   assert.ok(sql.calls.some(c => c.q.includes('captain_active = true')));
   assert.ok(sql.calls.some(c => c.q.includes('captain_invited_at')));
   assert.equal(r.clubCaptain, true);
