@@ -382,9 +382,9 @@
     const go = el('button', { type: 'button', text: 'Become a Captain' });
     const msg = el('p', { class: 'count', role: 'status', 'aria-live': 'polite' });
     const confirm = el('div', { class: 'confirmrow', hidden: '' });
-    const yes = el('button', { type: 'button', text: 'Charge ' + today + ' and add Captain' });
+    const yes = el('button', { type: 'button', text: 'Make me a Captain' });
     const no = el('button', { type: 'button', class: 'ghost', text: 'Not now' });
-    confirm.append(el('p', { class: 'sub', text: "You'll be charged " + today + ' today on the card you already use. Then ' + price + ' is added to each renewal, with no change to your billing date. You can manage or cancel your membership any time in Account.' }), yes, no);
+    confirm.append(el('p', { class: 'sub', text: "You'll be charged " + today + ' today on the card you already use. Then ' + price + ' is added to each renewal, with no change to your billing date. You can give up your Captain status at any point in your Account.' }), yes, no);
     go.onclick = () => { go.hidden = true; confirm.hidden = false; yes.focus(); };
     no.onclick = () => { confirm.hidden = true; go.hidden = false; go.focus(); msg.textContent = ''; };
     yes.onclick = async () => {
@@ -543,6 +543,21 @@
     panel.appendChild(row);
     document.getElementById('billingCard').appendChild(panel);
   }
+  function openGiveUpPanel() {
+    const old = document.getElementById('giveUpPanel'); if (old) { old.remove(); return; }
+    const panel = el('div', { id: 'giveUpPanel', style: 'margin-top:14px;padding-top:14px;border-top:1px solid var(--edge)' });
+    panel.appendChild(el('p', { class: 'sub', text: 'You stay a member. Captain ends now and is removed from your renewals. Games you host are cancelled and the people who signed up are emailed. The current Captain charge is not refunded. Want to leave the club entirely? Use "Cancel entire membership" instead.' }));
+    const row = el('div', { class: 'row' });
+    row.appendChild(el('button', { type: 'button', class: 'ghost danger', text: 'Yes, give up Captain', onclick: async e => {
+      e.target.disabled = true;
+      const x = await api('/api/account?action=captain-give-up', { confirm: true });
+      if (x.ok) { say('billMsg', 'Captain removed. You are still a member.' + (x.body.cancelledGames ? ' ' + x.body.cancelledGames + ' hosted game' + (x.body.cancelledGames === 1 ? '' : 's') + ' cancelled.' : ''), true); setTimeout(() => location.reload(), 1200); }
+      else { e.target.disabled = false; say('billMsg', x.body.message || 'Could not give up Captain.'); }
+    } }));
+    row.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Keep Captain', onclick: () => panel.remove() }));
+    panel.appendChild(row);
+    document.getElementById('billingCard').appendChild(panel);
+  }
   async function loadBillingCard() {
     const box = $('billing'), list = $('invoices');
     const r = await api('/api/account?action=billing');
@@ -569,7 +584,8 @@
         if (x.ok) { say('billMsg', 'Done. Your membership will keep renewing.', true); loadBillingCard(); } else say('billMsg', x.body.message || 'Could not update.');
       } }));
     } else if (b.status === 'active' || b.status === 'trialing') {
-      row.appendChild(el('button', { type: 'button', class: 'ghost danger', text: 'Cancel membership', onclick: () => openCancelPanel(b) }));
+      if (state && state.captain) row.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Give up Captain', onclick: () => openGiveUpPanel() }));
+      row.appendChild(el('button', { type: 'button', class: 'ghost danger', text: 'Cancel entire membership', onclick: () => openCancelPanel(b) }));
     }
     box.appendChild(row);
     if (!b.invoices.length) list.appendChild(el('p', { class: 'sub', text: 'No invoices yet.' }));
