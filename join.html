@@ -289,13 +289,28 @@
                             <p class="text-xs text-ash">Renews automatically until canceled. The first-month-free founding offer applies only to monthly memberships. Annual memberships are not eligible for that offer or promo codes.</p>
                         </fieldset>
 
+                        <div class="bg-card border border-gold/35 p-4 rounded-sm space-y-3">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input id="clubCaptain" type="checkbox" class="accent-[#D9A441] w-4 h-4 mt-1">
+                                <span><strong class="font-display text-gold uppercase">Club Captain — +$7 more per month</strong><br>
+                                Help organize meetups, coordinate games, and bring the squad together.</span>
+                            </label>
+                            <p class="text-xs text-ash">Monthly: $14.99/month total. Annual: +$84/year, $163.99/year total charged upfront. Optional and recurring with your membership.</p>
+                            <p class="text-xs text-ash">Starting Lineup members still pay Captain: $7 for month one, then $14.99/month. The free month covers base membership only.</p>
+                        </div>
+                        <div class="bg-card border border-gold/35 p-4 rounded-sm">
+                            <p class="font-display text-gold uppercase">THE STARTING LINEUP</p>
+                            <p class="text-sm">Twenty guys. The original roster. Where Mansfield Athletic Club began.</p>
+                            <p class="text-xs text-ash">First month of base monthly membership free, limited to twenty total redemptions. Club Captain is extra. Annual plans excluded.</p>
+                        </div>
+
                         <!-- Terms and Conditions (version: lib/signup-handler.mjs TERMS_VERSION) -->
                         <div class="bg-card border border-gold/35 p-4 sm:p-5 space-y-3 rounded-sm">
                             <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
                                 Terms and Conditions
                             </p>
                             <ol class="space-y-2 text-xs sm:text-sm text-bone">
-                                <li><strong class="text-gold uppercase font-display tracking-wider mr-1">01.</strong> This subscription renews at $7.99 USD monthly or $79.99 USD annually, according to your selection.</li>
+                                <li><strong class="text-gold uppercase font-display tracking-wider mr-1">01.</strong> This subscription renews at $7.99 USD monthly or $79.99 USD annually. Optional Club Captain adds $7 monthly or $84 annually ($14.99/month or $163.99/year total).</li>
                                 <li><strong class="text-gold uppercase font-display tracking-wider mr-1">02.</strong> You have 14 days from your initial purchase to try us. If it's not for you, email us within those 14 days for a full refund of your initial purchase.</li>
                                 <li><strong class="text-gold uppercase font-display tracking-wider mr-1">03.</strong> Your subscription continues until canceled. After the first 14 days, you can cancel anytime by <a id="termsCancelEmail" class="text-gold underline" href="mailto:mansfield-athletic-club-76063@agentmail.to?subject=Cancel%20my%20membership">emailing us</a> at least 7 days before your next billing date, and we'll cancel your subscription before it renews. You keep access through the end of your paid time with us. Payments made after the first 14 days aren't refundable, including annual memberships.</li>
                                 <li><strong class="text-gold uppercase font-display tracking-wider mr-1">04.</strong> SMS / Text Messages: By providing your phone number and opting in, you agree to receive text messages from Mansfield Athletic Club, including marketing and account-related messages. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of membership.</li>
@@ -343,8 +358,8 @@
                     </div>
 
                     <div id="membershipCheckout" class="bg-card border border-gold/35 p-4 space-y-3 rounded-sm" hidden>
-                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Founding Member Offer</p>
-                        <p class="text-xs sm:text-sm text-bone">First 20 founding monthly members get their first month free. Annual: $79.99 upfront, no free-month offer.</p>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">THE STARTING LINEUP</p>
+                        <p class="text-xs sm:text-sm text-bone">Twenty guys. The original roster. Where Mansfield Athletic Club began. First base monthly invoice free; Captain is extra. Annual plans excluded.</p>
                         <p class="text-[11px] text-ash">Monthly members can enter eligible promo codes at checkout when no automatic founding discount applies.</p>
                         <p id="checkoutError" role="alert" hidden style="color:#fca5a5;"></p>
                         <button type="button" onclick="startMembershipCheckout()" id="checkoutBtn" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs sm:text-sm py-3.5 rounded-sm transition cursor-pointer">
@@ -925,6 +940,7 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         name, phone, email, dob, quiz, competitions: tagsList,
+                        clubCaptain: document.getElementById('clubCaptain').checked,
                         billingPeriod: document.querySelector('input[name="billingPeriod"]:checked').value,
                         requestId: rosterRequestId,
                         termsAccepted: document.getElementById('termsCheck').checked,

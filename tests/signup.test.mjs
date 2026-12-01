@@ -248,14 +248,14 @@ test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MOD
   assert.match(join, /Monthly members can enter eligible promo codes/);
 });
 
-test('terms v5: flat 14-day refund; founding offer is first month free', async () => {
+test('terms v6: flat 14-day refund; founding offer is first month free', async () => {
   const { TERMS_VERSION } = await import('../lib/signup-handler.mjs');
-  assert.equal(TERMS_VERSION, '2026-12-01-v5');
+  assert.equal(TERMS_VERSION, '2026-12-01-v6');
   for (const f of ['join.html', 'terms.html']) {
     const h = await readFile(new URL(`../${f}`, import.meta.url), 'utf8');
     assert.match(h, /You have 14 days from your initial purchase to try us/);
     assert.doesNotMatch(h, /next billing cycle based on|two months free|2 months free/i);
   }
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
-  assert.match(join, /First 20 founding monthly members get their first month free\./);
+  assert.match(join, /THE STARTING LINEUP/);
 });
