@@ -117,3 +117,18 @@ test('spot limit: blank means no limit, whole numbers 2 to 200 only', () => {
   assert.equal(validateEvent({ ...good, capacity: '16' }, now).value.capacity, 16);
   for (const bad of ['1', '201', '2.5', 'abc', '-4']) assert.equal(validateEvent({ ...good, capacity: bad }, now).ok, false, bad);
 });
+
+import { settleRoles } from '../lib/events-core.mjs';
+test('settleRoles fills players, then subs, then waitlist, and promotes on a cancel', () => {
+  const rows = [{ id: 1, role: 'player' }, { id: 2, role: 'player' }, { id: 3, role: 'sub' }, { id: 4, role: 'wait' }, { id: 5, role: 'wait' }];
+  assert.deepEqual(settleRoles(rows, 2, 1), []);
+  // a player cancels: the sub moves up and the first waitlisted member becomes the sub
+  assert.deepEqual(settleRoles(rows.filter(r => r.id !== 1), 2, 1), [[3, 'player'], [4, 'sub']]);
+  assert.deepEqual(settleRoles([{ id: 1, role: 'player' }, { id: 2, role: 'player' }], 1, 0), [[2, 'wait']]);
+  assert.deepEqual(settleRoles([{ id: 1, role: 'wait' }], null, null), [[1, 'player']]);
+});
+test('validateEvent checks sub spots', () => {
+  assert.equal(validateEvent({ ...good, subSpots: '2' }, now).value.subSpots, 2);
+  assert.equal(validateEvent(good, now).value.subSpots, null);
+  assert.equal(validateEvent({ ...good, subSpots: '50' }, now).ok, false);
+});

@@ -1,5 +1,5 @@
-:root{--void:#08080A;--card:#111114;--edge:#232329;--bone:#F4F4F6;--ash:#9A9AA3;--gold:#D9A441;--soft:#C9C9D1;--blue:#4DA3FF;--ph:#1b1b20;--phb:#3a3a42;--errc:#ff8a80;--okc:#8fe3a3;--note:#16161a;--dangerb:#7a3b37;color-scheme:dark}
-:root[data-theme="light"]{--void:#F3F1EA;--card:#FFFFFF;--edge:#CFCBC0;--bone:#15151A;--ash:#53535C;--gold:#8A5C00;--soft:#3B3B44;--blue:#0B57B0;--ph:#E7E4DB;--phb:#B9B5A9;--errc:#B3261E;--okc:#1B6E34;--note:#EFEBDD;--dangerb:#B3261E;color-scheme:light}
+:root{--void:#08080A;--card:#111114;--edge:#232329;--bone:#F4F4F6;--ash:#BDBDC6;--line:#6B6B76;--gold:#D9A441;--soft:#C9C9D1;--blue:#4DA3FF;--ph:#1b1b20;--phb:#3a3a42;--errc:#ff8a80;--okc:#8fe3a3;--note:#16161a;--dangerb:#7a3b37;color-scheme:dark}
+:root[data-theme="light"]{--void:#F3F1EA;--card:#FFFFFF;--edge:#CFCBC0;--bone:#15151A;--ash:#45454E;--line:#7E7A6E;--gold:#6B4700;--soft:#3B3B44;--blue:#0B57B0;--ph:#E7E4DB;--phb:#B9B5A9;--errc:#9C1B14;--okc:#14572A;--note:#EFEBDD;--dangerb:#B3261E;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--void);color:var(--bone);font-family:Inter,Helvetica,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
 header{padding:18px 20px;border-bottom:1px solid var(--edge);display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -171,3 +171,34 @@ main:focus{outline:none}
 .toastbox .toast{position:static;transform:none}
 header a.nav{white-space:nowrap}
 @media(max-width:480px){header{padding:14px 16px}header a.brand{letter-spacing:.08em;font-size:14px}.themebtn{padding:6px 10px;font-size:11px;white-space:nowrap}.hright{gap:10px}}
+
+.monthtoggle{margin-top:10px}
+.monthcal{border:1px solid var(--edge);background:var(--void);padding:12px;margin-top:10px}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.mdow{font-size:12px;color:var(--ash);padding:4px 0}
+.mday{position:relative;padding:0;height:44px;background:transparent;color:var(--bone);border:1px solid transparent;font-family:Inter,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none}
+.mday.today{border-color:var(--ash)}
+.mday.has::after{content:"";position:absolute;bottom:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--gold)}
+.mday.sel{background:var(--gold);color:var(--void)}
+.mday.sel.has::after{background:var(--void)}
+.mlegend{margin:10px 0 0}
+.laterhead{margin-top:26px}
+.dayhead.small{font-size:13px;margin:14px 0 0}
+
+.st.sub{color:var(--gold);border-color:var(--gold)}
+
+/* Legibility pass: heavier weights, text contrast 7:1 or better, visible control borders (3:1+) */
+body{font-weight:500;font-size:16px;line-height:1.5}
+.sub,.sub2,.count,.dlabel,.notes,label,p,li,dd,dt{font-weight:500}
+.sub2,.count,.dlabel{font-size:14px}
+h1,h2,h3,.ttl,.dtitle,.st,.badge,.tag,.tile dd,.streak,.time,.dayhead,.sport,.mdow{font-weight:600}
+button,button.ghost,.day,.mday,.tabbar button,.tabbar a{font-weight:700}
+.st,.badge,.tag{font-size:12px}
+input,select,textarea,button.ghost,button.sched,.monthcal,.tag,.mday.today,.themebtn,.stickybar{border-color:var(--line)}
+.st.full{border-color:var(--ash);color:var(--ash)}
+
+.callout{border:1px solid var(--gold);background:var(--card);padding:16px;margin-top:26px}
+.callout .subhead{margin:0 0 6px;color:var(--gold)}
+.callout button{margin-top:6px}
+.callout .confirmrow button{margin-right:10px}

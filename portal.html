@@ -141,6 +141,7 @@
       <label>Nearby parks and trailheads</label>
       <div class="count" id="placeNote">Loading the map…</div>
       <div class="places" id="placeList"></div>
+      <label for="subSpots">Sub spots (optional)</label><input id="subSpots" type="number" inputmode="numeric" min="1" max="20" placeholder="Alternates who step in if someone does not show.">
       <label for="spots">Spots (optional)</label><input id="spots" type="number" inputmode="numeric" min="2" max="200" placeholder="Max players. Leave blank for no limit.">
       <label for="notes">Notes (optional)</label><textarea id="notes" maxlength="500" placeholder="e.g. Wear a red shirt so we can find you."></textarea>
       <button class="full" type="submit">Schedule pickup</button>
@@ -229,8 +230,16 @@
   const dayTitle = k => ymd(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const clock = d => new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ });
   const spotsLeft = ev => ev.capacity ? Math.max(ev.capacity - ev.going, 0) : null;
-  const spotsText = ev => { const n = spotsLeft(ev); return n === null ? 'Open to all' : n === 0 ? 'Full' : n + (n === 1 ? ' spot left' : ' spots left'); };
-  let sel = null, weekStart = null, openId = null;
+  const subsLeft = ev => ev.sub_spots ? Math.max(ev.sub_spots - (ev.subs || []).length, 0) : 0;
+  const spotsText = ev => {
+    const n = spotsLeft(ev);
+    if (n === null) return 'Open to all';
+    if (n > 0) return n + (n === 1 ? ' spot left' : ' spots left');
+    const s = subsLeft(ev);
+    return s ? 'Full · ' + s + (s === 1 ? ' sub spot open' : ' sub spots open') : 'Full · waitlist open';
+  };
+  const roleLabel = r => r === 'sub' ? 'Sub' : r === 'wait' ? 'Waitlist' : 'Going';
+  let sel = null, weekStart = null, openId = null, monthOpen = false, monthKey = null;
 
   function toast(text) {
     let box = document.getElementById('toastbox');
@@ -242,8 +251,8 @@
   async function reserve(ev, want) {
     const r = await api('/api/events?action=rsvp', { e: ev.id, going: want });
     if (r.ok) {
-      ev.me = r.body.me; ev.going = r.body.going; ev.attendees = r.body.attendees; ev.people = r.body.people;
-      toast(ev.me ? "You're in. See you there." : 'Spot released.');
+      ev.me = r.body.me; ev.my_role = r.body.myRole; ev.going = r.body.going; ev.attendees = r.body.attendees; ev.people = r.body.people; ev.subs = r.body.subs; ev.waitlist = r.body.waitlist;
+      toast(!ev.me ? 'Spot released.' : ev.my_role === 'sub' ? "You're a sub. If someone drops, you move up." : ev.my_role === 'wait' ? "You're on the waitlist. We'll move you up if a spot opens." : "You're in. See you there.");
     } else {
       toast(r.body.message || 'Could not save your RSVP.');
       if (r.status === 409) { const f = await api('/api/events?action=members'); if (f.ok) state.events = f.body.events || state.events; }
@@ -253,9 +262,8 @@
 
   function actionButton(ev) {
     const left = spotsLeft(ev);
-    if (ev.me) { const b = el('button', { type: 'button', class: 'ghost', text: 'Cancel reservation' }); b.onclick = () => { b.disabled = true; reserve(ev, false); }; return b; }
-    if (left === 0) return el('button', { type: 'button', class: 'ghost', disabled: '', text: 'Full' });
-    const b = el('button', { type: 'button', text: 'Reserve' }); b.onclick = () => { b.disabled = true; reserve(ev, true); }; return b;
+    if (ev.me) { const b = el('button', { type: 'button', class: 'ghost', text: ev.my_role === 'wait' ? 'Leave waitlist' : ev.my_role === 'sub' ? 'Cancel sub spot' : 'Cancel reservation' }); b.onclick = () => { b.disabled = true; reserve(ev, false); }; return b; }
+    const b = el('button', { type: 'button', text: left === 0 ? (subsLeft(ev) ? 'Join as sub' : 'Join waitlist') : 'Reserve' }); b.onclick = () => { b.disabled = true; reserve(ev, true); }; return b;
   }
 
   function faces(ev, max) {
@@ -268,7 +276,7 @@
 
   function schedCard(ev) {
     const left = spotsLeft(ev);
-    const status = ev.me ? ['Going', 'going'] : left === 0 ? ['Full', 'full'] : ['Available', 'avail'];
+    const status = ev.me ? [roleLabel(ev.my_role), ev.my_role === 'player' || !ev.my_role ? 'going' : 'sub'] : left === 0 ? [subsLeft(ev) ? 'Sub spots' : 'Waitlist', 'full'] : ['Available', 'avail'];
     const card = el('button', { type: 'button', class: 'sched' });
     card.appendChild(el('div', { class: 'toprow' }, [el('span', { class: 'time', text: clock(ev.starts_at) }), el('span', { class: 'st ' + status[1], text: status[0] })]));
     card.appendChild(el('div', { class: 'ttl', text: ev.sport }));
@@ -288,6 +296,12 @@
     const attendees = el('div', { class: 'attendees' });
     if (!(ev.people || []).length) attendees.appendChild(el('p', { class: 'sub', text: 'No one yet. Be the first.' }));
     (ev.people || []).forEach(pp => attendees.appendChild(el('div', { class: 'att' }, [personAvatar(pp, 40), el('span', { text: pp.name + (pp.captain ? ' (Captain)' : '') })])));
+    const extra = (title, list, ranked) => {
+      if (!(list || []).length) return el('span');
+      const g = el('div', { class: 'attendees' });
+      list.forEach((pp, n) => g.appendChild(el('div', { class: 'att' }, [personAvatar(pp, 40), el('span', { text: (ranked ? (n + 1) + '. ' : '') + pp.name })])));
+      return el('div', { class: 'drow' }, [el('div', { class: 'dlabel', text: title }), g]);
+    };
     const bar = el('div', { class: 'stickybar' }, [actionButton(ev)]);
     return el('div', { class: 'detail' }, [
       back,
@@ -297,7 +311,10 @@
       row('Where', el('div', {}, [el('div', { text: ev.location_name }), el('a', { href: `https://www.google.com/maps/search/?api=1&query=${ev.lat},${ev.lng}`, target: '_blank', rel: 'noopener', text: 'Open map' })])),
       ev.notes ? row('Details', el('div', { class: 'notes', text: ev.notes })) : el('span'),
       row('Spots', el('div', { text: ev.going + ' going · ' + spotsText(ev) + (ev.capacity ? ' (limit ' + ev.capacity + ')' : '') })),
+      ev.sub_spots ? row('Subs', el('div', { text: 'Alternates who step in if someone does not show. ' + (ev.subs || []).length + ' of ' + ev.sub_spots + ' sub spots taken.' })) : el('span'),
       el('div', { class: 'drow' }, [el('div', { class: 'dlabel', text: 'Attendees' }), attendees]),
+      extra('Subs', ev.subs, false),
+      extra('Waitlist', ev.waitlist, true),
       bar,
     ]);
   }
@@ -305,7 +322,7 @@
   function renderSchedule() {
     const box = $('events'); box.textContent = '';
     const evs = state.events || [];
-    if (!evs.length) { box.appendChild(el('p', { class: 'sub', text: "No pickups scheduled yet. You'll get an email when one is posted." })); return; }
+    if (!evs.length) { box.appendChild(el('p', { class: 'sub', text: "No pickups scheduled yet. You'll get an email when one is posted." })); const c0 = captainCallout(); if (c0) box.appendChild(c0); return; }
     if (openId) { const ev = evs.find(x => x.id === openId); if (ev) { box.appendChild(detailView(ev)); return; } openId = null; }
     const byDay = {}; evs.forEach(e => (byDay[dayKey(e.starts_at)] = byDay[dayKey(e.starts_at)] || []).push(e));
     const days = Object.keys(byDay).sort(), today = dayKey(new Date());
@@ -326,6 +343,10 @@
       strip.appendChild(d);
     }
     box.appendChild(el('div', { class: 'weekbar' }, [prev, strip, next]));
+    const toggle = el('button', { type: 'button', class: 'ghost small monthtoggle', 'aria-expanded': String(monthOpen), 'aria-controls': 'monthcal', text: monthOpen ? 'Hide calendar' : 'Show full calendar' });
+    toggle.onclick = () => { monthOpen = !monthOpen; monthKey = sel.slice(0, 7); renderSchedule(); const t = document.querySelector('.monthtoggle'); if (t) t.focus(); };
+    box.appendChild(toggle);
+    if (monthOpen) box.appendChild(monthCalendar(byDay, today));
     box.appendChild(el('div', { class: 'dayhead', text: dayTitle(sel) }));
     const list = byDay[sel] || [];
     if (!list.length) {
@@ -334,6 +355,72 @@
       box.appendChild(msg);
       if (nextDay) { const b = el('button', { type: 'button', class: 'ghost', text: 'Jump to ' + dayTitle(nextDay) }); b.onclick = () => { sel = nextDay; weekStart = weekStartOf(nextDay); renderSchedule(); }; box.appendChild(b); }
     } else list.forEach(ev => box.appendChild(schedCard(ev)));
+    // Later this week; if nothing else this week, the next few pickups after this day.
+    const weekEnd = addDays(weekStartOf(sel), 6);
+    const laterWeek = evs.filter(e => dayKey(e.starts_at) > sel && dayKey(e.starts_at) <= weekEnd);
+    const later = laterWeek.length ? laterWeek : evs.filter(e => dayKey(e.starts_at) > sel).slice(0, 3);
+    if (later.length) {
+      box.appendChild(el('h3', { class: 'subhead laterhead', text: laterWeek.length ? 'Later this week' : 'Coming up' }));
+      let lastDay = '';
+      later.forEach(ev => {
+        const k = dayKey(ev.starts_at);
+        if (k !== lastDay) { lastDay = k; box.appendChild(el('div', { class: 'dayhead small', text: dayTitle(k) })); }
+        box.appendChild(schedCard(ev));
+      });
+    }
+    const cc = captainCallout(); if (cc) box.appendChild(cc);
+  }
+
+  // Host your own pickups: members who are not Captains can add Captain in one tap (charged today, renews with membership).
+  function captainCallout() {
+    if (!state || state.captain) return null;
+    const annual = state.profile && state.profile.billingPeriod === 'annual';
+    const price = annual ? '$84 a year' : '$7 a month', today = annual ? '$84.00' : '$7.00';
+    const box = el('section', { class: 'callout', 'aria-labelledby': 'cc-h' });
+    const head = el('h3', { id: 'cc-h', class: 'subhead', text: 'Host your own pickups' });
+    const body = el('p', { class: 'sub', text: 'Pick the sport, the park and the time. Club Captains create their own games for the roster. ' + price + ', added to your membership.' });
+    const go = el('button', { type: 'button', text: 'Become a Captain' });
+    const msg = el('p', { class: 'count', role: 'status', 'aria-live': 'polite' });
+    const confirm = el('div', { class: 'confirmrow', hidden: '' });
+    const yes = el('button', { type: 'button', text: 'Charge ' + today + ' and add Captain' });
+    const no = el('button', { type: 'button', class: 'ghost', text: 'Not now' });
+    confirm.append(el('p', { class: 'sub', text: "You'll be charged " + today + ' today on the card you already use. Then ' + price + ' is added to each renewal, with no change to your billing date. You can manage or cancel your membership any time in Account.' }), yes, no);
+    go.onclick = () => { go.hidden = true; confirm.hidden = false; yes.focus(); };
+    no.onclick = () => { confirm.hidden = true; go.hidden = false; go.focus(); msg.textContent = ''; };
+    yes.onclick = async () => {
+      yes.disabled = no.disabled = true; msg.textContent = 'Working on it. Please do not close this page.';
+      const r = await api('/api/account?action=captain-upgrade', { confirm: true });
+      if (r.ok) { msg.textContent = "You're a Captain. Loading your tools."; toast("You're a Captain now."); location.hash = '#schedule'; setTimeout(() => location.reload(), 900); return; }
+      msg.textContent = r.body.message || 'Could not add Captain. You were not charged.';
+      yes.disabled = no.disabled = false;
+    };
+    box.append(head, body, go, confirm, msg);
+    return box;
+  }
+
+  // Full month calendar: a dot marks days with pickups, so you can see ahead without paging week by week.
+  function monthCalendar(byDay, today) {
+    const first = monthKey + '-01';
+    const startOffset = ymd(first).getUTCDay();
+    const lastDate = new Date(Date.UTC(Number(monthKey.slice(0, 4)), Number(monthKey.slice(5, 7)), 0)).getUTCDate();
+    const title = ymd(first).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const shift = n => { const d = ymd(first); d.setUTCMonth(d.getUTCMonth() + n); monthKey = d.toISOString().slice(0, 7); renderSchedule(); const t = document.querySelector('.monthtoggle'); if (t) t.focus(); };
+    const prev = el('button', { type: 'button', class: 'ghost wknav', 'aria-label': 'Previous month', text: '‹' });
+    const next = el('button', { type: 'button', class: 'ghost wknav', 'aria-label': 'Next month', text: '›' });
+    prev.onclick = () => shift(-1); next.onclick = () => shift(1);
+    const grid = el('div', { class: 'mgrid', role: 'group', 'aria-label': title });
+    DOW.forEach(d => grid.appendChild(el('span', { class: 'mdow', 'aria-hidden': 'true', text: d })));
+    for (let i = 0; i < startOffset; i++) grid.appendChild(el('span'));
+    for (let n = 1; n <= lastDate; n++) {
+      const k = monthKey + '-' + String(n).padStart(2, '0'), cnt = (byDay[k] || []).length;
+      const b = el('button', { type: 'button', class: 'mday' + (cnt ? ' has' : '') + (k === sel ? ' sel' : '') + (k === today ? ' today' : ''), 'aria-pressed': String(k === sel),
+        'aria-label': dayTitle(k) + (cnt ? ', ' + cnt + (cnt > 1 ? ' pickups' : ' pickup') : ', no pickups'), text: String(n) });
+      b.onclick = () => { sel = k; weekStart = weekStartOf(k); renderSchedule(); };
+      grid.appendChild(b);
+    }
+    return el('div', { class: 'monthcal', id: 'monthcal' }, [
+      el('div', { class: 'mhead' }, [prev, el('strong', { 'aria-live': 'polite', text: title }), next]),
+      grid, el('p', { class: 'count mlegend', text: 'A gold dot marks a day with a pickup.' })]);
   }
 
   let state = null, hashHandled = false;
@@ -390,11 +477,13 @@
     if (!r.ok) { panel.dataset.loaded = ''; panel.appendChild(el('p', { class: 'count', text: r.body.message || 'Could not load the roster.' })); return; }
     const people = r.body.roster;
     if (!people.length) { panel.appendChild(el('p', { class: 'count', text: 'No RSVPs yet.' })); return; }
+    const players = people.filter(p => p.role === 'player' || !p.role);
     const summary = el('div', { class: 'count rosterhead' });
     const grid = el('div', { class: 'roster' });
-    const refreshSummary = () => { summary.textContent = people.length + ' going · ' + people.filter(p => p.checkedIn).length + ' checked in'; };
+    const refreshSummary = () => { summary.textContent = players.length + ' going · ' + people.filter(p => p.role === 'sub').length + ' subs · ' + people.filter(p => p.role === 'wait').length + ' waitlist · ' + people.filter(p => p.checkedIn).length + ' checked in'; };
     people.forEach(p => {
-      const box = el('input', { type: 'checkbox', 'aria-label': 'Check in ' + p.name }); box.checked = p.checkedIn;
+      const tag = p.role === 'sub' ? ' (sub)' : p.role === 'wait' ? ' (waitlist)' : '';
+      const box = el('input', { type: 'checkbox', 'aria-label': 'Check in ' + p.name + tag }); box.checked = p.checkedIn;
       box.onchange = async () => {
         const want = box.checked; box.disabled = true;
         const res = await api('/api/events?action=checkin', { id: m.id, memberId: p.memberId, checked: want });
@@ -402,7 +491,7 @@
         if (res.ok) { p.checkedIn = want; } else { box.checked = !want; say('createMsg', res.body.message || 'Could not save check-in.'); }
         lab.classList.toggle('in', p.checkedIn); refreshSummary();
       };
-      const lab = el('label', { class: 'rosteritem' + (p.checkedIn ? ' in' : '') }, [box, personAvatar(p, 32), el('span', { text: p.name })]);
+      const lab = el('label', { class: 'rosteritem' + (p.checkedIn ? ' in' : '') }, [box, personAvatar(p, 32), el('span', { text: p.name + tag })]);
       grid.appendChild(lab);
     });
     refreshSummary(); panel.append(summary, grid);
@@ -765,7 +854,7 @@
     const when = cal.value();
     if (!when) return say('createMsg', 'Pick a date and a start time.');
     const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
-    const r = await api('/api/events?action=create', { sport: $('sport').value, startsAt: when.toISOString(), locationName: $('locName').value, lat: pin.lat, lng: pin.lng, notes: $('notes').value, capacity: $('spots').value });
+    const r = await api('/api/events?action=create', { sport: $('sport').value, startsAt: when.toISOString(), locationName: $('locName').value, lat: pin.lat, lng: pin.lng, notes: $('notes').value, capacity: $('spots').value, subSpots: $('subSpots').value });
     b.disabled = false;
     if (r.ok) {
       say('createMsg', r.body.eventStatus === 'approved' ? 'Posted! Members are being notified.' : 'Submitted for review. Members are notified once it\'s approved.', true);
