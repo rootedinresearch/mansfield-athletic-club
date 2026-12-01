@@ -24,7 +24,7 @@ export async function setupStripeSandbox(env = process.env, fetchImpl = fetch) {
   }
   let coupon = await stripe(`coupons/${encodeURIComponent(plans.coupon)}`);
   if (coupon.status === 404 || coupon.data?.error?.code === 'resource_missing') {
-    coupon = await stripe('coupons', { id: plans.coupon, name: 'Founding monthly members: first month free',
+    coupon = await stripe('coupons', { id: plans.coupon, name: 'Founding monthly: first month free',
       percent_off: '100', duration: 'once', max_redemptions: '20' });
   }
   if (!coupon.ok || coupon.data.livemode !== false || coupon.data.percent_off !== 100 || coupon.data.duration !== 'once' || coupon.data.max_redemptions !== 20) {
