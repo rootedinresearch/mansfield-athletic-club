@@ -1,0 +1,90 @@
+# Launch status: START HERE
+
+Living handoff for Mansfield Athletic Club (76063). Any agent or person picking this project up should read this file first, do the next unchecked item, and update this file in the same PR as the work.
+
+**Goal:** first real sale (a paid Stripe subscription invoice greater than $0).
+**Last updated:** 2026-12-01 (sandbox webhook repointed; Vercel bypass key created).
+**Real payments:** OFF. `LIVE_PAYMENTS_ENABLED` is not set. Do not turn it on without the owner's explicit approval.
+
+## Where things live
+
+| Thing | Value |
+| --- | --- |
+| Repo | `rootedinresearch/mansfield-athletic-club` (default branch `main`) |
+| Hosting | Vercel project `mansfield-athletic-club`, team `greghladik-9753s-projects`, id `prj_agaZbyx8mlytviFkolzh64OKFKjB` |
+| Database | Neon Postgres (`roster_signups` is the roster source of truth; filter `environment = 'production'`) |
+| Email | AgentMail inbox `mansfield-athletic-club-76063@agentmail.to` |
+| Stripe live | `acct_1UhgxU2d7IaqsvTi` (Mansfield Athletic Club). Webhook `we_1Uhhl32d7IaqsvTiLky84inE` |
+| Stripe sandbox | `acct_1UhXtuGixHxSNN9B` ("citron-engine"). Webhook `we_1Uhi3cGixHxSNN9BBzJ6oVpn` |
+| Do not touch | Garden Cheat Codes Stripe accounts (separate project, set up later on the owner's instruction) |
+
+Detail: [payments-handoff.md](payments-handoff.md) (live catalog IDs, sandbox evidence), [captain-accounts.md](captain-accounts.md), [pickup-events.md](pickup-events.md).
+
+## What is built and merged to `main`
+
+- Landing page, quiz, signup (`/join`), Stripe Checkout (monthly/annual, Captain add-on, Starting Lineup coupon).
+- Entitlement follows live Stripe subscription state (active/trialing only), not just a completed Checkout Session.
+- Webhook handles `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated`, `customer.subscription.deleted` (live and sandbox endpoints both have all four).
+- Captain accounts: auto-invite after payment, login, password reset, billing-synced access.
+- Pickup events: Captains post, owner approves via emailed `/review?token=` link, members RSVP ("I'm in"), paid-member-only counts, anti-flood limits, daily/weekly digests via Vercel cron.
+- Event scheduler: calendar date picker, 15-minute steps, 5 AM to 11 PM Central. Member Login link on the home page.
+- Live switch is code-complete and gated: live key is used only when `VERCEL_ENV=production` AND `LIVE_PAYMENTS_ENABLED=1` AND `LIVE_STRIPE_SECRET_KEY` is a live key.
+
+## Task list to first sale (do in order)
+
+Legend: **[OWNER]** needs dashboard access or a decision only the owner can make. **[AGENT]** a coding agent can do it.
+
+### A. Finish sandbox verification
+- [ ] **[OWNER]** Run one full sandbox flow on the Preview deployment: signup, test card `4242 4242 4242 4242`, confirmation page. Then confirm: `[TEST]` owner alert email arrives (check spam), Captain create-account email arrives (if Captain selected), post an event as a Captain, approve it from the review email, RSVP as a member.
+- [ ] **[AGENT]** After the owner's test, read Vercel runtime logs (one read) to confirm the Stripe webhook POST returned 200 on the current sandbox webhook, and read the Neon row to confirm `payment_status = 'paid'`.
+- [ ] **[OWNER]** Cancel the test subscription in the sandbox; test-cancel one to confirm `customer.subscription.deleted` revokes access.
+- [ ] **[OWNER]** Confirm Production env vars exist: `OWNER_ALERT_EMAIL` and `CRON_SECRET` are confirmed present (Production and Preview). Still to check: `EVENT_LINK_SECRET`, `SITE_URL`.
+
+### B. Pre-live hardening
+- [ ] **[AGENT]** Bot protection / rate limiting on `/api/signup` before any ad spend (currently basic validation only).
+- [ ] **[AGENT]** Review refund and failed-renewal handling (`invoice.payment_failed`, refunds). Cancellations are handled; the rest is not.
+- [ ] **[OWNER]** Verify the Production `STRIPE_WEBHOOK_SECRET` is the signing secret of the LIVE webhook `we_1Uhhl32d7IaqsvTiLky84inE` (and Preview's is the sandbox one). Presence is confirmed; correctness is not.
+- [ ] **[AGENT]** Re-verify the live account identity (`acct_1UhgxU2d7IaqsvTi`) and live Price IDs/coupon before the switch.
+
+### C. Go live
+- [ ] **[OWNER]** Explicit go-ahead to enable real charges.
+- [ ] **[OWNER]** In Vercel set `LIVE_PAYMENTS_ENABLED=1` for **Production only**, then redeploy Production once.
+- [ ] **[AGENT]** Inspect the live checkout (billing mode live, prices, coupon scope) without charging.
+- [ ] **[OWNER]** Make one real signup yourself and confirm: webhook delivered to the live endpoint, roster row, owner alert (no `[TEST]` tag), welcome email.
+
+### D. First sale and traffic
+- [ ] **Know this:** the Starting Lineup offer (first 20 members, base monthly) is a $0.00 first invoice by design. The first revenue is any of: a Captain add-on ($7 first invoice), an annual plan ($79.99), a non-Lineup monthly ($7.99), or month two of a Lineup member. Track the first invoice greater than $0 in the live Stripe Dashboard.
+- [ ] **[OWNER]** Facebook ads to `https://<production-domain>/?utm_source=facebook&utm_campaign=launch_76063` (ad creative and ad account are outside this repo).
+- [ ] **[OWNER]** Monitor the roster (Neon) and owner alert emails.
+
+### E. Cleanup and later
+- [ ] **[OWNER]** Remove sandbox test rows (campaign `mac-sandbox-20261201-0332` and any later test rows) when convenient.
+- [ ] **[OWNER]** After sandbox testing is done, revoke the Vercel "Protection Bypass for Automation" key (project Settings > Deployment Protection) and delete the sandbox webhook's bypass URL.
+- [ ] **[OWNER]** Delete the extra empty Stripe sandboxes (`acct_1Uhee1Q3bIdfbaRc`, `acct_1Uhe7yS2Iv09z808`, `acct_1UhcxRGgKYEq5Lgm`) ONLY after Garden Cheat Codes is set up and working. First check no Vercel integration is wired to them. Agents cannot delete Stripe accounts.
+- [ ] **[AGENT]** Nice to have: owner view of RSVPs and pending events, edit posted events.
+
+## Standing rules
+
+1. No real payments, live-mode writes, or deleting resources without explicit owner approval.
+2. Never print or commit secrets (Stripe keys, webhook signing secrets, bypass keys, `DATABASE_URL`). Env var values are never read; only names are checked.
+3. The owner merges PRs unless he says otherwise.
+4. Run `node --check` on every changed `api/` and `lib/` file and `node --test tests/*.test.mjs` before pushing.
+5. Garden Cheat Codes accounts are off limits until instructed.
+
+## Vercel cost rules (owner is on on-demand billing)
+
+- Every push to any branch builds a preview; every merge to `main` builds production. Batch work into few commits and PRs.
+- **Docs-only changes:** put `[skip ci]` in the commit message AND the PR title so Vercel skips the build (the merge commit carries the PR title).
+- Do not redeploy, promote, or create deployments unless needed. Prefer reads (deployments, runtime logs) over writes.
+- The sandbox webhook points at one existing Preview deployment (`mansfield-athletic-club-ei12c9m2x-...vercel.app`) to avoid extra builds. If that deployment is removed or the webhook code changes, repoint it to a current Preview deployment whose Preview env has the sandbox signing secret.
+- The `staging` branch exists but has no build of its own while it matches `main`.
+
+## Git workflow notes
+
+- `gh pr create` is blocked in the agent environment; use `gh api repos/rootedinresearch/mansfield-athletic-club/pulls`.
+- Push new branches with `-u`. The clone's fetch refspec must be `+refs/heads/*:refs/remotes/origin/*`.
+- Commit messages end with the attribution lines the session provides.
+
+## How to update this file
+
+When you finish an item: tick it, add the date and one line of evidence (log line, row id, PR number), update **Last updated**, and include the change in your PR. If a new task appears, add it in the right section. Keep this file short; put long evidence in `payments-handoff.md`.

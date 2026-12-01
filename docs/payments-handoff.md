@@ -84,6 +84,8 @@ Owner saved `STRIPE_WEBHOOK_SECRET` separately for Production (live destination)
 
 ## Remaining activation checklist
 
+> Superseded: the current, maintained task list is [LAUNCH-STATUS.md](LAUNCH-STATUS.md). This section is kept for history.
+
 1. Independently confirm the owner's completed sandbox subscription, corresponding Neon row and email delivery. Clean up that test subscription when finished.
 2. Verify live Stripe account identity again before any switch. Leave Garden Cheat Codes untouched.
 3. ~~Configure application credential selection~~ **Code done (live-switch PR):** the app uses the live key only when `VERCEL_ENV=production` AND `LIVE_PAYMENTS_ENABLED=1` AND `LIVE_STRIPE_SECRET_KEY` is a live key. Otherwise it stays on sandbox (Preview never uses live; a live key in `STRIPE_SECRET_KEY` outside enabled Production is refused). In live mode the live Price IDs, Captain lookup keys and coupon are hardcoded (env overrides ignored), and each checkout verifies the price is live-mode with the right amount/product and that the coupon is 100%-once and restricted to the base product (monthly-only is enforced by never attaching it to annual). **Real charges stay OFF until the owner sets `LIVE_PAYMENTS_ENABLED=1` in Production (step 6).**

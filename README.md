@@ -1,5 +1,7 @@
 # Mansfield Athletic Club (76063) — Vercel + GitHub Deployment Package
 
+**START HERE:** [docs/LAUNCH-STATUS.md](docs/LAUNCH-STATUS.md) is the living task list to the first sale. Read it first and update it as you work.
+
 **Current operational status:** see [Payments handoff and go-live checklist](docs/payments-handoff.md) (December 1, 2026), including sandbox test results, verified webhook delivery, live catalog IDs, and branch merge audit. Real payments remain unactivated.
 
 **Captain accounts:** see [docs/captain-accounts.md](docs/captain-accounts.md) for the login flow and owner-only manual steps.
