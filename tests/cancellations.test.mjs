@@ -41,18 +41,20 @@ test('owner cancel email shows reason, comment, test tag and tally; escapes html
 test('owner is alerted once; a lost claim sends nothing', async () => {
   const sent = [];
   const member = { full_name: 'Al', email: 'a@b.c', billing_period: 'annual', club_captain: false, environment: 'production', reason: null, source: 'stripe', access_ends: null };
-  const sql = fakeSql([[/SET owner_notified_at = now\(\)/, [{ member_id: 1 }]], [/FROM membership_cancellations c JOIN roster_signups/, [member]], [/GROUP BY 1/, []]]);
+  const sql = fakeSql([[/owner_notified_at = now\(\)/, [{ member_id: 1 }]], [/FROM membership_cancellations c JOIN roster_signups/, [member]], [/GROUP BY 1/, []]]);
   assert.equal((await notifyOwnerOfCancel(sql, 5, env, mailFetch(sent))).sent, true);
   assert.equal(sent.length, 1); assert.deepEqual(sent[0].body.to, ['owner@example.org']);
-  const lost = fakeSql([[/SET owner_notified_at = now\(\)/, []]]);
+  const lost = fakeSql([[/owner_notified_at = now\(\)/, []]]);
   assert.equal((await notifyOwnerOfCancel(lost, 5, env, mailFetch(sent))).sent, false);
   assert.equal(sent.length, 1);
+  const claimQ = sql.log.find(l => /SET owner_notified_at = now\(\)/.test(l.q)).q;
+  assert.match(claimQ, /interval '24 hours'/, 'per-member throttle');
 });
 
 test('Stripe-side cancel emails the member and the owner once; portal-recorded cancel sends nothing', async () => {
   const sent = [];
   const sql = fakeSql([[/INSERT INTO membership_cancellations/, [{ id: 9 }]], [/SELECT full_name, email FROM roster_signups/, [{ full_name: 'Bo Lee', email: 'bo@real.org' }]],
-    [/SET owner_notified_at = now\(\)/, [{ member_id: 1 }]], [/FROM membership_cancellations c JOIN roster_signups/, [{ full_name: 'Bo Lee', email: 'bo@real.org', billing_period: 'monthly', environment: 'production', source: 'stripe' }]]]);
+    [/owner_notified_at = now\(\)/, [{ member_id: 1 }]], [/FROM membership_cancellations c JOIN roster_signups/, [{ full_name: 'Bo Lee', email: 'bo@real.org', billing_period: 'monthly', environment: 'production', source: 'stripe' }]]]);
   await handleStripeCancel(sql, 1, { accessEnds: '2026-12-31T00:00:00Z' }, env, mailFetch(sent));
   const tos = sent.map(s => JSON.stringify(s.body.to));
   assert.ok(tos.some(t => t.includes('bo@real.org')), 'member confirmation');
