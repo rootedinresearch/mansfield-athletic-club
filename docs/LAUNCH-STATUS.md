@@ -44,7 +44,7 @@ Detail: [payments-handoff.md](payments-handoff.md) (live catalog IDs, sandbox ev
   - **Cancel reasons and alerts** (`lib/cancellations.mjs`, table `membership_cancellations`): the portal cancel opens a panel with an optional reason list (12 choices incl. "Prefer not to say") and comment. Every cancellation emails the member a confirmation AND emails the owner (`OWNER_ALERT_EMAIL`, `[TEST]` tag outside production, with a running tally of reasons). Cancellations that start in Stripe (dashboard, ended subscription) are caught by the webhook and send the same two emails once. One open row per member prevents duplicates; owner alerts are limited to one per member per 24 hours. If either email fails for a Stripe-side cancellation, the webhook answers 500 so Stripe redelivers and only the unsent email is retried (`owner_notified_at`, `member_notified_at`). Tally query: `SELECT COALESCE(c.reason,'no_answer') reason, COUNT(*) FROM membership_cancellations c JOIN roster_signups r ON r.id=c.member_id WHERE r.environment='production' GROUP BY 1 ORDER BY 2 DESC;`
   - The cancel reasons list uses scoped radio styling (`#cancelPanel` in `assets/portal.css`); the global `input{width:100%}` rule had stretched the radios.
   - **Terms v7** (`TERMS_VERSION 2026-12-01-v7`): cancel in the member portal at least 7 days before renewal (email fallback). The 7 days is policy text only; the portal does not block a later cancel (Stripe simply stops the next renewal if it has not been charged yet).
-  - **Privacy policy** at `/privacy`, linked from every footer and set as the Billing Portal `privacy_policy_url`. Plain-language draft: have counsel review Terms and Privacy before ads.
+  - **Privacy policy** at `/privacy`, linked from every footer and set as the Billing Portal `privacy_policy_url`. Counsel review of Terms and Privacy completed (owner confirmed 2026-12-01).
   - Schema added by `vercel-build`: `membership_cancellations` (+ unique open-row index), `roster_signups.cancel_at_period_end`, `roster_signups.current_period_end`, `captain_tokens.new_email`.
 
 ## Task list to first sale (do in order)
@@ -62,7 +62,7 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 
 ### B. Pre-live hardening
 - [ ] **[OWNER]** Re-test member billing on the PR preview: view billing and history, click Update card (opens Stripe's page; test card 4242 4242 4242 4242), cancel a test member and confirm the date, removal from later sessions and the email, press Keep my membership, and change an email address end to end.
-- [x] **[OWNER]** Terms and /cancel page updated to portal cancellation (Terms v7, 2026-12-01). Owner to confirm the wording and have counsel review Terms and Privacy.
+- [x] **[OWNER]** Terms and /cancel page updated to portal cancellation (Terms v7, 2026-12-01). Owner confirmed the wording; counsel review completed (2026-12-01).
 - [ ] **[OWNER]** Re-test cancel (now on `main`/Production sandbox flow or a Preview of `main`): open the reasons panel, cancel a test member, confirm the member email and the `[TEST]` owner email with the reason.
 - [ ] **[AGENT]** Live Billing Portal: before go-live, confirm the live account accepts the portal configuration (it now sends the terms and `/privacy` URLs).
 - [ ] **[AGENT]** Bot protection / rate limiting on `/api/signup` before any ad spend (currently basic validation only).
@@ -112,4 +112,5 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 ## How to update this file
 
 When you finish an item: tick it, add the date and one line of evidence (log line, row id, PR number), update **Last updated**, and include the change in your PR. If a new task appears, add it in the right section. Keep this file short; put long evidence in `payments-handoff.md`.
+- [x] **[OWNER]** Sandbox cancel test completed (owner confirmed 2026-12-01): member cancel email and [TEST] owner email both received.
 - [ ] **[OWNER]** Bot protection on `/api/signup` (hidden honeypot field, 3s minimum fill time, 8 attempts per hour per hashed IP). The rate limit needs the new `signup_attempts` table: run `node scripts/setup-services.mjs` against the production database after merge (until then the limiter fails open and the honeypot and timing checks still work).

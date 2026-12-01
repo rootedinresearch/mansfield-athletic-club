@@ -940,6 +940,7 @@
 
         const urlParams = new URLSearchParams(window.location.search);
         const utmSource = urlParams.get('utm_source') || '';
+        if (utmSource) { try { sessionStorage.setItem('mac_utm_source', utmSource); } catch (e) {} }
         const isFacebookTraffic = utmSource.toLowerCase() === 'facebook' || utmSource.toLowerCase() === 'fb';
 
         function loadAdStats() {
@@ -1244,6 +1245,20 @@
             document.getElementById('rosterConfirmationContainer').classList.remove('hidden');
         }
 
+        // Ad tracking: fires once per paid checkout, only after the server confirms payment.
+        // GA4 "purchase" (transaction_id = Stripe session) plus Meta "Purchase" if a Meta Pixel is installed.
+        function trackPaidSignup(sessionId) {
+            if (!sessionId) return;
+            const key = 'mac_tracked_' + sessionId;
+            try { if (localStorage.getItem(key)) return; } catch (e) {}
+            const params = { transaction_id: sessionId, currency: 'USD', items: [{ item_id: 'founding-membership', item_name: 'Mansfield Athletic Club Membership' }] };
+            const src = urlParams.get('utm_source') || (function () { try { return sessionStorage.getItem('mac_utm_source') || ''; } catch (e) { return ''; } })();
+            if (src) params.campaign_source = src;
+            try { if (typeof gtag === 'function') gtag('event', 'purchase', params); } catch (e) {}
+            try { if (typeof fbq === 'function') fbq('track', 'Purchase', { currency: 'USD' }, { eventID: sessionId }); } catch (e) {}
+            try { localStorage.setItem(key, '1'); } catch (e) {}
+        }
+
         // Stripe returns here: ?checkout=success&session_id=cs_... or ?checkout=cancel
         async function handleCheckoutReturn() {
             const state = urlParams.get('checkout');
@@ -1275,6 +1290,7 @@
                 } catch (e) {}
                 showRosterConfirmation({ firstName: data.firstName || pending.firstName, email: data.email || pending.email, qualified: true,
                     paid, checkout: !paid, message: paid ? '' : 'We could not confirm your payment yet. Refresh in a moment, or tap Start Membership to retry.' });
+                if (paid) { trackPaidSignup(sessionId); }
                 if (paid) { try { sessionStorage.removeItem('mac_pending_signup'); } catch (e) {} }
                 const section = document.getElementById('roster');
                 if (section && section.scrollIntoView) section.scrollIntoView();
