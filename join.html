@@ -884,7 +884,7 @@
             quizAnswerTimer = setTimeout(() => {
                 if (quizIndex < inputs.length - 1) { quizIndex += 1; renderQuiz(1); return; }
                 quizAnswerPending = false;
-                showQuizResult();
+                showQuizResult(); saveDraft();
             }, 220);
         }
 
@@ -916,10 +916,63 @@
             renderQuiz();
         }
 
+        // ---- Keep progress while the member is away at Stripe checkout ----
+        // The quiz answers and contact details are kept in this tab only (sessionStorage) so coming back from Stripe
+        // (Back button or the cancel link) lands on the filled-in form, not a restarted quiz. Cleared on a paid signup.
+        const DRAFT_KEY = 'mac_signup_draft';
+        const DRAFT_FIELDS = ['fullName', 'mobileNumber', 'emailAddress', 'dateOfBirth'];
+        function saveDraft() {
+            try {
+                const quiz = QUIZ_INPUTS().map(i => i.value);
+                const contact = !document.getElementById('contactStep').hidden;
+                if (!contact && !quiz.every(v => v === 'yes')) { sessionStorage.removeItem(DRAFT_KEY); return; }
+                const f = {};
+                DRAFT_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) f[id] = el.value; });
+                const period = document.querySelector('input[name="billingPeriod"]:checked');
+                sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ quiz, contact, f, sms: document.getElementById('smsConsent').checked,
+                    sports: Array.from(selectedSportTags), period: period ? period.value : 'monthly',
+                    captain: document.getElementById('clubCaptain').checked, terms: document.getElementById('termsCheck').checked }));
+            } catch (e) {}
+        }
+        function clearDraft() { try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+        function restoreDraft() {
+            let d = null;
+            try { d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
+            if (!d || !Array.isArray(d.quiz)) return false;
+            const inputs = QUIZ_INPUTS();
+            if (d.quiz.length !== inputs.length || !d.quiz.every(v => v === 'yes')) return false;
+            inputs.forEach((el, n) => { el.value = d.quiz[n]; });
+            document.querySelectorAll('[data-dot]').forEach(dot => { dot.classList.add('is-done'); dot.classList.remove('is-current'); });
+            document.getElementById('quizStage').hidden = true;
+            if (d.contact) {
+                document.getElementById('contactStep').hidden = false;
+                document.getElementById('quizCard').classList.add('hidden');
+            } else {
+                document.getElementById('quizPass').hidden = false;
+                document.getElementById('quizCounter').textContent = 'Qualified';
+            }
+            DRAFT_FIELDS.forEach(id => { const el = document.getElementById(id); if (el && d.f && typeof d.f[id] === 'string') el.value = d.f[id]; });
+            document.getElementById('smsConsent').checked = d.sms === true;
+            document.getElementById('clubCaptain').checked = d.captain === true;
+            document.getElementById('termsCheck').checked = d.terms === true;
+            const radio = document.querySelector('input[name="billingPeriod"][value="' + (d.period === 'annual' ? 'annual' : 'monthly') + '"]');
+            if (radio) radio.checked = true;
+            if (Array.isArray(d.sports)) {
+                const want = new Set(d.sports);
+                document.querySelectorAll('#sportTagsContainer .sport-tag').forEach(btn => {
+                    if (want.has(btn.getAttribute('data-tag')) !== selectedSportTags.has(btn.getAttribute('data-tag'))) toggleSportTag(btn);
+                });
+            }
+            // Same request id as the submit that went to Stripe, so submitting again does not create a second roster row.
+            try { const pend = JSON.parse(sessionStorage.getItem('mac_pending_signup') || '{}'); if (pend.requestId) rosterRequestId = pend.requestId; } catch (e) {}
+            return true;
+        }
+
         function continueToContact() {
             if (!quizQualified()) return;
             trackEvent('contact_step_start');
             document.getElementById('contactStep').hidden = false;
+            saveDraft();
             document.getElementById('quizPass').hidden = true;
             document.getElementById('quizCard').classList.add('hidden');
             const first = document.getElementById('fullName');
@@ -927,7 +980,11 @@
         }
 
         if (typeof document !== 'undefined' && document.addEventListener) {
-            document.addEventListener('DOMContentLoaded', () => { if (document.getElementById('quizStage')) renderQuiz(); });
+            document.addEventListener('DOMContentLoaded', () => {
+                if (document.getElementById('quizStage')) { renderQuiz(); restoreDraft(); }
+                const rf = document.getElementById('rosterForm');
+                if (rf) { rf.addEventListener('input', saveDraft); rf.addEventListener('change', saveDraft); rf.addEventListener('click', e => { if (e.target.closest && e.target.closest('.sport-tag')) saveDraft(); }); }
+            });
             document.addEventListener('keydown', e => {
                 const stage = document.getElementById('quizStage');
                 if (!stage || stage.hidden || document.getElementById('quizCard').classList.contains('hidden')) return;
@@ -1146,7 +1203,7 @@
                 showRosterConfirmation({ firstName: data.firstName || pending.firstName, email: data.email || pending.email, qualified: true,
                     paid, captain: paid && data.clubCaptain === true, checkout: !paid, message: paid ? '' : 'We could not confirm your payment yet. Refresh in a moment, or tap Start Membership to retry.' });
                 if (paid) { trackPaidSignup(sessionId); }
-                if (paid) { try { sessionStorage.removeItem('mac_pending_signup'); } catch (e) {} }
+                if (paid) { try { sessionStorage.removeItem('mac_pending_signup'); } catch (e) {} clearDraft(); }
                 const section = document.getElementById('roster');
                 if (section && section.scrollIntoView) section.scrollIntoView();
             }
