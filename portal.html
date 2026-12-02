@@ -692,6 +692,8 @@
     if (t === 'home') loadHome();
   }
   document.querySelectorAll('#tabbar button').forEach(b => { b.onclick = () => showTab(b.dataset.go); });
+  // Signed in: the club name returns to Home inside the account, never out to the public site and its quiz.
+  document.querySelector('header .brand').addEventListener('click', e => { if (!$('portal').hidden) { e.preventDefault(); showTab('home'); } });
 
   function meter(done, goal, label) {
     const segs = el('div', { class: 'segs', role: 'img', 'aria-label': label + ': ' + done + ' of ' + goal });
