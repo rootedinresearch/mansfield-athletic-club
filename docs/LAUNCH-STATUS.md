@@ -91,6 +91,7 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 
 ### F. Post-live list (after launch, owner's call)
 - [ ] **[AGENT]** Game day notification: on the day of a pickup, notify members who RSVP'd (email first; text only for members who opted in to SMS). Include time, place, Captain, and their role (player, sub or waitlist). Decide timing (for example the morning of, plus a reminder 2 hours before) and a quiet-hours rule when building it. Also notify a member when a cancel moves them up from sub or waitlist.
+- [ ] **[AGENT]** Badge proof upload: members upload their mile screenshot in their portal. In /admin the owner sees a review queue, taps a thumbnail to view it full size in the same screen, then approves (awards the Badass Badge) or rejects, and moves to the next. Needs private image storage and a pending/approved/rejected status; the list will grow, so add search and a pending filter.
 - [ ] **[AGENT]** Social: per-game chat first, then a simple member feed in our own database (Neon), so there is no new server or subscription. If the club outgrows it, evaluate HumHub or Discourse with single sign-on. Cheapest alternative with no build: a "Club chat" link to a private Discord or GroupMe.
 
 ## Standing rules
