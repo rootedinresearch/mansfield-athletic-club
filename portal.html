@@ -141,8 +141,12 @@
       <label>Nearby parks and trailheads</label>
       <div class="count" id="placeNote">Loading the map…</div>
       <div class="places" id="placeList"></div>
-      <label for="subSpots">Sub spots (optional)</label><input id="subSpots" type="number" inputmode="numeric" min="1" max="20" placeholder="Alternates who step in if someone does not show.">
-      <label for="spots">Spots (optional)</label><input id="spots" type="number" inputmode="numeric" min="2" max="200" placeholder="Max players. Leave blank for no limit.">
+      <label for="spots">How many players are you looking for?</label>
+      <div class="stepper" data-step="spots"><button type="button" class="ghost" aria-label="Fewer players">&minus;</button><input id="spots" type="number" inputmode="numeric" min="2" max="200" placeholder="No limit"><button type="button" class="ghost" aria-label="More players">+</button></div>
+      <p class="hint" id="spotsHint">Optional. Leave blank for no limit.</p>
+      <label for="subSpots">How many subs do you want on the sideline?</label>
+      <div class="stepper" data-step="subSpots"><button type="button" class="ghost" aria-label="Fewer sub spots">&minus;</button><input id="subSpots" type="number" inputmode="numeric" min="1" max="20" placeholder="None"><button type="button" class="ghost" aria-label="More sub spots">+</button></div>
+      <p class="hint" id="subHint">Alternates who step in if someone does not show.</p>
       <label for="notes">Notes (optional)</label><textarea id="notes" maxlength="500" placeholder="e.g. Wear a red shirt so we can find you."></textarea>
       <button class="full" type="submit">Schedule pickup</button>
       <div id="createMsg" class="msg" role="status" aria-live="polite"></div>
@@ -752,6 +756,15 @@
     const hh = location.hash;
     showTab(/^#ev-\d+$/.test(hh) || hh === '#schedule' ? 'schedule' : hh === '#account' ? 'account' : hh === '#captain' && state.captain ? 'captain' : 'home', true);
   }
+
+  // + and - steppers for roster and sub spots. Blank is allowed: no limit for roster spots, none for subs.
+  document.querySelectorAll('.stepper').forEach(w => {
+    const input = w.querySelector('input'), [minus, plus] = w.querySelectorAll('button');
+    const lo = Number(input.min), hi = Number(input.max);
+    const set = n => { input.value = n === null ? '' : String(n); input.dispatchEvent(new Event('input', { bubbles: true })); };
+    plus.onclick = () => { const v = input.value === '' ? null : Number(input.value); set(v === null ? lo : Math.min(v + 1, hi)); };
+    minus.onclick = () => { const v = input.value === '' ? null : Number(input.value); set(v === null || v <= lo ? null : v - 1); };
+  });
 
   $('pref').onchange = async () => {
     const r = await api('/api/events?action=prefs', { pref: $('pref').value });
