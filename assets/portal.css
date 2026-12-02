@@ -206,6 +206,7 @@ input,select,textarea,button.ghost,button.sched,.monthcal,.tag,.mday.today,.them
 .tabbar.four{grid-template-columns:repeat(4,1fr)}
 .tabbar.four button{letter-spacing:.08em;padding:16px 4px}
 
+.needcap{margin:6px 0 0;padding:6px 10px;border-left:4px solid var(--gold);background:var(--note);color:var(--bone);font-weight:600;font-size:.9rem}
 /* Readable placeholders and hints, spot steppers */
 ::placeholder{color:var(--ash);opacity:1}
 textarea,input,select{color:var(--bone)}

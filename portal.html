@@ -285,6 +285,7 @@
     card.appendChild(el('div', { class: 'toprow' }, [el('span', { class: 'time', text: clock(ev.starts_at) }), el('span', { class: 'st ' + status[1], text: status[0] })]));
     card.appendChild(el('div', { class: 'ttl', text: ev.sport }));
     card.appendChild(el('div', { class: 'sub2', text: ev.location_name }));
+    if (ev.needs_captain) card.appendChild(el('div', { class: 'needcap', text: 'Needs a Captain. The host stepped down.' }));
     card.appendChild(el('div', { class: 'botrow' }, [
       el('span', { class: 'capt' }, ev.captainPerson ? [personAvatar(ev.captainPerson, 24), el('span', { text: ev.captain })] : []),
       el('span', { class: 'cap' }, [faces(ev, 4), el('span', { text: ev.going + ' going · ' + spotsText(ev) })]),
@@ -311,6 +312,7 @@
       back,
       el('div', { class: 'sport', text: ev.sport }),
       el('h3', { class: 'dtitle', text: fmt(ev.starts_at) }),
+      ev.needs_captain ? el('p', { class: 'needcap', text: 'This game needs a Captain. The host stepped down. It stays on the calendar, and your spot is kept. A Captain can pick it up by hosting a game of their own.' }) : el('span'),
       row('Captain', el('div', { class: 'capt big' }, ev.captainPerson ? [personAvatar(ev.captainPerson, 40), el('span', { text: ev.captain })] : [el('span', { text: ev.captain || '' })])),
       row('Where', el('div', {}, [el('div', { text: ev.location_name }), el('a', { href: `https://www.google.com/maps/search/?api=1&query=${ev.lat},${ev.lng}`, target: '_blank', rel: 'noopener', text: 'Open map' })])),
       ev.notes ? row('Details', el('div', { class: 'notes', text: ev.notes })) : el('span'),
@@ -550,12 +552,12 @@
   function openGiveUpPanel() {
     const old = document.getElementById('giveUpPanel'); if (old) { old.remove(); return; }
     const panel = el('div', { id: 'giveUpPanel', style: 'margin-top:14px;padding-top:14px;border-top:1px solid var(--edge)' });
-    panel.appendChild(el('p', { class: 'sub', text: 'You stay a member. Captain ends now and is removed from your renewals. Games you host are cancelled and the people who signed up are emailed. The current Captain charge is not refunded. Want to leave the club entirely? Use "Cancel entire membership" instead.' }));
+    panel.appendChild(el('p', { class: 'sub', text: 'You stay a member. Captain ends now and is removed from your renewals. Games you host stay on the calendar and show "Needs a Captain". The current Captain charge is not refunded. Want to leave the club entirely? Use "Cancel entire membership" instead.' }));
     const row = el('div', { class: 'row' });
     row.appendChild(el('button', { type: 'button', class: 'ghost danger', text: 'Yes, give up Captain', onclick: async e => {
       e.target.disabled = true;
       const x = await api('/api/account?action=captain-give-up', { confirm: true });
-      if (x.ok) { say('billMsg', 'Captain removed. You are still a member.' + (x.body.cancelledGames ? ' ' + x.body.cancelledGames + ' hosted game' + (x.body.cancelledGames === 1 ? '' : 's') + ' cancelled.' : ''), true); setTimeout(() => location.reload(), 1200); }
+      if (x.ok) { say('billMsg', 'Captain removed. You are still a member.' + (x.body.gamesNeedingCaptain ? ' ' + x.body.gamesNeedingCaptain + ' hosted game' + (x.body.gamesNeedingCaptain === 1 ? '' : 's') + ' now show as needing a Captain.' : ''), true); setTimeout(() => location.reload(), 1200); }
       else { e.target.disabled = false; say('billMsg', x.body.message || 'Could not give up Captain.'); }
     } }));
     row.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Keep Captain', onclick: () => panel.remove() }));
