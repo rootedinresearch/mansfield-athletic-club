@@ -22,6 +22,15 @@
   <div id="list"></div>
   <div id="pmsg" class="msg" role="status" aria-live="polite"></div>
 </div>
+<div class="card" id="demoPanel" hidden>
+  <h1>Demo events</h1>
+  <p class="sub">Adds six sample games over the coming week, hosted by the Captain you name. Each is marked [DEMO] in its notes. No emails are sent. Remove them when the demo is over.</p>
+  <label for="demoEmail">Captain's email</label>
+  <input id="demoEmail" type="email" autocomplete="off" placeholder="captain@example.com">
+  <button class="full" id="demoLoad" type="button">Load demo events</button>
+  <button class="full ghost" id="demoRemove" type="button" style="margin-top:8px">Remove demo events</button>
+  <div id="demoMsg" class="msg" role="status" aria-live="polite"></div>
+</div>
 </div></main>
 <script src="/assets/avatar.js"></script>
 <script>
@@ -58,10 +67,18 @@
   }
   function load() {
     return api('admin-members').then(function (r) {
-      if (!r.ok) { $('panel').hidden = true; $('signin').hidden = false; $('out').hidden = true; return; }
-      all = r.body.members; $('signin').hidden = true; $('panel').hidden = false; $('out').hidden = false; render();
+      if (!r.ok) { $('panel').hidden = true; $('demoPanel').hidden = true; $('signin').hidden = false; $('out').hidden = true; return; }
+      all = r.body.members; $('signin').hidden = true; $('panel').hidden = false; $('demoPanel').hidden = false; $('out').hidden = false; render();
     });
   }
+  $('demoLoad').onclick = function () {
+    $('demoLoad').disabled = true;
+    api('admin-demo-load', { email: $('demoEmail').value }).then(function (r) { $('demoLoad').disabled = false; say('demoMsg', r.ok ? r.body.added + ' demo events added.' : (r.body.message || 'Could not add.'), r.ok); });
+  };
+  $('demoRemove').onclick = function () {
+    if (!confirm('Remove all demo events and their RSVPs?')) return;
+    api('admin-demo-remove', {}).then(function (r) { say('demoMsg', r.ok ? r.body.removed + ' demo events removed.' : (r.body.message || 'Could not remove.'), r.ok); });
+  };
   $('q').oninput = render;
   $('sendLink').onclick = function () {
     $('sendLink').disabled = true;

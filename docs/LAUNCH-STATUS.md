@@ -144,3 +144,7 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Account > Membership & Billing now has "Give up Captain" (keeps the membership) next to "Cancel entire membership". Captain ends immediately: the Captain price is removed from the subscription with no proration or refund, hosted future games are cancelled and attendees emailed.
 - Upgrade call-out wording: button "Make me a Captain"; blurb ends "You can give up your Captain status at any point in your Account."
 - Decision to confirm with Greg: Captain ends now (simple) versus at the end of the paid period (needs a Stripe subscription schedule).
+
+## Demo events (owner admin)
+- `/admin` has a "Demo events" card: loads six sample games over the coming week for a Captain you name, each marked `[DEMO]` in the notes, no emails sent. "Remove demo events" deletes them and their RSVPs.
+- **Before launch:** tap "Remove demo events". Pins and place names are approximate; check them before showing anyone.
