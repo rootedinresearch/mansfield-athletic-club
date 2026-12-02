@@ -4,7 +4,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/portal.css"></head><body>
-<header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" href="/portal">Member portal</a></header>
+<header><a class="brand" href="/portal#schedule"><i></i>Mansfield Athletic Club</a><a class="nav" href="/portal#schedule">My schedule</a></header>
 <main><div class="wrap narrow"><div class="card">
 <h1>Pickup RSVP</h1>
 <div id="body"><p class="sub">Loading…</p></div>
@@ -33,7 +33,7 @@
       el('div', { class: 'where', text: ev.location_name + ' · ' }, [el('a', { href: `https://www.google.com/maps/search/?api=1&query=${ev.lat},${ev.lng}`, target: '_blank', rel: 'noopener', text: 'Open map' })]),
       ev.notes ? el('div', { class: 'notes', text: ev.notes }) : el('span'),
       el('div', { class: 'count', style: 'margin-top:12px', text: ev.going > 0 ? ev.going + ' going' : 'Be the first' }),
-    ]), btn);
+    ]), btn, el('a', { href: '/portal#schedule', style: 'display:block;margin-top:16px;text-align:center;color:var(--gold);font-weight:700;padding:12px 0', text: 'Back to my schedule' }));
   }
   fetch('/api/events?action=rsvp-get&' + qs, { credentials: 'same-origin' }).then(async r => {
     const j = await r.json().catch(() => ({}));
