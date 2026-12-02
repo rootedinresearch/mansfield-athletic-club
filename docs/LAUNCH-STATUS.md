@@ -79,7 +79,7 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 - [x] **[OWNER]** Make one real signup yourself and confirm: webhook delivered to the live endpoint, roster row, owner alert (no `[TEST]` tag), welcome email.
 
 ### D. First sale and traffic
-- [ ] **[OWNER] Tomorrow:** In GA4 (Admin > Data display > Events) mark `purchase` as a key event; it was not selectable on Dec 2, likely because GA4 needs time after the first live purchase to process it. `sign_up` and `begin_checkout` are listed. Then set up the Meta Pixel conversion for purchases if a Pixel ID exists.
+- [ ] **[OWNER] Tomorrow:** In GA4 (Admin > Data display > Events) mark `purchase` as a key event; it was not selectable on Dec 2, likely because GA4 needs time after the first live purchase to process it. `sign_up` and `begin_checkout` are already marked as key events (done Dec 2). Then set up the Meta Pixel conversion for purchases if a Pixel ID exists.
 - [ ] **Know this:** the Starting Lineup offer (first 20 members, base monthly) is a $0.00 first invoice by design. The first revenue is any of: a Captain add-on ($7 first invoice), an annual plan ($79.99), a non-Lineup monthly ($7.99), or month two of a Lineup member. Track the first invoice greater than $0 in the live Stripe Dashboard.
 - [ ] **[OWNER]** Facebook ads to `https://<production-domain>/?utm_source=facebook&utm_campaign=launch_76063` (ad creative and ad account are outside this repo).
 - [ ] **[OWNER]** Monitor the roster (Neon) and owner alert emails.
