@@ -17,7 +17,7 @@ function fakeStripe({ subscription = sub(), payStatus = 'paid', payOk = true } =
     if (path.startsWith('prices?')) return j({ data: [captainPrice] });
     if (path === 'invoices') return j({ id: 'in_1' });
     if (path === 'invoiceitems') return j({ id: 'ii_1' });
-    if (path.endsWith('/finalize_invoice')) return j({ id: 'in_1', status: 'open' });
+    if (path.endsWith('/finalize')) return j({ id: 'in_1', status: 'open' });
     if (path.endsWith('/pay')) return j({ status: payStatus }, payOk);
     if (path.endsWith('/void')) return j({ status: 'void' });
     if (path === 'subscription_items') return j({ id: 'si_1' });
