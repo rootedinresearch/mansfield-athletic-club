@@ -290,13 +290,13 @@
       el('span', { class: 'capt' }, ev.captainPerson ? [personAvatar(ev.captainPerson, 24), el('span', { text: ev.captain })] : []),
       el('span', { class: 'cap' }, [faces(ev, 4), el('span', { text: ev.going + ' going · ' + spotsText(ev) })]),
     ]));
-    card.onclick = () => { openId = ev.id; refreshEvents(); window.scrollTo({ top: 0 }); const t = document.querySelector('.dtitle'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } };
+    card.onclick = () => { openId = ev.id; try { history.pushState({ ev: ev.id }, '', '#ev-' + ev.id); } catch (e) {} refreshEvents(); window.scrollTo({ top: 0 }); const t = document.querySelector('.dtitle'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } };
     return card;
   }
 
   function detailView(ev) {
     const back = el('button', { type: 'button', class: 'back', 'aria-label': 'Back to schedule', text: '← Schedule' });
-    back.onclick = () => { openId = null; refreshEvents(); const h = document.querySelector('.dayhead'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } };
+    back.onclick = () => { if (history.state && history.state.ev) { history.back(); return; } openId = null; try { history.replaceState(null, '', '#schedule'); } catch (e) {} refreshEvents(); const h = document.querySelector('.dayhead'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } };
     const row = (label, kid) => el('div', { class: 'drow' }, [el('div', { class: 'dlabel', text: label }), kid]);
     const attendees = el('div', { class: 'attendees' });
     if (!(ev.people || []).length) attendees.appendChild(el('p', { class: 'sub', text: 'No one yet. Be the first.' }));
@@ -681,17 +681,31 @@
 
   // ---- Bottom tabs and Home ----
   let curTab = 'home';
-  function showTab(t, keepScroll) {
+  function showTab(t, keepScroll, noHash) {
     curTab = t;
+    if (t !== 'schedule') openId = null;
     document.querySelectorAll('#portal [data-tab]').forEach(n => n.classList.toggle('tabhide', n.dataset.tab !== t));
     document.querySelectorAll('#tabbar button').forEach(b => { const on = b.dataset.go === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    try { history.replaceState(null, '', '#' + t); } catch (e) {}
+    if (!noHash) { try { history.replaceState(null, '', '#' + t); } catch (e) {} }
     const names = { home: 'Home', schedule: 'Schedule', captain: 'Captain', account: 'Account' };
     document.title = names[t] + ' | Mansfield Athletic Club';
     if (!keepScroll) { window.scrollTo(0, 0); const h = document.querySelector('#portal [data-tab="' + t + '"]:not(.tabhide) :is(h1,h2)'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
     if (t === 'home') loadHome();
   }
-  document.querySelectorAll('#tabbar button').forEach(b => { b.onclick = () => showTab(b.dataset.go); });
+  document.querySelectorAll('#tabbar button').forEach(b => { b.onclick = () => {
+    // Tapping Schedule while a game is open returns to the list.
+    if (b.dataset.go === 'schedule' && openId) { openId = null; try { history.replaceState(null, '', '#schedule'); } catch (e) {} refreshEvents(); window.scrollTo(0, 0); return; }
+    showTab(b.dataset.go);
+  }; });
+  // Phone back (arrow or left swipe) steps back one screen: game -> schedule list -> previous tab.
+  window.addEventListener('popstate', () => {
+    if ($('portal').hidden) return;
+    const hh = location.hash, m = /^#ev-(\d+)$/.exec(hh);
+    const ev = m && (state.events || []).find(x => String(x.id) === m[1]);
+    if (ev) { openId = ev.id; sel = dayKey(ev.starts_at); weekStart = weekStartOf(sel); showTab('schedule', true, true); refreshEvents(); window.scrollTo(0, 0); return; }
+    const t = hh === '#schedule' ? 'schedule' : hh === '#account' ? 'account' : hh === '#captain' && state.captain ? 'captain' : 'home';
+    openId = null; showTab(t, true, true); refreshEvents(); window.scrollTo(0, 0);
+  });
   // Signed in: the club name returns to Home inside the account, never out to the public site and its quiz.
   document.querySelector('header .brand').addEventListener('click', e => { if (!$('portal').hidden) { e.preventDefault(); showTab('home'); } });
 
@@ -720,7 +734,7 @@
       const b = el('button', { type: 'button', class: 'sched' }, [
         el('div', { class: 'toprow' }, [el('span', { class: 'time', text: fmt(n.starts_at) }), el('span', { class: 'st going', text: 'Going' })]),
         el('div', { class: 'ttl', text: n.sport }), el('div', { class: 'sub2', text: n.location_name })]);
-      b.onclick = () => { openId = n.id; sel = dayKey(n.starts_at); weekStart = weekStartOf(sel); showTab('schedule'); refreshEvents(); };
+      b.onclick = () => { openId = n.id; sel = dayKey(n.starts_at); weekStart = weekStartOf(sel); showTab('schedule'); try { history.pushState({ ev: n.id }, '', '#ev-' + n.id); } catch (e) {} refreshEvents(); };
       nx.appendChild(b);
     } else {
       nx.appendChild(el('p', { class: 'sub', text: 'Nothing reserved yet.' }));
