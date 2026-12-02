@@ -31,6 +31,14 @@
   <button class="full ghost" id="demoRemove" type="button" style="margin-top:8px">Remove demo events</button>
   <div id="demoMsg" class="msg" role="status" aria-live="polite"></div>
 </div>
+<div class="card" id="clearPanel" hidden>
+  <h1>Clear test members</h1>
+  <p class="sub">Before launch only. Deletes every member except the ID numbers you keep (shown as #number in the list), along with their Captain accounts, games and RSVPs. This cannot be undone.</p>
+  <label for="keepIds">Member ID(s) to keep, comma separated</label>
+  <input id="keepIds" inputmode="numeric" autocomplete="off" value="30">
+  <button class="full ghost" id="clearTest" type="button">Delete all other members</button>
+  <div id="clearMsg" class="msg" role="status" aria-live="polite"></div>
+</div>
 </div></main>
 <script src="/assets/avatar.js"></script>
 <script>
@@ -51,7 +59,7 @@
       row.appendChild(MacAvatar.make({ src: '', name: m.name, captain: m.captain, badass: m.badass, size: 44 }));
       var who = document.createElement('div'); who.className = 'who';
       var nm = document.createElement('strong'); nm.textContent = m.name; who.appendChild(nm);
-      var sm = document.createElement('small'); sm.textContent = m.email + ' · joined ' + new Date(m.joined).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); who.appendChild(sm);
+      var sm = document.createElement('small'); sm.textContent = '#' + m.id + ' · ' + m.email + ' · joined ' + new Date(m.joined).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); who.appendChild(sm);
       row.appendChild(who);
       var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = m.badass ? 'Remove badge' : 'Award badge'; if (m.badass) btn.className = 'ghost';
       btn.onclick = function () {
@@ -67,8 +75,8 @@
   }
   function load() {
     return api('admin-members').then(function (r) {
-      if (!r.ok) { $('panel').hidden = true; $('demoPanel').hidden = true; $('signin').hidden = false; $('out').hidden = true; return; }
-      all = r.body.members; $('signin').hidden = true; $('panel').hidden = false; $('demoPanel').hidden = false; $('out').hidden = false; render();
+      if (!r.ok) { $('panel').hidden = true; $('demoPanel').hidden = true; $('clearPanel').hidden = true; $('signin').hidden = false; $('out').hidden = true; return; }
+      all = r.body.members; $('signin').hidden = true; $('panel').hidden = false; $('demoPanel').hidden = false; $('clearPanel').hidden = false; $('out').hidden = false; render();
     });
   }
   $('demoLoad').onclick = function () {
@@ -78,6 +86,17 @@
   $('demoRemove').onclick = function () {
     if (!confirm('Remove all demo events and their RSVPs?')) return;
     api('admin-demo-remove', {}).then(function (r) { say('demoMsg', r.ok ? r.body.removed + ' demo events removed.' : (r.body.message || 'Could not remove.'), r.ok); });
+  };
+  $('clearTest').onclick = function () {
+    var keep = $('keepIds').value.split(',').map(function (x) { return parseInt(x, 10); }).filter(function (x) { return x > 0; });
+    api('admin-clear-test', { keep: keep }).then(function (r) {
+      if (!r.ok) { say('clearMsg', r.body.message || 'Could not check.'); return; }
+      if (!confirm('Keep ' + r.body.keeping.join(', ') + ' and permanently delete ' + r.body.willDelete + ' other member(s)?')) return;
+      api('admin-clear-test', { keep: keep, confirm: true }).then(function (r2) {
+        say('clearMsg', r2.ok ? r2.body.deleted + ' members deleted.' : (r2.body.message || 'Could not delete.'), r2.ok);
+        if (r2.ok) load();
+      });
+    });
   };
   $('q').oninput = render;
   $('sendLink').onclick = function () {
