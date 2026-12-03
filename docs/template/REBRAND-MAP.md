@@ -17,6 +17,8 @@ Naming trap: the table and routes called `captain_accounts`, `captain-login` and
 | `portal.html`, `assets/portal.css`, `assets/theme.js` | Keep. Retheme through CSS variables only. Remove tabs for dropped modules (Schedule, Captain). |
 | `admin.html` | Keep member list, Clear test members. Replace or drop the Badge card and the Demo events card. |
 | `cancel.html` | Rewrite copy. |
+| `robots.txt`, `sitemap.xml` | Replace the domain (`mansfield-athletic-club.vercel.app`). Keep the Disallow lines for `/admin`, `/portal`, `/api/`. Add new public pages to the sitemap. |
+| `index.html` `<head>` | Replace the `google-site-verification` meta tag with the new owner's token (Search Console, HTML tag method). |
 
 ## Code
 | File(s) | Action |

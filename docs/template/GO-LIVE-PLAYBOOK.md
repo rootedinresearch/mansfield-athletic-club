@@ -36,6 +36,7 @@ Do the phases in order. **[OWNER]** = only the owner can do it (accounts, dashbo
 ## Phase 5: Analytics and first ads
 - [ ] **[OWNER]** GA4: confirm `sign_up` and `begin_checkout` events and mark them as key events. `purchase` may need a day after the first live purchase before it can be marked.
 - [ ] **[OWNER]** Meta: create the Pixel (use the Chrome prompt in the template docs), verify the domain, create the Facebook Page. **[AGENT]** adds the Pixel base code to the home and join pages; Purchase and Lead events fire from the existing hooks.
+- [ ] **[AGENT]** Search Console: `robots.txt` and `sitemap.xml` ship in the template; replace the domain in both (sitemap lists `/`, `/join`, `/about`, `/contact`). **[OWNER]** at search.google.com/search-console adds a URL-prefix property for the live URL, picks the HTML tag method and pastes the `<meta name="google-site-verification" ...>` line to the agent. **[AGENT]** puts it in `index.html` just before `</head>` (one PR, batched). **[OWNER]** after the deploy: Verify, submit `sitemap.xml`, Request indexing for `/` and `/join`. SEO is a free background effort; ads drive growth.
 - [ ] **[AGENT]** Write three ads (one idea each) in the brief's tone. Every link ends with `?utm_source=facebook&utm_medium=paid&utm_campaign=<slug>&utm_content=<ad>`.
 - [ ] **[OWNER]** Launch: Leads objective, local audience, $10 to $15 a day for 7 days. Check daily for 3 days. After 7 days pause the weakest ad.
 
