@@ -27,3 +27,5 @@ You are building a new membership-subscription website from this repository. It 
 **Talking to the owner:** he is often on a phone or in a voice call. Keep messages short and plain, give one next step at a time, ask in plain words (no tables or widgets for voice), and say who does each step (owner or you).
 
 **Done means:** live checkout tested with one real signup by the owner, test members cleared, demo data removed, analytics events firing, ad link tagged, and `docs/LAUNCH-STATUS.md` shows every item checked or listed as post-launch.
+
+Cost rules: follow docs/template/AGENT-COSTS.md. Script deterministic work, use API or MCP connectors before a browser, batch commits and PRs, read only the lines you need, do not poll, keep decisions in docs/LAUNCH-STATUS.md, and never buy credits, domains or plans without the owner saying yes.
