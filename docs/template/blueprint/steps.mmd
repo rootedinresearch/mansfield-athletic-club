@@ -1,0 +1,18 @@
+%%{init: {"flowchart": {"wrappingWidth": 520, "nodeSpacing": 30, "rankSpacing": 28, "padding": 14}, "themeVariables": {"fontSize": "20px"}}}%%
+flowchart TB
+  classDef owner fill:#D9A441,stroke:#08080A,color:#08080A
+  classDef agent fill:#111114,stroke:#D9A441,color:#F4F1EA
+  classDef hdr fill:#08080A,stroke:#D9A441,color:#D9A441,stroke-width:2px,font-weight:bold
+  classDef both fill:#2a2a30,stroke:#D9A441,color:#F4F1EA,stroke-dasharray:4 3
+  hA["A. SET UP"]:::hdr --> s1["1 OWNER<br/>Fill in SITE-BRIEF"]:::owner --> s2["2 OWNER<br/>Repo from template, Vercel,<br/>Neon, AgentMail"]:::owner --> s3["3 OWNER<br/>Stripe account + sandbox key<br/>into Vercel"]:::owner --> s4["4 OWNER<br/>Ignored Build Step so docs<br/>do not trigger builds"]:::owner
+  hB["B. BUILD"]:::hdr --> s5["5 AGENT<br/>Rebrand PR: copy, colors, quiz,<br/>plans, emails, drop modules"]:::agent --> s6["6 AGENT<br/>Sandbox catalog, tests pass,<br/>pages checked on a phone"]:::agent
+  hC["C. TEST IN SANDBOX"]:::hdr --> s7["7 OWNER<br/>Sandbox webhook, test card,<br/>declined card"]:::owner --> s8["8 OWNER + AGENT<br/>Stripe Back button test,<br/>agent fixes what fails"]:::both
+  hD["D. HARDEN"]:::hdr --> s9["9 AGENT + OWNER<br/>Terms, Privacy, accessibility,<br/>counsel review"]:::both
+  hE["E. GO LIVE"]:::hdr --> s10["10 OWNER<br/>Live products, prices, webhook.<br/>Says: go live"]:::owner --> s11["11 AGENT<br/>Re-reads live setup, read-only"]:::agent --> s12["12 OWNER<br/>LIVE_PAYMENTS_ENABLED=1,<br/>Production only, redeploy"]:::owner --> s13["13 OWNER + AGENT<br/>One real signup, confirm in Stripe,<br/>clear test members"]:::both
+  hF["F. MEASURE AND ADVERTISE"]:::hdr --> s14["14 AGENT<br/>Pixel with Lead and Purchase value,<br/>sitemap, robots"]:::agent --> s15["15 OWNER<br/>GA4 key events, Meta Pixel,<br/>Search Console verify, Test Events"]:::owner --> s16["16 AGENT + OWNER<br/>Copy and images by agent,<br/>campaign built and published in Muse"]:::both --> s17["17 OWNER<br/>Day 3 check, day 7 pause weakest"]:::owner
+
+  s4 --> hB
+  s6 --> hC
+  s8 --> hD
+  s9 --> hE
+  s13 --> hF

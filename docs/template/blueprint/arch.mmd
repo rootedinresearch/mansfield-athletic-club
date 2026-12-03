@@ -1,0 +1,17 @@
+flowchart TB
+  classDef ext fill:#111114,stroke:#D9A441,color:#F4F1EA
+  classDef code fill:#D9A441,stroke:#08080A,color:#08080A
+  classDef data fill:#2a2a30,stroke:#D9A441,color:#F4F1EA
+
+  AD["Facebook / Instagram ad"]:::ext --> PAGES["Public pages<br/>index, join, about<br/>Pixel + Lead event"]:::code
+  PAGES --> API["Signup + checkout api<br/>quiz gate, saved draft"]:::code
+  API --> STRIPE["Stripe Checkout<br/>sandbox, then live"]:::ext
+  STRIPE --> RET["Confirm payment<br/>checkout-status + webhook<br/>Purchase value + eventID"]:::code
+  API --> DB[("Neon Postgres")]:::data
+  RET --> DB
+  RET --> META["Meta Pixel + GA4<br/>Lead, Purchase"]:::ext
+  DB --> MAIL["AgentMail<br/>welcome, alerts,<br/>account setup link"]:::ext
+  MAIL --> PORTAL["Member portal<br/>login, billing, cancel, events"]:::code
+  PORTAL --> DB
+  ADMIN["Owner admin<br/>Members, Leads, tools"]:::code --> DB
+  GH["GitHub PR<br/>owner merges"]:::ext -.deploys.-> VERCEL["Vercel<br/>static pages + 12 serverless functions"]:::ext
