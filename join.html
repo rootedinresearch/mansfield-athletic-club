@@ -1125,6 +1125,8 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 trackEvent('begin_checkout', { currency: 'USD' });
                 // Signup row is already saved (payment_status 'pending'); now collect payment.
                 if (submitBtn) submitBtn.textContent = 'REDIRECTING TO SECURE PAYMENT...';
+                // Brief pause so the Meta Lead beacon is sent before the page leaves for Stripe.
+                await new Promise(r => setTimeout(r, 400));
                 window.location.href = result.checkoutUrl;
                 return;
             }
