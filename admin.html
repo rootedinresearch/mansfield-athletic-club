@@ -8,6 +8,7 @@
 <style>.arow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--edge)}.arow .who{flex:1;min-width:0}.arow .who small{display:block;color:var(--ash);font-size:12px;overflow:hidden;text-overflow:ellipsis}.arow button{padding:8px 12px;font-size:12px}</style></head><body>
 <header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" id="out" href="#" hidden>Log out</a></header>
 <main><div class="wrap">
+<div id="tabs" hidden style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="full" id="tabMembers">Members</button><button type="button" class="full ghost" id="tabLeads">Leads</button></div>
 <div class="card" id="signin" hidden>
   <h1>Owner Admin</h1>
   <p class="sub">We email a one-time login link to the club owner address. It works for 30 minutes.</p>
@@ -21,6 +22,14 @@
   <div class="count" id="count" style="margin-top:8px"></div>
   <div id="list"></div>
   <div id="pmsg" class="msg" role="status" aria-live="polite"></div>
+</div>
+<div class="card" id="leadsPanel" hidden>
+  <h1>Leads (not paid yet)</h1>
+  <p class="sub">Everyone who filled out the join form and has not paid. Email goes out from your own mail app with the founding offer: first 20 on the roster get their first month free.</p>
+  <input id="lq" placeholder="Search by name, email or phone" aria-label="Search leads">
+  <div class="count" id="lcount" style="margin-top:8px"></div>
+  <div id="llist"></div>
+  <div id="lmsg" class="msg" role="status" aria-live="polite"></div>
 </div>
 <div class="card" id="demoPanel" hidden>
   <h1>Demo events</h1>
@@ -73,10 +82,44 @@
       row.appendChild(btn); list.appendChild(row);
     });
   }
+  var leadsAll = [], tab = 'members';
+  function showTab(t) {
+    tab = t; var m = t === 'members';
+    $('panel').hidden = !m; $('demoPanel').hidden = !m; $('clearPanel').hidden = !m; $('leadsPanel').hidden = m;
+    $('tabMembers').className = 'full' + (m ? '' : ' ghost'); $('tabLeads').className = 'full' + (m ? ' ghost' : '');
+    if (!m) loadLeads();
+  }
+  function renderLeads() {
+    var q = $('lq').value.trim().toLowerCase(), list = $('llist'); list.textContent = '';
+    var rows = leadsAll.filter(function (l) { return !q || (l.name + ' ' + l.email + ' ' + l.phone).toLowerCase().indexOf(q) >= 0; });
+    $('lcount').textContent = rows.length + ' of ' + leadsAll.length + ' leads.';
+    rows.forEach(function (l) {
+      var row = document.createElement('div'); row.className = 'arow';
+      var who = document.createElement('div'); who.className = 'who';
+      var nm = document.createElement('strong'); nm.textContent = l.name; who.appendChild(nm);
+      var sm = document.createElement('small');
+      sm.textContent = '#' + l.id + ' · ' + l.email + ' · ' + l.phone + ' · ' + new Date(l.created).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + (l.qualified ? 'qualified' : 'not qualified') + (l.checkout ? ' · reached checkout' : '') + ' · ' + (l.source || 'direct');
+      who.appendChild(sm); row.appendChild(who);
+      var a = document.createElement('a'); a.className = 'nav'; a.textContent = 'Email';
+      var first = (l.name || '').split(' ')[0] || 'there';
+      var body = 'Hi ' + first + ',\n\nYou started joining Mansfield Athletic Club and have not finished. The first 20 on the roster get their first month free. Finish here: ' + location.origin + '/join\n\nGreg\nMansfield Athletic Club';
+      a.href = 'mailto:' + encodeURIComponent(l.email).replace('%40', '@') + '?subject=' + encodeURIComponent('Your spot on the Mansfield Athletic Club roster') + '&body=' + encodeURIComponent(body);
+      row.appendChild(a); list.appendChild(row);
+    });
+  }
+  function loadLeads() {
+    return api('admin-leads').then(function (r) {
+      if (!r.ok) { say('lmsg', r.body.message || 'Could not load leads.'); return; }
+      leadsAll = r.body.leads; say('lmsg', ''); renderLeads();
+    });
+  }
+  $('lq').oninput = renderLeads;
+  $('tabMembers').onclick = function () { showTab('members'); };
+  $('tabLeads').onclick = function () { showTab('leads'); };
   function load() {
     return api('admin-members').then(function (r) {
-      if (!r.ok) { $('panel').hidden = true; $('demoPanel').hidden = true; $('clearPanel').hidden = true; $('signin').hidden = false; $('out').hidden = true; return; }
-      all = r.body.members; $('signin').hidden = true; $('panel').hidden = false; $('demoPanel').hidden = false; $('clearPanel').hidden = false; $('out').hidden = false; render();
+      if (!r.ok) { $('panel').hidden = true; $('demoPanel').hidden = true; $('clearPanel').hidden = true; $('leadsPanel').hidden = true; $('tabs').hidden = true; $('tabs').style.display = 'none'; $('signin').hidden = false; $('out').hidden = true; return; }
+      all = r.body.members; $('signin').hidden = true; $('tabs').hidden = false; $('tabs').style.display = 'flex'; $('out').hidden = false; render(); showTab(tab);
     });
   }
   $('demoLoad').onclick = function () {

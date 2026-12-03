@@ -36,6 +36,7 @@ test('admin and profile routes require a session', async () => {
   const { handle } = await import('../lib/account-api.mjs');
   const call = (action, method = 'GET', body) => handle(new Request(`https://club.test/api/account?action=${action}`, { method, headers: { origin: 'https://club.test' }, body: body ? JSON.stringify(body) : undefined }));
   assert.equal((await call('admin-members')).status, 401);
+  assert.equal((await call('admin-leads')).status, 401);
   assert.equal((await call('admin-badge', 'POST', { id: 1, on: true })).status, 401);
   assert.equal((await call('profile')).status, 401);
   assert.equal((await call('avatar-save', 'POST', { image: 'x' })).status, 401);
