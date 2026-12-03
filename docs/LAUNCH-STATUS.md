@@ -171,3 +171,7 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Purchase now sends `value` (first full period price before discounts: $7.99, $14.99, $79.99, $163.99), `currency: USD`, `content_name`, `content_ids` (plan), custom `charged_today`, and eventID = Stripe Checkout Session id. No personal data.
 - Decision: value is the plan price, not the amount charged today, so the free first month ($0 or $7 charged) does not zero out the conversion value Meta optimizes on. Refunds in the 14-day window are not subtracted.
 - Computed server-side in `purchaseValue()` (lib/stripe-checkout.mjs), returned by `/api/checkout-status`. Lead is unchanged (fires on /join form submit).
+
+## Owner can make any member a Captain (PR pending)
+- `/admin` Members: each paid member has "Make Captain" / "Remove Captain" (disabled and labeled "Captain (paid)" when they pay for the add-on). Stored in new column `captain_granted` (added by `vercel-build`); it is OR-ed into `captain_active` on every Stripe subscription sync, so a grant is not wiped by webhooks. Removing a grant leaves Captain on only if they pay for the add-on. A granted Captain is not billed and does not show `club_captain`.
+- Route: `admin-captain` (POST, owner session, `{id, on}`).

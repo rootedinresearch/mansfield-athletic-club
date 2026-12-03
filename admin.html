@@ -79,7 +79,17 @@
           else { btn.disabled = false; say('pmsg', r.body.message || 'Could not save.'); }
         });
       };
-      row.appendChild(btn); list.appendChild(row);
+      var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'ghost';
+      cb.textContent = m.granted ? 'Remove Captain' : (m.captain ? 'Captain (paid)' : 'Make Captain'); cb.disabled = m.captain && !m.granted;
+      cb.onclick = function () {
+        if (m.granted && !confirm('Remove the Captain role you gave ' + m.name + '?' + (m.paidCaptain ? '' : ' Their games will show as needing a Captain.'))) return;
+        cb.disabled = true;
+        api('admin-captain', { id: m.id, on: !m.granted }).then(function (r) {
+          if (r.ok) { m.granted = r.body.granted; m.captain = r.body.captain; say('pmsg', m.name + (m.granted ? ' is now a Captain.' : m.captain ? ' keeps Captain through their own subscription.' : ' is no longer a Captain.'), true); render(); }
+          else { cb.disabled = false; say('pmsg', r.body.message || 'Could not save.'); }
+        });
+      };
+      row.appendChild(btn); row.appendChild(cb); list.appendChild(row);
     });
   }
   var leadsAll = [], tab = 'members';
