@@ -3,7 +3,7 @@
 Living handoff for Mansfield Athletic Club (76063). Any agent or person picking this project up should read this file first, do the next unchecked item, and update this file in the same PR as the work.
 
 **Goal:** first real sale (a paid Stripe subscription invoice greater than $0).
-**Last updated:** 2026-12-01 (PRs #17, #18 and #20 are merged to `main`: review comments, roster/check-in, nearby-parks map, member billing portal, cancel reasons with owner and member cancel emails, Terms v7 and the Privacy page). Production build of #20 not yet verified by an agent.
+**Last updated:** 2026-12-02 (PRs #17, #18 and #20 are merged to `main`: review comments, roster/check-in, nearby-parks map, member billing portal, cancel reasons with owner and member cancel emails, Terms v7 and the Privacy page). Production build of #20 not yet verified by an agent.
 **Real payments:** OFF. `LIVE_PAYMENTS_ENABLED` is not set. Do not turn it on without the owner's explicit approval.
 
 ## Where things live
@@ -55,7 +55,7 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 - [x] **[OWNER]** Full sandbox flow on Preview (signup, test card, owner alert, Captain account, post/approve event, RSVP). Owner reported 2026-12-01 that it all worked. (Runtime logs for the last 3 hours were empty when an agent checked, so the webhook 200 is owner-reported, not independently confirmed.)
 - [ ] **[OWNER]** Re-test on the PR preview once the review-comments PR is merged or previewed: approve one request with a comment, reject one with a reason (confirm the Captain email and its portal link), check a roster and tick check-ins, open the map and tap a nearby park.
 - [ ] **[AGENT]** Verify the Production deployment of PR #20 (merge commit c9ee047) is READY and `vercel-build` added `membership_cancellations`.
-- [ ] **[OWNER]** Review and close the open low-severity Vercel Security Review finding #17 (cancel/resume alert flooding; mitigated by the 24-hour alert limit).
+- [x] **[OWNER]** Vercel Security Review finding #17 (low: cancel/resume alert flooding; mitigated by the 24-hour alert limit). Owner decision 2026-12-02: accepted, leave it open, fix it if it ever becomes a problem. Not a launch blocker.
 - [ ] **[AGENT]** Confirm the Stripe webhook POST returned 200 on the current sandbox webhook and read the Neon row to confirm `payment_status = 'paid'` (not yet independently confirmed).
 - [ ] **[OWNER]** Cancel the test subscription in the sandbox; test-cancel one to confirm `customer.subscription.deleted` revokes access.
 - [ ] **[OWNER]** Confirm Production env vars exist: `OWNER_ALERT_EMAIL` and `CRON_SECRET` are confirmed present (Production and Preview). Still to check: `EVENT_LINK_SECRET`, `SITE_URL`.
@@ -69,8 +69,11 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 - [ ] **[AGENT]** Review refund and failed-renewal handling (`invoice.payment_failed`, refunds). Cancellations are handled; the rest is not.
 - [ ] **[OWNER]** Verify the Production `STRIPE_WEBHOOK_SECRET` is the signing secret of the LIVE webhook `we_1Uhhl32d7IaqsvTiLky84inE` (and Preview's is the sandbox one). Presence is confirmed; correctness is not.
   - **Where we left off (2026-12-01):** owner could not find the signing secret in Stripe. Next time: Stripe in LIVE mode (not sandbox), search bar > Webhooks, open endpoint `we_1Uhhl32d7IaqsvTiLky84inE` (URL should end in `/api/stripe-webhook`, enabled), Signing secret > Reveal (`whsec_...`). Then Vercel > Settings > Environment Variables > edit the **Production** row of `STRIPE_WEBHOOK_SECRET` (edit has one Value box; Production and Preview are separate rows, leave Preview alone) and save. If no live endpoint is listed, the live webhook still has to be created. Redeploy happens once at go-live.
-  - Ready to resume: [x] GA4 key events, unwanted referral and 14-month retention done by owner; [x] `EVENT_LINK_SECRET` added by owner; [x] `OWNER_ALERT_EMAIL` present in Production and Preview (owner to confirm it is an inbox he can open, or edit the Production row); `SITE_URL` not needed until a custom domain.
+  - Ready to resume: [x] GA4 key events, unwanted referral and 14-month retention done by owner; [x] `EVENT_LINK_SECRET` added by owner; [x] `OWNER_ALERT_EMAIL` present in Production and Preview (owner confirmed 2026-12-02 he receives the alerts at that inbox); `SITE_URL` not needed until a custom domain.
 - [ ] **[AGENT]** Re-verify the live account identity (`acct_1UhgxU2d7IaqsvTi`) and live Price IDs/coupon before the switch.
+
+- [x] **[OWNER]** SMS checkbox: stays optional and unchecked (decision 2026-12-02). Terms say consent is not a condition of membership, and a pre-checked box is not valid consent for marketing texts.
+- [ ] **[OWNER]** Question for counsel (already reviewed the Terms): once someone is a paid member, are club texts to them transactional (game-day reminders for games they RSVP'd to) rather than marketing, and what consent do they still need for each kind? Owner's view: members are customers, so it is customer communication. Not a blocker while the box stays optional. Matters before the game day text notification (section F) ships, and for the carrier texting registration.
 
 ### C. Go live
 - [x] **[OWNER]** Explicit go-ahead to enable real charges. (Dec 2)
@@ -137,16 +140,16 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 ## Captain upgrade (one tap, PR pending)
 - Non-Captain members see "Host your own pickups" on the Schedule tab. Confirm charges the full Captain price today ($7, or $84 for annual members, no proration), then adds the Captain price to their subscription with no proration so every renewal includes it (monthly next bill = membership + $7).
 - Server: `lib/captain-upgrade.mjs`, route `POST /api/account?action=captain-upgrade`. Draft invoice, pay on the subscription's saved card, void on decline, then `subscription_items` add. If the card is charged but the add fails, the owner is emailed with the invoice id.
-- Sandbox-tested with mocked Stripe only (5 tests). Still to do before go-live: one real sandbox upgrade click-through with a test card, and a decline test (card 4000 0000 0000 0341). No live charges until "go live."
+- Fixed 2026-12-01: Stripe's finalize endpoint is `/finalize` (the code used `/finalize_invoice` and every upgrade failed). Owner then ran a real sandbox upgrade click-through on 2026-12-02 and it works (charges today, adds to renewals). Declined-card test (card 4000 0000 0000 0341) not yet run. No live charges until "go live."
 - Not built: removing Captain on its own (cancel membership today removes everything), refund handling.
 
 ## Captain tab (PR pending)
 - Captain tools moved off Schedule into their own bottom-nav tab. The tab only appears for members who are Captains (new Captains land on it right after upgrading). Schedule stays clean for everyone.
 - Social feed: not started. Options to decide later: build a simple in-club feed (post, photo, reactions) in our own database, or link out to a private group (GroupMe, WhatsApp, Discord, Facebook group) to avoid building and moderating one.
 ## Give up Captain (PR pending)
-- Account > Membership & Billing now has "Give up Captain" (keeps the membership) next to "Cancel entire membership". Captain ends immediately: the Captain price is removed from the subscription with no proration or refund, hosted future games are cancelled and attendees emailed.
+- Account > Membership & Billing now has "Give up Captain" (keeps the membership) next to "Cancel entire membership". Captain ends immediately: the Captain price is removed from the subscription with no proration or refund, their hosted future games stay on the calendar, flagged "Needs a Captain", and RSVPs are kept (no cancellation emails).
 - Upgrade call-out wording: button "Make me a Captain"; blurb ends "You can give up your Captain status at any point in your Account."
-- Decision to confirm with Greg: Captain ends now (simple) versus at the end of the paid period (needs a Stripe subscription schedule).
+- Decision (owner, 2026-12-02): Captain ends immediately, no refund, even though the period is paid.
 
 ## Demo events (owner admin)
 - `/admin` has a "Demo events" card: loads six sample games over the coming week for a Captain you name, each marked `[DEMO]` in the notes, no emails sent. "Remove demo events" deletes them and their RSVPs.
