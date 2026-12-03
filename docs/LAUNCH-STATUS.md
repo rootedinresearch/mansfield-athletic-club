@@ -171,3 +171,12 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Purchase now sends `value` (first full period price before discounts: $7.99, $14.99, $79.99, $163.99), `currency: USD`, `content_name`, `content_ids` (plan), custom `charged_today`, and eventID = Stripe Checkout Session id. No personal data.
 - Decision: value is the plan price, not the amount charged today, so the free first month ($0 or $7 charged) does not zero out the conversion value Meta optimizes on. Refunds in the 14-day window are not subtracted.
 - Computed server-side in `purchaseValue()` (lib/stripe-checkout.mjs), returned by `/api/checkout-status`. Lead is unchanged (fires on /join form submit).
+
+## Parked (owner, 2026-12-02): everything else waits; ads and post-launch list only
+- [ ] **[AGENT]** Remove the specific meetup time (2:30 PM) from the site copy (index.html about lines 374 and 392); ads already say no time.
+- [ ] **[AGENT]** Privacy page: one sentence disclosing the Meta Pixel (and add it to the attorney list).
+- [ ] **[AGENT]** First-draft waiver for the attorney to mark up (see the waiver item and docs/WAIVER-CHECKLIST.md).
+- [ ] **[AGENT]** Optional Mansfield page `/pickup-games-mansfield-tx` and Arlington / Grand Prairie copies (see the SEO plan doc); Keyword Planner CSV to replace the volume estimates; paid-first plan (audience, budget, 7-day review).
+- [ ] **[OWNER]** Day 7 of the ads: pause the weakest ad; check cost per Lead and cost per paid member.
+- [ ] **[OWNER]** Optional later: Meta Sales campaign optimizing for Purchase once volume exists; Conversions API (server-side) if attribution looks thin.
+- Done 2026-12-02: Search Console verified by HTML tag, sitemap submitted; Meta Purchase sends value (verified in Test Events: 7.99, USD, eventID = Stripe session id).
