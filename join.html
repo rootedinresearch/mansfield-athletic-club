@@ -151,7 +151,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             Claim Your Spot On The Roster.
                         </h2>
                         <p class="text-sm text-ash mt-2">
-                            Take the quick qualifier to see if you qualify to join the club. If you do, you'll be added to the Mansfield pin-drop text list for weekend nap-time meetups, pickup competitions, and getting active twice a week (a pickup game counts).
+                            Take the quick qualifier to see if you qualify to join the club. If you do, you'll be added to the Mansfield game-day text list for weekend afternoon meetups, pickup competitions, and getting active twice a week (a pickup game counts).
                         </p>
                     </div>
 
@@ -306,7 +306,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             <label class="flex items-start gap-3 cursor-pointer">
                                 <input id="clubCaptain" type="checkbox" class="accent-[#D9A441] w-4 h-4 mt-1">
                                 <span><strong class="font-display text-gold uppercase">Club Captain — +$7 more per month</strong><br>
-                                Help organize meetups, coordinate games, and bring the squad together.</span>
+                                Help organize meetups, coordinate games, and bring the club together.</span>
                             </label>
                             <p class="text-xs text-ash">Monthly: $14.99/month total. Annual: +$84/year, $163.99/year total charged upfront. Optional and recurring with your membership.</p>
                             <p class="text-xs text-ash">Starting Lineup members still pay Captain: $7 for month one, then $14.99/month. The free month covers base membership only.</p>
@@ -1120,11 +1120,13 @@ fbq('init','1146083675004600');fbq('track','PageView');
             updateAdStatsUI();
 
             trackEvent('sign_up', { method: 'roster_form' });
-            try { if (typeof fbq === 'function') fbq('track', 'Lead'); } catch (e) {}
+            try { if (typeof fbq === 'function') fbq('track', 'Lead', { content_name: 'MAC signup' }); } catch (e) {}
             if (result.checkoutUrl) {
                 trackEvent('begin_checkout', { currency: 'USD' });
                 // Signup row is already saved (payment_status 'pending'); now collect payment.
                 if (submitBtn) submitBtn.textContent = 'REDIRECTING TO SECURE PAYMENT...';
+                // Brief pause so the Meta Lead beacon is sent before the page leaves for Stripe.
+                await new Promise(r => setTimeout(r, 400));
                 window.location.href = result.checkoutUrl;
                 return;
             }

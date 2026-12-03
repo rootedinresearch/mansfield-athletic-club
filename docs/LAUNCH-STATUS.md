@@ -101,6 +101,7 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 - [x] **[AGENT]** /admin Leads tab (unpaid form submissions with a pre-filled Email link: first 20 on the roster get their first month free). PR pending merge.
 - [ ] **[OWNER decision]** After posting ads, consider changing the offer from "first 20 get a free first month" to "first month free for all new leads" (or keep it limited). Decide with real conversion numbers; if changed, update the site, ads, Stripe coupon limit, terms and the Leads follow-up wording.
 - [ ] **[AGENT]** Automatic lead follow-up: email each unpaid lead after 1 day (and again after 3) with their checkout link and the founding free-month offer; stop when they pay. Needs the owner's OK on wording and sending limits.
+- [ ] **[AGENT]** Paid-but-no-account list: in /admin show members who paid but have not set a password yet (with days since payment and a one-tap resend of the account-setup email), so the owner can follow up. Meta only tracks Lead (form submit) and Purchase (payment confirmed); account creation is not a Meta event unless we add one later (optional custom event).
 
 ## Standing rules
 
