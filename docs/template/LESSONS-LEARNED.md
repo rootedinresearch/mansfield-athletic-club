@@ -23,6 +23,7 @@
 - **Hobby plan allows 12 serverless functions.** Add new endpoints as `action=` routes inside `lib/account-api.mjs`, not as new files in `api/`.
 - A preview deployment can be promoted or redeployed to Production by hand. If that happens, merge the PR right after so `main` matches; otherwise the next build from `main` silently reverts it.
 - The Vercel dashboard security finding was reviewed and consciously left open by the owner; record such decisions in `docs/LAUNCH-STATUS.md`.
+- **Search Console: use the HTML tag method, not the file method.** With `cleanUrls` on, a verification `.html` file gets redirected and Search Console will not follow it. A rewrite from the `.html` path to a text file returned 404 in production. Put the meta tag in `index.html` instead. `robots.txt` and `sitemap.xml` served fine as plain root files.
 - Revoke any "Protection Bypass for Automation" key and the sandbox webhook's bypass URL once sandbox testing ends.
 
 ## Signup flow and UX
