@@ -26,6 +26,15 @@
 - **Search Console: use the HTML tag method, not the file method.** With `cleanUrls` on, a verification `.html` file gets redirected and Search Console will not follow it. A rewrite from the `.html` path to a text file returned 404 in production. Put the meta tag in `index.html` instead. `robots.txt` and `sitemap.xml` served fine as plain root files.
 - Revoke any "Protection Bypass for Automation" key and the sandbox webhook's bypass URL once sandbox testing ends.
 
+## Meta Pixel and ads
+- **Fire Lead on form submit, Purchase only after the server confirms payment.** Both are plain `fbq` calls in the page. Pause about 400 ms after Lead before redirecting to Stripe, or the browser can cancel the request. The ad objective Leads is only selectable after Meta has seen a Lead event.
+- **Purchase must carry `value`, `currency` and an eventID.** The value comes from the server (`purchaseValue()` in `lib/stripe-checkout.mjs`, returned by `/api/checkout-status`): the first full period price before discounts (`amount_subtotal`), never $0, so a free first month does not zero out the conversion value. The real charge goes along as `charged_today`. eventID is the Stripe Checkout Session id, so a future server-side (Conversions API) send dedupes. Send no personal data. The first live Purchase went out with only `currency`; check Test Events for `value` before any Sales campaign.
+- **Verify with Test Events in Meta Events Manager**: do one real signup and read the Purchase row (value, currency, event id, URL). Account creation is not a Meta event. Meta domain verification needs a custom domain; `*.vercel.app` cannot be verified.
+- **Ads are made in Muse.** The owner uses Muse to build and run the Meta campaigns. Give him copy, images and a Muse-ready prompt; do not assume the agent or Claude in Chrome builds the campaign. Keep `docs/template/MUSE-PROMPT.md` filled in with the new business and paste it into Muse first.
+- **Ad images**: build from an HTML template and Playwright at 1080x1350 (4:5) for the feed; photo on top, text below, never text over faces. Say "ultimate frisbee", never "ultimate". No specific meetup time in ads. Always UTM-tag every link.
+- **Copy check before ads run:** reread the site and ads for anything that could read as innuendo (nap-time, "squad", "pin drop"). The owner's spouse caught it; make a tone pass part of go-live.
+- **Cookies:** Texas has no cookie-banner law and small businesses are exempt from the Texas privacy act unless they sell sensitive data. The Privacy page must still name the Pixel, Google tag and Stripe cookies.
+
 ## Signup flow and UX
 - **Returning from Stripe (Back or cancel) restarted the quiz and lost typed details.** Save quiz pass, contact fields, plan and terms to `sessionStorage`, restore on load, clear after a paid signup.
 - **Never send a logged-in member to the public quiz.** After RSVP and similar actions, return to their portal view. Members on phones expect the Android back arrow and left swipe to go back one screen (use `history.pushState` with a hash per detail view and a `popstate` handler, plus a visible back control).
@@ -37,6 +46,8 @@
 ## Working with the owner
 - The owner often works from a phone and sometimes on a voice call. One next step at a time, plain words, say who does each step. Voice transcripts can arrive fragmented, so confirm a half-heard instruction before acting, and never treat an unclear fragment as approval to merge or go live.
 - Standing approvals: sandbox only until "go live"; the owner merges PRs unless he says "merge it"; never print secrets; env var values are never read.
+- Verify live pages without a shell: the Vercel `web_fetch_vercel_url` tool reads the production site when `curl` is blocked by the proxy. Browser steps go to Claude in Chrome as a prompt the owner runs.
+- Park decisions on the post-launch list in `docs/LAUNCH-STATUS.md` the moment the owner says "for post-launch"; keep it the single source of what is waiting.
 - Do not store or reuse a password typed into chat; tell the owner to change it.
 - Ask before deleting rows or resources; the Clear test members tool shows the count first for that reason.
 
