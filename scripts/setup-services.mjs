@@ -44,6 +44,7 @@ async function setup() {
     ADD COLUMN IF NOT EXISTS owner_notified_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS subscription_status TEXT,
     ADD COLUMN IF NOT EXISTS captain_active BOOLEAN NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS captain_granted BOOLEAN NOT NULL DEFAULT false,
     ADD COLUMN IF NOT EXISTS captain_invited_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS notify_pref TEXT NOT NULL DEFAULT 'realtime'`;
   await sql`CREATE TABLE IF NOT EXISTS captain_accounts (

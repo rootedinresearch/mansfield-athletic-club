@@ -172,6 +172,10 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Decision: value is the plan price, not the amount charged today, so the free first month ($0 or $7 charged) does not zero out the conversion value Meta optimizes on. Refunds in the 14-day window are not subtracted.
 - Computed server-side in `purchaseValue()` (lib/stripe-checkout.mjs), returned by `/api/checkout-status`. Lead is unchanged (fires on /join form submit).
 
+## Owner can make any member a Captain (merged)
+- `/admin` Members: each paid member has "Make Captain" / "Remove Captain" (disabled and labeled "Captain (paid)" when they pay for the add-on). Stored in new column `captain_granted` (added by `vercel-build`); it is OR-ed into `captain_active` on every Stripe subscription sync, so a grant is not wiped by webhooks. Removing a grant leaves Captain on only if they pay for the add-on. A granted Captain is not billed and does not show `club_captain`.
+- Route: `admin-captain` (POST, owner session, `{id, on}`).
+
 ## Parked (owner, 2026-12-02): everything else waits; ads and post-launch list only
 - [ ] **[AGENT]** Remove the specific meetup time (2:30 PM) from the site copy (index.html about lines 374 and 392); ads already say no time.
 - [ ] **[AGENT]** Privacy page: one sentence disclosing the Meta Pixel (and add it to the attorney list).
