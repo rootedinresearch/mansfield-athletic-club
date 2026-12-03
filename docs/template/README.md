@@ -30,4 +30,5 @@ Club-only modules you can **drop or replace**: Captain add-on and pickup events 
 - [AGENT-PROMPT.md](AGENT-PROMPT.md): the prompt to hand an agent.
 - [REBRAND-MAP.md](REBRAND-MAP.md): what to change and where, env vars, Stripe objects.
 - [GO-LIVE-PLAYBOOK.md](GO-LIVE-PLAYBOOK.md): ordered phases from empty repo to first ad.
+- [AGENT-COSTS.md](AGENT-COSTS.md): which tool does what (Claude, Muse, Gemini, Grok, browser), automation order, and how to save tokens without buying credits.
 - [LESSONS-LEARNED.md](LESSONS-LEARNED.md): bugs and traps already paid for.
