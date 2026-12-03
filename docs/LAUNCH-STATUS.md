@@ -160,3 +160,9 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 ## Demo events (owner admin)
 - `/admin` has a "Demo events" card: loads six sample games over the coming week for a Captain you name, each marked `[DEMO]` in the notes, no emails sent. "Remove demo events" deletes them and their RSVPs.
 - **Before launch:** tap "Remove demo events". Pins and place names are approximate; check them before showing anyone.
+
+## Search (SEO, minimal)
+- Decision (owner, 2026-12-02): growth is paid ads (Meta display and retargeting); SEO stays a light, free background effort.
+- Search Console verification file served at `/googlee818e94c5fb0885a.html` (rewrite in `vercel.json` to `assets/google-verify.txt`, because `cleanUrls` would redirect a real .html file). `robots.txt` and `sitemap.xml` added.
+- Owner steps after merge: click Verify in Search Console, submit `sitemap.xml`, request indexing for `/` and `/join`.
+- Post-launch: research doc "MAC: DFW Pickup Games Search and SEO Plan" (Claude Docs). Optional Mansfield page `/pickup-games-mansfield-tx`; Keyword Planner CSV to replace the volume estimates; paid-first plan (audience, budget, 7-day review).
