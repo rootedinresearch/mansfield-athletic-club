@@ -52,6 +52,7 @@ If proof is required (like the mile screenshot), say how it is submitted (DEFAUL
 
 ## 7. Launch
 - **Ad channel:** DEFAULT Facebook with `?utm_source=facebook&utm_medium=paid&utm_campaign=<slug>`.
+- **Ad tool:** Muse (owner builds and publishes; the agent supplies copy, images and the prompt).
 - **Starting budget:** DEFAULT $10 to $15 a day for 7 days, Leads objective.
 - **SMS:** DEFAULT optional checkbox, unchecked. Never pre-check it.
 - **Legal review:** counsel reviews terms and privacy before live payments. Yes/no and who:

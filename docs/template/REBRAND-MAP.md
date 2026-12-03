@@ -15,7 +15,7 @@ Naming trap: the table and routes called `captain_accounts`, `captain-login` and
 | `about.html`, `contact.html` | Rewrite. |
 | `terms.html`, `privacy.html` | Rewrite with counsel. Bump `TERMS_VERSION` in code when terms change. |
 | `portal.html`, `assets/portal.css`, `assets/theme.js` | Keep. Retheme through CSS variables only. Remove tabs for dropped modules (Schedule, Captain). |
-| `admin.html` | Keep member list, Clear test members. Replace or drop the Badge card and the Demo events card. |
+| `admin.html` | Keep the Members and Leads tabs (Leads = unpaid form submissions with a follow-up email link). Keep member list, Clear test members. Replace or drop the Badge card and the Demo events card. |
 | `cancel.html` | Rewrite copy. |
 | `robots.txt`, `sitemap.xml` | Replace the domain (`mansfield-athletic-club.vercel.app`). Keep the Disallow lines for `/admin`, `/portal`, `/api/`. Add new public pages to the sitemap. |
 | `index.html` `<head>` | Replace the `google-site-verification` meta tag with the new owner's token (Search Console, HTML tag method). |
@@ -26,6 +26,7 @@ Naming trap: the table and routes called `captain_accounts`, `captain-login` and
 | `lib/qualify.mjs` | Rewrite: quiz criteria, age range, ZIP/market. |
 | `lib/membership-plans.mjs` | Rewrite: product, price IDs, lookup keys, coupon ID for sandbox and live. Keep the live/sandbox switch logic exactly. |
 | `lib/stripe-checkout.mjs`, `payment-complete.mjs`, `subscription-sync.mjs`, `api/stripe-webhook.mjs`, `api/checkout*.mjs` | Keep. Change product IDs and add-on handling only if the add-on is dropped. |
+| `lib/stripe-checkout.mjs` `purchaseValue()` | Keep. Update the fallback plan table if prices change. Feeds the Meta and GA4 Purchase value. |
 | `lib/billing.mjs`, `cancellations.mjs`, `account-api.mjs`, `auth.mjs`, `profile*.mjs`, `home*.mjs` | Keep. Rewrite visible strings. |
 | `lib/welcome-email.mjs`, `account-emails.mjs`, `owner-alert.mjs`, `mailer.mjs` | Rewrite copy, sender name, subject lines. |
 | `lib/events-*.mjs`, `event-email.mjs`, `demo-events.mjs`, `api/events.mjs`, `api/cron-digest.mjs`, `review.html`, `rsvp.html`, `roster.html`, `events.html`, `assets/map-places.js` | **Module: pickup events.** Remove together with `vercel.json` cron, tests and tables if not needed. |
