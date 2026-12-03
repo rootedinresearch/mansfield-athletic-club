@@ -13,5 +13,11 @@
       "destination": "/portal",
       "permanent": false
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/googlee818e94c5fb0885a.html",
+      "destination": "/assets/google-verify.txt"
+    }
   ]
 }

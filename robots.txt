@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /portal
+Disallow: /api/
+Sitemap: https://mansfield-athletic-club.vercel.app/sitemap.xml
