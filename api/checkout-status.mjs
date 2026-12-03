@@ -1,4 +1,4 @@
-import { checkoutConfigured, retrieveSession } from '../lib/stripe-checkout.mjs';
+import { checkoutConfigured, retrieveSession, purchaseValue } from '../lib/stripe-checkout.mjs';
 import { recordCheckout } from '../lib/payment-complete.mjs';
 
 function reply(body, status = 200) {
@@ -15,7 +15,7 @@ export default {
     try {
       const row = await recordCheckout(session);
       if (!row) return reply({ status: 'error', message: 'Signup not found.' }, 404);
-      return reply({ status: 'ok', paymentStatus: row.paymentStatus, firstName: (row.name || '').split(' ')[0], email: row.email, clubCaptain: row.clubCaptain === true });
+      return reply({ status: 'ok', paymentStatus: row.paymentStatus, firstName: (row.name || '').split(' ')[0], email: row.email, clubCaptain: row.clubCaptain === true, purchase: row.paymentStatus === 'paid' ? purchaseValue(session) : null });
     } catch {
       console.error('Checkout status update failed');
       return reply({ status: 'error', message: 'Could not confirm payment yet. Refresh in a moment.' }, 503);
