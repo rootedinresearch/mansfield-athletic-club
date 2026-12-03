@@ -73,12 +73,13 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 - [ ] **[AGENT]** Re-verify the live account identity (`acct_1UhgxU2d7IaqsvTi`) and live Price IDs/coupon before the switch.
 
 ### C. Go live
-- [ ] **[OWNER]** Explicit go-ahead to enable real charges.
-- [ ] **[OWNER]** In Vercel set `LIVE_PAYMENTS_ENABLED=1` for **Production only**, then redeploy Production once.
-- [ ] **[AGENT]** Inspect the live checkout (billing mode live, prices, coupon scope) without charging.
-- [ ] **[OWNER]** Make one real signup yourself and confirm: webhook delivered to the live endpoint, roster row, owner alert (no `[TEST]` tag), welcome email.
+- [x] **[OWNER]** Explicit go-ahead to enable real charges. (Dec 2)
+- [x] **[OWNER]** In Vercel set `LIVE_PAYMENTS_ENABLED=1` for **Production only**, then redeploy Production once.
+- [x] **[AGENT]** Inspect the live checkout (billing mode live, prices, coupon scope) without charging.
+- [x] **[OWNER]** Make one real signup yourself and confirm: webhook delivered to the live endpoint, roster row, owner alert (no `[TEST]` tag), welcome email.
 
 ### D. First sale and traffic
+- [ ] **[OWNER] Tomorrow:** In GA4 (Admin > Data display > Events) mark `purchase` as a key event; it was not selectable on Dec 2, likely because GA4 needs time after the first live purchase to process it. `sign_up` and `begin_checkout` are already marked as key events (done Dec 2). Then set up the Meta Pixel conversion for purchases if a Pixel ID exists.
 - [ ] **Know this:** the Starting Lineup offer (first 20 members, base monthly) is a $0.00 first invoice by design. The first revenue is any of: a Captain add-on ($7 first invoice), an annual plan ($79.99), a non-Lineup monthly ($7.99), or month two of a Lineup member. Track the first invoice greater than $0 in the live Stripe Dashboard.
 - [ ] **[OWNER]** Facebook ads to `https://<production-domain>/?utm_source=facebook&utm_campaign=launch_76063` (ad creative and ad account are outside this repo).
 - [ ] **[OWNER]** Monitor the roster (Neon) and owner alert emails.
@@ -91,6 +92,7 @@ Legend: **[OWNER]** needs dashboard access or a decision only the owner can make
 
 ### F. Post-live list (after launch, owner's call)
 - [ ] **[AGENT]** Game day notification: on the day of a pickup, notify members who RSVP'd (email first; text only for members who opted in to SMS). Include time, place, Captain, and their role (player, sub or waitlist). Decide timing (for example the morning of, plus a reminder 2 hours before) and a quiet-hours rule when building it. Also notify a member when a cancel moves them up from sub or waitlist.
+- [ ] **[OWNER + AGENT]** Stripe self-service customer portal: owner turns it on in live Stripe (Settings > Billing > Customer portal) and picks what members can do (update card, view invoices, cancel). Agent adds a "Manage billing" button in the member portal that opens a Stripe billing portal session (check how it fits with our Give up Captain and cancel flows first). Also show the next billing date in the member portal.
 - [ ] **[AGENT]** Badge proof upload: members upload their mile screenshot in their portal. In /admin the owner sees a review queue, taps a thumbnail to view it full size in the same screen, then approves (awards the Badass Badge) or rejects, and moves to the next. When this ships, update ALL wording that tells members to text or email their screenshot (join page, SMS mile-proof step, welcome email, Terms, FAQ, portal) to say upload it in the app instead. Needs private image storage and a pending/approved/rejected status; the list will grow, so add search and a pending filter.
 - [ ] **[AGENT]** Social: per-game chat first, then a simple member feed in our own database (Neon), so there is no new server or subscription. If the club outgrows it, evaluate HumHub or Discourse with single sign-on. Cheapest alternative with no build: a "Club chat" link to a private Discord or GroupMe.
 
