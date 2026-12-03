@@ -26,6 +26,7 @@ Club-only modules you can **drop or replace**: Captain add-on and pickup events 
 
 ## Files
 
+- [BLUEPRINT.md](BLUEPRINT.md): two pictures, the build flow (who does what, in order) and how the site fits together. Start here.
 - [SITE-BRIEF.md](SITE-BRIEF.md): every decision a new site needs, in one form.
 - [AGENT-PROMPT.md](AGENT-PROMPT.md): the prompt to hand an agent.
 - [REBRAND-MAP.md](REBRAND-MAP.md): what to change and where, env vars, Stripe objects.
