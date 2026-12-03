@@ -21,7 +21,7 @@ Copy this file to the new repo as `docs/SITE-BRIEF.md`. Anything marked **DEFAUL
 - **Cancellation policy:** DEFAULT cancel anytime in the portal, access continues to the end of the paid period, no refunds. Terms ask for 7 days' notice before renewal.
 
 ## 3. The gate (qualifier quiz)
-List 5 to 8 yes/no questions. Any "no" means not qualified. Also give any age range or other hard rule. DEFAULT in the club: 7 questions, ages 30 to 49, a sub-10:00 mile screenshot.
+List 5 to 8 yes/no questions. Any "no" means not qualified. Also give any age range or other hard rule. DEFAULT in the club: 7 questions, ages 30 to 49, a sub-13:00 mile screenshot.
 1.
 2.
 3.
