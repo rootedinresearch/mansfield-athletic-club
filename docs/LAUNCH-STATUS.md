@@ -166,3 +166,8 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Search Console verification file served at `/googlee818e94c5fb0885a.html` (rewrite in `vercel.json` to `assets/google-verify.txt`, because `cleanUrls` would redirect a real .html file). `robots.txt` and `sitemap.xml` added.
 - Owner steps after merge: click Verify in Search Console, submit `sitemap.xml`, request indexing for `/` and `/join`.
 - Post-launch: research doc "MAC: DFW Pickup Games Search and SEO Plan" (Claude Docs). Optional Mansfield page `/pickup-games-mansfield-tx`; Keyword Planner CSV to replace the volume estimates; paid-first plan (audience, budget, 7-day review).
+
+## Meta Purchase value (PR pending)
+- Purchase now sends `value` (first full period price before discounts: $7.99, $14.99, $79.99, $163.99), `currency: USD`, `content_name`, `content_ids` (plan), custom `charged_today`, and eventID = Stripe Checkout Session id. No personal data.
+- Decision: value is the plan price, not the amount charged today, so the free first month ($0 or $7 charged) does not zero out the conversion value Meta optimizes on. Refunds in the 14-day window are not subtracted.
+- Computed server-side in `purchaseValue()` (lib/stripe-checkout.mjs), returned by `/api/checkout-status`. Lead is unchanged (fires on /join form submit).
