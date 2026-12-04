@@ -44,7 +44,8 @@ test('SQL parameterization, deduplication and build schema are present', async (
   assert.doesNotMatch(api, /script.google|agentmail|console.log/);
   const setup = await readFile(new URL('../scripts/setup-services.mjs', import.meta.url), 'utf8');
   assert.match(setup, /request_id UUID NOT NULL UNIQUE/);
-  assert.match(setup, /client_id: clientId/);
+  assert.match(setup, /pickupgames@agentmail\.to/);
+  assert.match(setup, /encodeURIComponent\(inboxAddress\)/);
 });
 
 test('form retains inputs and submission ID on failure, confirms only success', async () => {
@@ -98,12 +99,12 @@ test('quiz scoring, welcome email copy and send guard rails', async () => {
   const mail = welcomeEmail({ name: 'Jake Mercer', deadline: 'Monday, December 14' });
   assert.match(mail.text, /reply to this email with your sub-13:00 mile screenshot/i);
   assert.match(mail.text, /14 days/);
-  assert.equal(mayEmail('a@example.com', { AGENTMAIL_API_KEY: 'k' }), false);
+  assert.equal(mayEmail('a@example.com', { AGENTMAIL_API_KEY_MAC: 'k' }), false);
   assert.equal(mayEmail('a@gmail.com', {}), false);
-  assert.equal(mayEmail('a@gmail.com', { AGENTMAIL_API_KEY: 'k', WELCOME_EMAIL_ALLOWLIST: '@club.com' }), false);
-  assert.equal(mayEmail('a@club.com', { AGENTMAIL_API_KEY: 'k', WELCOME_EMAIL_ALLOWLIST: '@club.com' }), true);
+  assert.equal(mayEmail('a@gmail.com', { AGENTMAIL_API_KEY_MAC: 'k', WELCOME_EMAIL_ALLOWLIST: '@club.com' }), false);
+  assert.equal(mayEmail('a@club.com', { AGENTMAIL_API_KEY_MAC: 'k', WELCOME_EMAIL_ALLOWLIST: '@club.com' }), true);
   let sent;
-  await sendWelcomeEmail({ name: 'Jake', email: 'a@club.com' }, { AGENTMAIL_API_KEY: 'k', AGENTMAIL_INBOX_ID: 'x@agentmail.to' }, async (url, opts) => { sent = { url, body: JSON.parse(opts.body) }; return { ok: true }; });
+  await sendWelcomeEmail({ name: 'Jake', email: 'a@club.com' }, { AGENTMAIL_API_KEY_MAC: 'k', AGENTMAIL_INBOX_ID: 'x@agentmail.to' }, async (url, opts) => { sent = { url, body: JSON.parse(opts.body) }; return { ok: true }; });
   assert.equal(sent.url, 'https://api.agentmail.to/v0/inboxes/x%40agentmail.to/messages/send');
   assert.deepEqual(sent.body.to, ['a@club.com']);
 });
@@ -183,7 +184,7 @@ test('terms block replaces the 3 rules and is required', async () => {
   assert.doesNotMatch(html, /ruleCheck|Confirm All 3 Rules/);
   assert.match(html, /id="termsCheck" required/);
   assert.match(html, /This subscription renews at \$7\.99 USD monthly or \$79\.99 USD annually/);
-  assert.match(html, /cancel anytime from your member portal[^<]*at least 7 days before your next billing date[^<]*<a id="termsCancelEmail"[^>]*href="mailto:mansfield-athletic-club-76063@agentmail\.to\?subject=Cancel%20my%20membership">email us<\/a>/);
+  assert.match(html, /cancel anytime from your member portal[^<]*at least 7 days before your next billing date[^<]*<a id="termsCancelEmail"[^>]*href="mailto:pickupgames@agentmail\.to\?subject=Cancel%20my%20membership">email us<\/a>/);
   assert.doesNotMatch(html, /gym squad/i);
   assert.doesNotMatch(html, /10:00|10-minute/);
 });
@@ -205,7 +206,7 @@ test('7-question tap quiz, cancel/contact pages, workouts messaging', async () =
     assert.match(p, /href="\/cancel"/); assert.match(p, /href="\/contact"/);
   }
   const cancel = await readFile(new URL('../cancel.html', import.meta.url), 'utf8');
-  assert.match(cancel, /mailto:mansfield-athletic-club-76063@agentmail\.to\?subject=Cancel%20my%20membership/);
+  assert.match(cancel, /mailto:pickupgames@agentmail\.to\?subject=Cancel%20my%20membership/);
   assert.match(cancel, /end of your current billing cycle/);
 });
 

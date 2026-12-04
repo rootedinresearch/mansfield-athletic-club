@@ -39,7 +39,7 @@ Naming trap: the table and routes called `captain_accounts`, `captain-login` and
 | `README.md`, `docs/*` | Replace club docs with the new site's; keep `docs/template/`. |
 
 ## Environment variables (names only; never commit values)
-Required: `DATABASE_URL` (Neon), `AGENTMAIL_API_KEY`, `AGENTMAIL_INBOX_ID`, `STRIPE_SECRET_KEY` (sandbox key everywhere until go-live), `STRIPE_WEBHOOK_SECRET`, `OWNER_ALERT_EMAIL`, `SITE_URL`, `EVENT_LINK_SECRET`.
+Required: `DATABASE_URL` (Neon), `AGENTMAIL_API_KEY_MAC`, `AGENTMAIL_INBOX_ID`, `STRIPE_SECRET_KEY` (sandbox key everywhere until go-live), `STRIPE_WEBHOOK_SECRET`, `OWNER_ALERT_EMAIL`, `SITE_URL`, `EVENT_LINK_SECRET`.
 Go-live only: `LIVE_STRIPE_SECRET_KEY`, `LIVE_PAYMENTS_ENABLED=1` (Production only), and the live webhook's own `STRIPE_WEBHOOK_SECRET` in Production.
 Optional: `CRON_SECRET` (events digest), `FOUNDING_MODE`, `AUTO_APPROVE_EVENTS`, `WELCOME_EMAIL_DISABLED`, `WELCOME_EMAIL_ALLOWLIST`, plus price overrides (`STRIPE_MONTHLY_PRICE_ID`, `STRIPE_ANNUAL_PRICE_ID`, `STRIPE_FOUNDING_COUPON_ID`, add-on lookup keys). Live mode ignores price overrides on purpose.
 

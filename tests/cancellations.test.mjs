@@ -13,7 +13,7 @@ function fakeSql(answers = []) {
   };
   f.log = log; return f;
 }
-const env = { OWNER_ALERT_EMAIL: 'owner@example.org', AGENTMAIL_API_KEY: 'k', SITE_URL: 'https://x.test' };
+const env = { OWNER_ALERT_EMAIL: 'owner@example.org', AGENTMAIL_API_KEY_MAC: 'k', SITE_URL: 'https://x.test' };
 const mailFetch = sent => async (url, opt) => { sent.push({ url, body: JSON.parse(opt.body) }); return { ok: true, status: 200, json: async () => ({}) }; };
 
 test('cleanReason accepts only known keys, trims and caps the comment', () => {
