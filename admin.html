@@ -110,10 +110,11 @@
       var sm = document.createElement('small');
       sm.textContent = '#' + l.id + ' · ' + l.email + ' · ' + l.phone + ' · ' + new Date(l.created).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + (l.qualified ? 'qualified' : 'not qualified') + (l.checkout ? ' · reached checkout' : '') + ' · ' + (l.source || 'direct');
       who.appendChild(sm); row.appendChild(who);
-      var a = document.createElement('a'); a.className = 'nav'; a.textContent = 'Email';
-      var first = (l.name || '').split(' ')[0] || 'there';
-      var body = 'Hi ' + first + ',\n\nYou started joining Mansfield Athletic Club and have not finished. The first 20 on the roster get their first month free. Finish here: ' + location.origin + '/join\n\nGreg\nMansfield Athletic Club';
-      a.href = 'mailto:' + encodeURIComponent(l.email).replace('%40', '@') + '?subject=' + encodeURIComponent('Your spot on the Mansfield Athletic Club roster') + '&body=' + encodeURIComponent(body);
+      var a = document.createElement('button'); a.type = 'button'; a.className = 'nav'; a.textContent = 'Email';
+      a.onclick = function () {
+        a.disabled = true; a.textContent = 'Sending...';
+        api('admin-email-lead', { id: l.id }).then(function (r) { a.textContent = r.ok ? 'Sent' : 'Retry'; a.disabled = r.ok; if (!r.ok) say('lmsg', r.body.message || 'Could not send.'); });
+      };
       row.appendChild(a); list.appendChild(row);
     });
   }

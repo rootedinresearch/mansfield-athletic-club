@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 import { sendWelcomeEmail } from '../lib/welcome-email.mjs';
+import { sendOwnerMessage } from '../lib/owner-alert.mjs';
 import { checkoutConfigured, createCheckout } from '../lib/stripe-checkout.mjs';
 
 const MAX_ATTEMPTS_PER_HOUR = 8;
@@ -40,6 +41,13 @@ export default {
       ON CONFLICT (request_id) DO UPDATE SET request_id = EXCLUDED.request_id
       RETURNING id, (xmax = 0) AS inserted`;
     if (!rows[0]) return null;
+    if (rows[0].inserted) {
+      // Heads-up to the owner for every new lead (paid members get their own alert after payment).
+      const tag = process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production' ? '[TEST] ' : '';
+      const text = `New lead — Mansfield Athletic Club\n\nName: ${entry.name}\nEmail: ${entry.email}\nPhone: ${entry.phone}\nSource: ${entry.utmSource || 'direct'}\nQualified: ${entry.qualified ? 'Yes' : 'No'}`;
+      try { await sendOwnerMessage({ subject: `${tag}New MAC lead: ${entry.name}`, text, html: `<pre style="font-family:Arial,sans-serif;font-size:14px">${text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</pre>` }, process.env, fetch, ['owner-alert', 'new-lead']); }
+      catch { console.error('Lead alert failed'); }
+    }
     return { id: rows[0].id, inserted: rows[0].inserted };
   }, {
     // Only used when Stripe isn't configured; otherwise the welcome email goes out after payment.
