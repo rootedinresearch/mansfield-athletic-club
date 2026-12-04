@@ -184,3 +184,10 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - [ ] **[OWNER]** Day 7 of the ads: pause the weakest ad; check cost per Lead and cost per paid member.
 - [ ] **[OWNER]** Optional later: Meta Sales campaign optimizing for Purchase once volume exists; Conversions API (server-side) if attribution looks thin.
 - Done 2026-12-02: Search Console verified by HTML tag, sitemap submitted; Meta Purchase sends value (verified in Test Events: 7.99, USD, eventID = Stripe session id).
+
+## Lead email from /admin (PR pending)
+- /admin Leads: the Email button used to be a `mailto:` link (it did nothing without a mail app). It now opens an editable message and sends from the club inbox (`AGENTMAIL_INBOX_ID`, default mansfield-athletic-club-76063@agentmail.to). Replies land in that inbox.
+- Every send is logged in new table `lead_emails` (added by `vercel-build`): date and time, from, to, subject, full text, status (sent, failed, not sent) and any error. Each lead shows "Emailed N times, last <date time>", and the Sent button shows exactly what went out.
+- Each lead also shows whether they opted in to SMS (`sms_consent`, with the time). The site only records the opt-in; it does not send texts yet.
+- Routes: `admin-lead-email` (POST) and `admin-lead-emails` (GET), owner session only. The address is read from the database, not the browser; one email per lead per 60 seconds.
+

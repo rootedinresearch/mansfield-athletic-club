@@ -128,6 +128,17 @@ async function setup() {
     token_hash TEXT PRIMARY KEY,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     expires_at TIMESTAMPTZ NOT NULL)`;
+  await sql`CREATE TABLE IF NOT EXISTS lead_emails (
+    id BIGSERIAL PRIMARY KEY,
+    roster_signup_id BIGINT NOT NULL REFERENCES roster_signups(id) ON DELETE CASCADE,
+    sent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    from_address TEXT NOT NULL,
+    to_address TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    body_text TEXT NOT NULL,
+    status TEXT NOT NULL,
+    error TEXT)`;
+  await sql`CREATE INDEX IF NOT EXISTS lead_emails_signup_idx ON lead_emails (roster_signup_id, sent_at DESC)`;
   await sql`ALTER TABLE captain_tokens ADD COLUMN IF NOT EXISTS new_email TEXT`;
   await sql`CREATE TABLE IF NOT EXISTS membership_cancellations (
     id BIGSERIAL PRIMARY KEY,

@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/portal.css">
-<style>.arow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--edge)}.arow .who{flex:1;min-width:0}.arow .who small{display:block;color:var(--ash);font-size:12px;overflow:hidden;text-overflow:ellipsis}.arow button{padding:8px 12px;font-size:12px}</style></head><body>
+<style>.arow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--edge)}.arow .who{flex:1;min-width:0}.arow .who small{display:block;color:var(--ash);font-size:12px;overflow:hidden;text-overflow:ellipsis}.arow button{padding:8px 12px;font-size:12px}.lead{padding:12px 0;border-top:1px solid var(--edge)}.compose{margin-top:10px;display:grid;gap:8px}.compose small{color:var(--ash)}.compose textarea{width:100%;font:inherit}.compose .bar{display:flex;gap:8px}.sentlist{margin-top:10px}.sentmail{border:1px solid var(--edge);padding:10px;margin-top:8px}.sentmail small{display:block;color:var(--ash);font-size:12px}.sentmail pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:8px 0 0}.smsyes{color:var(--gold)!important}</style></head><body>
 <header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" id="out" href="#" hidden>Log out</a></header>
 <main><div class="wrap">
 <div id="tabs" hidden style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="full" id="tabMembers">Members</button><button type="button" class="full ghost" id="tabLeads">Leads</button></div>
@@ -25,7 +25,7 @@
 </div>
 <div class="card" id="leadsPanel" hidden>
   <h1>Leads (not paid yet)</h1>
-  <p class="sub">Everyone who filled out the join form and has not paid. Email goes out from your own mail app with the founding offer: first 20 on the roster get their first month free.</p>
+  <p class="sub">Everyone who filled out the join form and has not paid. Click Email to send a follow-up from the club inbox. Every email is logged with its date and time, and Sent shows exactly what went out. The default message is the founding offer: first 20 on the roster get their first month free.</p>
   <input id="lq" placeholder="Search by name, email or phone" aria-label="Search leads">
   <div class="count" id="lcount" style="margin-top:8px"></div>
   <div id="llist"></div>
@@ -99,28 +99,74 @@
     $('tabMembers').className = 'full' + (m ? '' : ' ghost'); $('tabLeads').className = 'full' + (m ? ' ghost' : '');
     if (!m) loadLeads();
   }
+  var leadFrom = '';
+  function fmtWhen(d) { return new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+  function renderSent(box, emails) {
+    box.textContent = '';
+    if (!emails.length) { box.appendChild(el('small', '', 'Nothing sent to this lead yet.')); return; }
+    emails.forEach(function (m) {
+      var d = el('div', 'sentmail');
+      d.appendChild(el('strong', '', (m.result === 'sent' ? 'Sent ' : m.result === 'failed' ? 'Failed ' : 'Not sent ') + fmtWhen(m.sentAt)));
+      d.appendChild(el('small', '', 'From ' + m.from + ' to ' + m.to));
+      d.appendChild(el('small', '', 'Subject: ' + m.subject));
+      d.appendChild(el('pre', '', m.text));
+      if (m.error) d.appendChild(el('small', 'err', m.error));
+      box.appendChild(d);
+    });
+  }
   function renderLeads() {
     var q = $('lq').value.trim().toLowerCase(), list = $('llist'); list.textContent = '';
     var rows = leadsAll.filter(function (l) { return !q || (l.name + ' ' + l.email + ' ' + l.phone).toLowerCase().indexOf(q) >= 0; });
-    $('lcount').textContent = rows.length + ' of ' + leadsAll.length + ' leads.';
+    $('lcount').textContent = rows.length + ' of ' + leadsAll.length + ' leads.' + (leadFrom ? ' Emails go out from ' + leadFrom + '; replies land in that inbox.' : '');
     rows.forEach(function (l) {
-      var row = document.createElement('div'); row.className = 'arow';
-      var who = document.createElement('div'); who.className = 'who';
-      var nm = document.createElement('strong'); nm.textContent = l.name; who.appendChild(nm);
-      var sm = document.createElement('small');
-      sm.textContent = '#' + l.id + ' · ' + l.email + ' · ' + l.phone + ' · ' + new Date(l.created).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + (l.qualified ? 'qualified' : 'not qualified') + (l.checkout ? ' · reached checkout' : '') + ' · ' + (l.source || 'direct');
-      who.appendChild(sm); row.appendChild(who);
-      var a = document.createElement('a'); a.className = 'nav'; a.textContent = 'Email';
-      var first = (l.name || '').split(' ')[0] || 'there';
-      var body = 'Hi ' + first + ',\n\nYou started joining Mansfield Athletic Club and have not finished. The first 20 on the roster get their first month free. Finish here: ' + location.origin + '/join\n\nGreg\nMansfield Athletic Club';
-      a.href = 'mailto:' + encodeURIComponent(l.email).replace('%40', '@') + '?subject=' + encodeURIComponent('Your spot on the Mansfield Athletic Club roster') + '&body=' + encodeURIComponent(body);
-      row.appendChild(a); list.appendChild(row);
+      var wrap = el('div', 'lead'); var row = el('div', 'arow'); row.style.borderTop = '0'; row.style.padding = '0';
+      var who = el('div', 'who'); who.appendChild(el('strong', '', l.name));
+      who.appendChild(el('small', '', '#' + l.id + ' · ' + l.email + ' · ' + l.phone + ' · ' + new Date(l.created).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + (l.qualified ? 'qualified' : 'not qualified') + (l.checkout ? ' · reached checkout' : '') + ' · ' + (l.source || 'direct')));
+      who.appendChild(el('small', l.sms ? 'smsyes' : '', l.sms ? 'SMS: opted in' + (l.smsAt ? ' ' + fmtWhen(l.smsAt) : '') : 'SMS: not opted in (email only)'));
+      var status = el('small', '', l.sentCount ? 'Emailed ' + l.sentCount + (l.sentCount > 1 ? ' times' : ' time') + ', last ' + fmtWhen(l.lastSent) : 'Not emailed yet');
+      who.appendChild(status); row.appendChild(who);
+      var panel = el('div', 'compose'); panel.hidden = true;
+      var sent = el('div', 'sentlist'); sent.hidden = true;
+      var viewBtn = el('button', 'ghost', 'Sent'); viewBtn.type = 'button';
+      function loadSent() { return api('admin-lead-emails&id=' + l.id).then(function (r) { renderSent(sent, r.ok ? r.body.emails : []); if (!r.ok) say('lmsg', r.body.message || 'Could not load sent emails.'); }); }
+      viewBtn.onclick = function () { sent.hidden = !sent.hidden; if (!sent.hidden) loadSent(); };
+      var btn = el('button', '', 'Email'); btn.type = 'button';
+      btn.onclick = function () {
+        if (!panel.hidden) { panel.hidden = true; return; }
+        panel.textContent = '';
+        var first = (l.name || '').trim().split(/\s+/)[0] || 'there';
+        panel.appendChild(el('small', '', 'From: ' + (leadFrom || 'club inbox')));
+        panel.appendChild(el('small', '', 'To: ' + l.email));
+        var subj = el('input'); subj.value = 'Your spot on the Mansfield Athletic Club roster'; subj.setAttribute('aria-label', 'Subject'); panel.appendChild(subj);
+        var txt = el('textarea'); txt.rows = 9; txt.setAttribute('aria-label', 'Message');
+        txt.value = 'Hi ' + first + ',\n\nYou started joining Mansfield Athletic Club and have not finished. The first 20 on the roster get their first month free. Finish here: ' + location.origin + '/join\n\nGreg\nMansfield Athletic Club';
+        panel.appendChild(txt);
+        var go = el('button', '', 'Send email'); go.type = 'button';
+        var cancel = el('button', 'ghost', 'Cancel'); cancel.type = 'button'; cancel.onclick = function () { panel.hidden = true; };
+        go.onclick = function () {
+          go.disabled = true; go.textContent = 'Sending…';
+          api('admin-lead-email', { id: l.id, subject: subj.value, text: txt.value }).then(function (r) {
+            go.disabled = false; go.textContent = 'Send email';
+            if (r.ok) {
+              l.sentCount = (l.sentCount || 0) + 1; l.lastSent = r.body.email.sentAt;
+              status.textContent = 'Emailed ' + l.sentCount + (l.sentCount > 1 ? ' times' : ' time') + ', last ' + fmtWhen(l.lastSent);
+              panel.hidden = true; say('lmsg', 'Sent to ' + l.email + ' from ' + r.body.email.from + ' at ' + fmtWhen(r.body.email.sentAt) + '.', true);
+              sent.hidden = false; loadSent();
+            } else { say('lmsg', r.body.message || 'Could not send.'); if (r.body.email) { sent.hidden = false; loadSent(); } }
+          });
+        };
+        var bar = el('div', 'bar'); bar.appendChild(go); bar.appendChild(cancel); panel.appendChild(bar);
+        panel.hidden = false; txt.focus();
+      };
+      row.appendChild(viewBtn); row.appendChild(btn);
+      wrap.appendChild(row); wrap.appendChild(panel); wrap.appendChild(sent); list.appendChild(wrap);
     });
   }
   function loadLeads() {
     return api('admin-leads').then(function (r) {
       if (!r.ok) { say('lmsg', r.body.message || 'Could not load leads.'); return; }
-      leadsAll = r.body.leads; say('lmsg', ''); renderLeads();
+      leadsAll = r.body.leads; leadFrom = r.body.from || ''; say('lmsg', ''); renderLeads();
     });
   }
   $('lq').oninput = renderLeads;
