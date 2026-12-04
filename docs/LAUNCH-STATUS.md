@@ -13,7 +13,7 @@ Living handoff for Mansfield Athletic Club (76063). Any agent or person picking 
 | Repo | `rootedinresearch/mansfield-athletic-club` (default branch `main`) |
 | Hosting | Vercel project `mansfield-athletic-club`, team `greghladik-9753s-projects`, id `prj_agaZbyx8mlytviFkolzh64OKFKjB` |
 | Database | Neon Postgres (`roster_signups` is the roster source of truth; filter `environment = 'production'`) |
-| Email | AgentMail inbox `mansfield-athletic-club-76063@agentmail.to` |
+| Email | AgentMail inbox `pickupgames@agentmail.to` |
 | Stripe live | `acct_1UhgxU2d7IaqsvTi` (Mansfield Athletic Club). Webhook `we_1Uhhl32d7IaqsvTiLky84inE` |
 | Stripe sandbox | `acct_1UhXtuGixHxSNN9B` ("citron-engine"). Webhook `we_1Uhi3cGixHxSNN9BBzJ6oVpn` |
 | Do not touch | Garden Cheat Codes Stripe accounts (separate project, set up later on the owner's instruction) |

@@ -3,7 +3,7 @@ import { neon } from '@neondatabase/serverless';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 async function setup() {
-  if (!process.env.DATABASE_URL || !process.env.AGENTMAIL_API_KEY) {
+  if (!process.env.DATABASE_URL || !process.env.AGENTMAIL_API_KEY_MAC) {
     throw new Error('Connect Neon and AgentMail before building.');
   }
   const sql = neon(process.env.DATABASE_URL);
@@ -150,31 +150,24 @@ async function setup() {
   console.log('Neon roster_signups table ready.');
   await setupStripeSandbox();
 
-  const headers = { Authorization: `Bearer ${process.env.AGENTMAIL_API_KEY}`, 'Content-Type': 'application/json' };
-  const clientId = 'mansfield-athletic-club-primary-v1';
+  const headers = { Authorization: `Bearer ${process.env.AGENTMAIL_API_KEY_MAC}`, 'Content-Type': 'application/json' };
+  const inboxAddress = 'pickupgames@agentmail.to';
   async function findInbox() {
-    let pageToken;
-    do {
-      const url = new URL('https://api.agentmail.to/v0/inboxes');
-      if (pageToken) url.searchParams.set('page_token', pageToken);
-      const response = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
-      if (!response.ok) throw new Error(`AgentMail list failed (${response.status}).`);
-      const page = await response.json();
-      const match = page.inboxes?.find(inbox => inbox.client_id === clientId);
-      if (match) return match;
-      pageToken = page.next_page_token;
-    } while (pageToken);
-    return null;
+    // The inbox already exists in the owner's AgentMail account; look it up by its address.
+    const response = await fetch(`https://api.agentmail.to/v0/inboxes/${encodeURIComponent(inboxAddress)}`, { headers, signal: AbortSignal.timeout(15000) });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`AgentMail lookup failed (${response.status}).`);
+    return response.json();
   }
   let inbox = await findInbox();
   if (!inbox) {
     const response = await fetch('https://api.agentmail.to/v0/inboxes', {
       method: 'POST', headers, signal: AbortSignal.timeout(15000),
-      body: JSON.stringify({ username: 'mansfield-athletic-club-76063', display_name: 'Mansfield Athletic Club', client_id: clientId }),
+      body: JSON.stringify({ username: 'pickupgames', display_name: 'Mansfield Athletic Club' }),
     });
     if (response.ok) inbox = await response.json();
     else {
-      // A concurrent deployment may have provisioned the same client ID.
+      // A concurrent deployment may have provisioned the same inbox.
       inbox = await findInbox();
       if (!inbox) throw new Error(`AgentMail inbox creation failed (${response.status}).`);
     }

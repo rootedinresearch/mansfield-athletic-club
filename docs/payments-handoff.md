@@ -24,7 +24,7 @@ This documentation update is a new PR and needs its own merge. It does not chang
 
 - Public application uses sandbox checkout. Do not enable real payments without explicit approval and a verified live configuration.
 - Neon is the roster source of truth (`roster_signups`); filter `environment = 'production'` to exclude preview tests.
-- Project inbox: `mansfield-athletic-club-76063@agentmail.to`. Welcome email delivery for the latest completed checkout was not independently verified.
+- Project inbox: `pickupgames@agentmail.to`. Welcome email delivery for the latest completed checkout was not independently verified.
 - Prices: base $7.99/month or $79.99/year. Captain is a separate recurring add-on: +$7/month or +$84/year, totals $14.99/month or $163.99/year.
 - THE STARTING LINEUP: “Twenty guys. The original roster. Where Mansfield Athletic Club began.” Base monthly first invoice only; Captain remains payable. Annual excluded. No coupon expiration was configured.
 - DOB uses MM/DD/YYYY in the form and ISO YYYY-MM-DD in storage. Quiz Back/forward/restart fixes are merged.

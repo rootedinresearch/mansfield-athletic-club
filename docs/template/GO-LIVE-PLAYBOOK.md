@@ -4,7 +4,7 @@ Do the phases in order. **[OWNER]** = only the owner can do it (accounts, dashbo
 
 ## Phase 0: Setup
 - [ ] **[OWNER]** Fill in `docs/SITE-BRIEF.md`.
-- [ ] **[OWNER]** Create the new GitHub repo from this template; create the Vercel project from it (Framework: Other). Connect Neon and AgentMail integrations so `DATABASE_URL` and `AGENTMAIL_API_KEY` are injected.
+- [ ] **[OWNER]** Create the new GitHub repo from this template; create the Vercel project from it (Framework: Other). Connect Neon and AgentMail integrations so `DATABASE_URL` and `AGENTMAIL_API_KEY_MAC` are injected.
 - [ ] **[OWNER]** Create a Stripe account for the new business and one sandbox. Paste the sandbox key into Vercel as `STRIPE_SECRET_KEY` (all environments).
 - [ ] **[OWNER]** Vercel Settings > Git > Ignored Build Step: `git diff --quiet HEAD^ HEAD -- . ':(exclude)docs' ':(exclude)README.md'` so docs-only commits do not build.
 - [ ] **[AGENT]** Create `docs/LAUNCH-STATUS.md` with the task list below and the where-things-live table.

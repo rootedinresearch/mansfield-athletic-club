@@ -61,7 +61,7 @@ function fakeSql(log) {
   };
 }
 const row = { id: 1, email: 'A@B.com', full_name: 'Cap Tain' };
-const mailEnv = { AGENTMAIL_API_KEY: 'k', SITE_URL: 'https://club.test' };
+const mailEnv = { AGENTMAIL_API_KEY_MAC: 'k', SITE_URL: 'https://club.test' };
 
 test('invite: success returns true and keeps the claim', async () => {
   const log = [];
