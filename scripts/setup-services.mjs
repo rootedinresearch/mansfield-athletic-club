@@ -3,7 +3,9 @@ import { neon } from '@neondatabase/serverless';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 async function setup() {
-  if (!process.env.DATABASE_URL || !process.env.AGENTMAIL_API_KEY_MAC) {
+  // Preview builds may run without the AgentMail key (it is a Production secret); Production still requires it.
+  const skipInbox = !process.env.AGENTMAIL_API_KEY_MAC && process.env.VERCEL_ENV === 'preview';
+  if (!process.env.DATABASE_URL || (!process.env.AGENTMAIL_API_KEY_MAC && !skipInbox)) {
     throw new Error('Connect Neon and AgentMail before building.');
   }
   const sql = neon(process.env.DATABASE_URL);
@@ -150,6 +152,12 @@ async function setup() {
   console.log('Neon roster_signups table ready.');
   await setupStripeSandbox();
 
+  if (skipInbox) {
+    await mkdir('assets', { recursive: true });
+    await writeFile('assets/contact.json', JSON.stringify({ email: 'pickupgames@agentmail.to' }) + '\n');
+    console.log('Preview build: AgentMail key not set, skipped inbox check.');
+    return;
+  }
   const headers = { Authorization: `Bearer ${process.env.AGENTMAIL_API_KEY_MAC}`, 'Content-Type': 'application/json' };
   const inboxAddress = 'pickupgames@agentmail.to';
   async function findInbox() {
