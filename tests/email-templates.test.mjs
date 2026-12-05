@@ -43,3 +43,25 @@ test('the 10 referral invite wordings are all valid and carry the code', async (
   }
   assert.ok(cleanTemplate('referral-share', TEMPLATES['referral-share'].defaults).subject);
 });
+
+test('[label](url) becomes a clickable link, and the plain copy keeps the url', async () => {
+  const { toPlain } = await import('../lib/email-templates.mjs');
+  const h = toHtml('Go: [Share on Facebook](https://example.com/a?b=1&c=2)');
+  assert.match(h, /<a href="https:\/\/example\.com\/a\?b=1&amp;c=2"[^>]*>Share on Facebook<\/a>/);
+  assert.ok(!h.includes('>https://example.com'));
+  assert.equal(toPlain('[Join](https://x.test/y)'), 'Join: https://x.test/y');
+});
+
+test('invite wordings use hyperlinks and the share links are built from the code', async () => {
+  const { INVITE_OPTIONS, inviteLinks, render } = await import('../lib/email-templates.mjs');
+  const l = inviteLinks({ origin: 'https://club.test', code: 'MAC-K7P2QX', first: 'Marcus' });
+  assert.equal(l.link, 'https://club.test/join?ref=MAC-K7P2QX&utm_source=referral');
+  assert.equal(l.share, 'https://club.test/share?ref=MAC-K7P2QX&n=Marcus');
+  assert.match(l.fb, /^https:\/\/www\.facebook\.com\/sharer\/sharer\.php\?u=.*&quote=/);
+  for (const o of INVITE_OPTIONS) {
+    assert.match(o.text, /\[Share on Facebook\]\(\{\{fb\}\}\)/);
+    assert.match(o.text, /10 free/);
+    assert.ok(!/(^|\s)\{\{link\}\}(\s|$)/.test(o.text), 'no bare long url');
+  }
+  assert.ok(!render(INVITE_OPTIONS[0].text, { first: 'M', code: 'C', ...l }).includes('{{'));
+});

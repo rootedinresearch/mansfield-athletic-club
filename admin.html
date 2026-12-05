@@ -58,9 +58,10 @@
     <button class="full ghost" id="tplMakeCodes" type="button" style="margin-top:8px">Create codes for members who do not have one</button>
   </div>
   <h2 style="margin-top:16px">Preview</h2>
-  <div class="sentmail"><small id="tplPrevSubject"></small><pre id="tplPrevText"></pre></div>
+  <div class="sentmail"><small id="tplPrevSubject"></small><div id="tplPrevText" style="white-space:pre-wrap;word-break:break-word"></div></div>
   <div id="tplSendRow" hidden style="margin-top:12px">
-    <button class="full" id="tplCopy" type="button">Copy message</button>
+    <button class="full" id="tplCopyRich" type="button">Copy email with clickable links</button>
+    <button class="full ghost" id="tplCopy" type="button" style="margin-top:8px">Copy as plain text</button>
     <button class="full ghost" id="tplCopySubject" type="button" style="margin-top:8px">Copy subject</button>
     <button class="full ghost" id="tplMailto" type="button" style="margin-top:8px">Open in my email app</button>
     <button class="full ghost" id="tplFb" type="button" style="margin-top:8px">Share on Facebook</button>
@@ -263,13 +264,22 @@
   function tplVars(t) {
     var id = $('tplMember').value, m = refMembers.filter(function (x) { return String(x.id) === id; })[0];
     if (!t.manual || !m) return t.sample;
-    return { first: (m.name || '').split(' ')[0] || 'there', code: m.code, link: location.origin + '/join?ref=' + encodeURIComponent(m.code) + '&utm_source=referral' };
+    var first = (m.name || '').split(' ')[0] || 'there', link = location.origin + '/join?ref=' + encodeURIComponent(m.code) + '&utm_source=referral';
+    var sh = tplAll.filter(function (x) { return x.key === 'referral-share'; })[0];
+    var post = fill(sh ? sh.text : '', { first: first, code: m.code, link: link });
+    return { first: first, code: m.code, link: link, share: location.origin + '/share?ref=' + encodeURIComponent(m.code) + '&n=' + encodeURIComponent(first), fb: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link) + '&quote=' + encodeURIComponent(post) };
   }
   function tplPreview() {
     var t = tplCur(); if (!t) return; var v = tplVars(t);
     $('tplPrevSubject').textContent = 'Subject: ' + fill($('tplSubject').value, v);
-    $('tplPrevText').textContent = fill($('tplText').value, v);
+    $('tplPrevText').innerHTML = mdHtml(fill($('tplText').value, v));
   }
+  function escH(x) { return String(x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function mdHtml(text) {
+    return escH(text).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<]+)/g, function (m, label, href, bare) { var u = bare || href; return '<a href="' + u + '" target="_blank" rel="noopener" style="color:#D9A441;font-weight:bold">' + (bare || label) + '</a>'; });
+  }
+  function plainOf(text) { return text.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1: $2'); }
+  function curText() { var t = tplCur(); return fill($('tplText').value, tplVars(t)); }
   function copyNow(text, btn, label) {
     var done = function () { var old = btn.textContent; btn.textContent = label || 'Copied'; setTimeout(function () { btn.textContent = old; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { say('tplMsg', 'Copy failed. Select the text and copy it.'); });
@@ -320,12 +330,18 @@
     $('tplMakeCodes').disabled = true;
     api('admin-referral-codes', {}).then(function (r) { $('tplMakeCodes').disabled = false; say('tplMsg', r.ok ? r.body.made + ' code(s) created' + (r.body.more ? '. More members are waiting: tap again.' : '.') : (r.body.message || 'Could not create codes.'), r.ok); if (r.ok) loadTemplates($('tplPick').value); });
   };
-  $('tplCopy').onclick = function () { copyNow($('tplPrevText').textContent, $('tplCopy'), 'Copied'); };
+  $('tplCopy').onclick = function () { copyNow(plainOf(curText()), $('tplCopy'), 'Copied'); };
+  $('tplCopyRich').onclick = function () {
+    var html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6">' + mdHtml(curText()).replace(/\n/g, '<br>') + '</div>', plain = plainOf(curText()), btn = $('tplCopyRich');
+    var done = function () { var old = btn.textContent; btn.textContent = 'Copied with links'; setTimeout(function () { btn.textContent = old; }, 1800); };
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]).then(done, function () { copyNow(plain, btn, 'Copied as text'); });
+    else copyNow(plain, btn, 'Copied as text');
+  };
   $('tplCopySubject').onclick = function () { copyNow($('tplPrevSubject').textContent.replace(/^Subject: /, ''), $('tplCopySubject'), 'Copied'); };
   $('tplMailto').onclick = function () {
     var m = refMembers.filter(function (x) { return String(x.id) === $('tplMember').value; })[0];
     if (!m) { say('tplMsg', 'Pick a member first.'); return; }
-    location.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent($('tplPrevSubject').textContent.replace(/^Subject: /, '')) + '&body=' + encodeURIComponent($('tplPrevText').textContent);
+    location.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent($('tplPrevSubject').textContent.replace(/^Subject: /, '')) + '&body=' + encodeURIComponent(plainOf(curText()));
   };
   $('tplFb').onclick = function () { var s = shareParts(); copyNow(s.post, $('tplFb'), 'Text copied'); window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(s.link), '_blank', 'noopener,width=640,height=560'); };
   $('tplIg').onclick = function () { var s = shareParts(); copyNow(s.post, $('tplIg'), 'Text copied'); window.open('https://www.instagram.com/', '_blank', 'noopener'); };
