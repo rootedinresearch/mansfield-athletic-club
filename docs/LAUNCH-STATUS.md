@@ -203,10 +203,11 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 
 
 ## Referral program (PR pending)
-- Every paying member gets 10 single-use codes (format MAC-XXXXXX), created the first time they open the Invite tab in the portal. Each is a Stripe promotion code (max 1 redemption, first-time customers only) on one shared coupon: $7.99 off once, base membership only. The coupon is created on first use (sandbox id `mac_referral_first_month_v1`, live id `mac_referral_first_month_live_v1`), so there is no manual Stripe setup.
-- A friend arrives on `/join?ref=CODE`. The code is saved on their signup and auto-applied at checkout (monthly: first month free; annual: $7.99 off; Captain add-on still charged). It replaces the founding free month, it does not stack with it.
-- A code counts as redeemed when the friend's payment completes (`recordCheckout`). When a member reaches 10, a $23.97 (3 x $7.99) credit is added to their Stripe customer balance, once (database claim plus Stripe idempotency key). Failures show in /admin with a Retry credit button.
-- Member view: portal Invite tab (progress bar, 10 codes, Copy link, Share on Facebook, "I just joined" share, ready-to-post message). Owner view: /admin Referrals tab (members, progress, credits, recent redemptions with friend name and email).
-- Facebook: apps cannot post to groups or pages for a member, so the buttons open Facebook's share dialog with the member's link and copy the post text to paste. Open Graph tags added to `/` and `/join` so the preview has a title and photo.
-- Limits: a friend who types a MAC code into Stripe's own promo box (instead of using the link) gets the discount but is not counted. Codes are not created for members who are not active.
-- Before going live: test in sandbox with a full 10-friend run, then confirm the first live code creates the live coupon.
+- Every paying member gets ONE code (format MAC-XXXXXX), created the first time they open the Invite tab in the portal. It is a Stripe promotion code that 10 friends can use (max 10 redemptions, first-time customers only).
+- The code rides on the founding free-month coupon, so referral free months and founding free months share the same pool of 20. When the 20 are gone, new codes are not activated and friends pay the regular price; referral credit still counts for paid friends who arrived on a code.
+- A friend arrives on `/join?ref=CODE`. The code is saved on their signup and auto-applied at checkout on the MONTHLY plan (first month free, Captain add-on still charged). Annual plans get no referral discount. It replaces the founding auto-discount, it does not stack.
+- A use counts when the friend's payment completes (`recordCheckout`), once per friend, never the member's own code, never an 11th. At 10 uses the member gets a $23.97 (3 x $7.99) credit on their Stripe customer balance, once (database claim plus Stripe idempotency key). Failures show in /admin with a Retry credit button.
+- Member view: portal Invite tab (code, progress bar, Copy link, Share on Facebook, ready-to-post message, "I just joined" share). Owner view: /admin Referrals tab (members, code, uses, credits, recent redemptions with friend name and email).
+- Facebook: apps cannot post to groups or pages for a member, so the buttons open Facebook's share dialog with the member's link and copy the post text to paste. Open Graph tags added to `/` and `/join`.
+- Limits: a friend who types the code into Stripe's own promo box instead of using the link gets the discount but is not counted.
+- Before going live: sandbox test of a full 10-friend run.

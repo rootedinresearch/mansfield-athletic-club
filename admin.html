@@ -42,7 +42,7 @@
 </div>
 <div class="card" id="refPanel" hidden>
   <h1>Referrals</h1>
-  <p class="sub">Every paying member gets 10 single-use codes. A code counts when the friend's payment completes. At 10, the member gets a $23.97 credit (3 months) on their Stripe account.</p>
+  <p class="sub">Every paying member gets one code that 10 friends can use. A use counts when the friend's payment completes. The friend's free month comes out of the same 20 free months as the founding offer. At 10 uses, the member gets a $23.97 credit (3 months) on their Stripe account.</p>
   <div class="count" id="rsum"></div>
   <h2 style="margin-top:16px">Members</h2>
   <div id="rmembers"></div>
@@ -189,13 +189,13 @@
     return api('admin-referrals').then(function (r) {
       if (!r.ok) { say('rmsg', r.body.message || 'Could not load referrals.'); return; }
       var s = r.body.summary, dollars = function (c) { return '$' + (c / 100).toFixed(2); };
-      $('rsum').textContent = s.members + ' members with codes. ' + s.arrivals + ' friends arrived on a referral link. ' + s.redeemed + ' codes redeemed (paid). ' + s.credited + ' rewards credited (' + dollars(s.creditedCents) + ')' + (s.failed ? '. ' + s.failed + ' credit(s) failed, see below.' : '.');
+      $('rsum').textContent = s.members + ' members with a code. ' + s.arrivals + ' friends arrived on a referral link. ' + s.redeemed + ' code uses (paid). ' + s.credited + ' rewards credited (' + dollars(s.creditedCents) + ')' + (s.failed ? '. ' + s.failed + ' credit(s) failed, see below.' : '.');
       var box = $('rmembers'); box.textContent = '';
-      if (!r.body.members.length) box.appendChild(el('p', 'sub', 'No codes yet. They are created when a paying member opens the Invite tab.'));
+      if (!r.body.members.length) box.appendChild(el('p', 'sub', 'No codes yet. A member's code is created when they open the Invite tab.'));
       r.body.members.forEach(function (m) {
         var row = el('div', 'arow'), who = el('div', 'who'); who.appendChild(el('strong', '', m.name));
         var status = m.reward === 'credited' ? 'Reward credited ' + fmtWhen(m.creditedAt) : m.reward === 'failed' ? 'Credit FAILED: ' + (m.error || 'unknown') : m.reward === 'pending' ? 'Credit pending' : '';
-        who.appendChild(el('small', '', m.email + ' · ' + m.redeemed + ' of ' + r.body.perMember + ' redeemed' + (status ? ' · ' + status : '')));
+        who.appendChild(el('small', '', m.email + ' · code ' + m.code + ' · ' + m.redeemed + ' of ' + r.body.perMember + ' used' + (status ? ' · ' + status : '')));
         row.appendChild(who);
         if (m.reward === 'failed' || m.reward === 'pending') {
           var b = el('button', '', 'Retry credit');

@@ -166,11 +166,14 @@ async function setup() {
     member_id INTEGER NOT NULL REFERENCES roster_signups(id) ON DELETE CASCADE,
     code TEXT NOT NULL UNIQUE,
     stripe_promotion_code_id TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    redeemed_at TIMESTAMPTZ,
-    redeemed_signup_id INTEGER,
-    redeemed_session_id TEXT)`;
-  await sql`CREATE INDEX IF NOT EXISTS referral_codes_member_idx ON referral_codes (member_id)`;
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS referral_codes_member_unique ON referral_codes (member_id)`;
+  await sql`CREATE TABLE IF NOT EXISTS referral_redemptions (
+    id SERIAL PRIMARY KEY,
+    code_id INTEGER NOT NULL REFERENCES referral_codes(id) ON DELETE CASCADE,
+    signup_id INTEGER NOT NULL UNIQUE REFERENCES roster_signups(id) ON DELETE CASCADE,
+    session_id TEXT,
+    redeemed_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
   await sql`CREATE TABLE IF NOT EXISTS referral_rewards (
     id SERIAL PRIMARY KEY,
     member_id INTEGER NOT NULL UNIQUE REFERENCES roster_signups(id) ON DELETE CASCADE,
