@@ -228,10 +228,10 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             <div id="quizFail" class="quiz-stage text-center py-4" hidden>
                                 <h3 class="font-display text-2xl sm:text-3xl font-bold uppercase text-bone">Thanks for your interest.</h3>
                                 <p class="text-sm text-ash mt-2">This first club is a men's club in Mansfield. We are planning coed clubs, women's clubs, and clubs in other zip codes. Join the waitlist and we will email you when one opens near you. No payment.</p>
-                                <form id="quizWl" class="mt-5 text-left space-y-3" novalidate>
-                                    <input id="qwName" autocomplete="given-name" maxlength="80" placeholder="First name" aria-label="First name" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm" required>
-                                    <input id="qwEmail" type="email" autocomplete="email" maxlength="160" placeholder="Email" aria-label="Email" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm" required>
-                                    <input id="qwZip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Zip code" aria-label="Zip code" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm" required>
+                                <div id="quizWl" class="mt-5 text-left space-y-3">
+                                    <input id="qwName" autocomplete="given-name" maxlength="80" placeholder="First name" aria-label="First name" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm">
+                                    <input id="qwEmail" type="email" autocomplete="email" maxlength="160" placeholder="Email" aria-label="Email" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm">
+                                    <input id="qwZip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Zip code" aria-label="Zip code" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm">
                                     <fieldset class="space-y-1">
                                         <legend class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold mb-1">Which club do you want?</legend>
                                         <label class="flex items-center gap-2 text-sm text-bone"><input type="radio" name="qwInterest" value="coed" class="accent-[#D9A441]"> Coed club</label>
@@ -239,9 +239,9 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                         <label class="flex items-center gap-2 text-sm text-bone"><input type="radio" name="qwInterest" value="mens-other-area" class="accent-[#D9A441]"> A men's club in my area (outside Mansfield)</label>
                                     </fieldset>
                                     <input id="qwHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0">
-                                    <button type="submit" id="qwGo" class="w-full bg-gold hover:bg-goldbright text-void font-display text-sm font-bold uppercase tracking-[0.15em] px-5 py-3 rounded-sm transition cursor-pointer">JOIN THE WAITLIST</button>
+                                    <button type="button" id="qwGo" class="w-full bg-gold hover:bg-goldbright text-void font-display text-sm font-bold uppercase tracking-[0.15em] px-5 py-3 rounded-sm transition cursor-pointer">JOIN THE WAITLIST</button>
                                     <p id="qwMsg" role="status" aria-live="polite" class="text-sm"></p>
-                                </form>
+                                </div>
                                 <button type="button" onclick="restartQuiz()" class="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold underline underline-offset-4 cursor-pointer">Change my answers</button>
                             </div>
                         </div>
@@ -990,7 +990,11 @@ fbq('init','1146083675004600');fbq('track','PageView');
             if (!f) return;
             const msg = document.getElementById('qwMsg'), go = document.getElementById('qwGo');
             const say = (t, ok) => { msg.textContent = t; msg.className = 'text-sm ' + (ok ? 'text-gold' : 'text-red-400'); };
-            f.onsubmit = e => {
+            // Not a <form>: it sits inside the signup form, and nested forms are invalid HTML (the browser drops the inner tag).
+            f.querySelectorAll('input[type="text"], input:not([type]), input[type="email"]').forEach(el => {
+                el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
+            });
+            go.onclick = e => {
                 e.preventDefault();
                 const pick = f.querySelector('input[name="qwInterest"]:checked');
                 const body = { name: document.getElementById('qwName').value, email: document.getElementById('qwEmail').value, zip: document.getElementById('qwZip').value,

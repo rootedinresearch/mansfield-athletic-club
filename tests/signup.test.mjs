@@ -323,3 +323,16 @@ test('any man qualifies; the rest of the quiz is recorded for reporting', async 
   await handler(request({ ...payload, requestId: randomUUID(), dob: '1960-01-01', quiz: { ...payload.quiz, mile: 'no' } }));
   assert.equal(saved.qualified, true); assert.equal(saved.meetsProfile, false); assert.equal(saved.quizReasons, 'mile,age'); assert.equal(saved.quizAnswers.mile, 'no');
 });
+
+test('join page has no nested form and no hidden required inputs that block the signup submit', async () => {
+  const html = (await import('node:fs')).readFileSync(new URL('../join.html', import.meta.url), 'utf8');
+  const start = html.indexOf('<form id="rosterForm"');
+  const end = html.indexOf('</form>', start);
+  assert.ok(start > 0 && end > start);
+  const form = html.slice(start, end);
+  assert.ok(!/<form\b/.test(form.slice(10)), 'rosterForm must not contain another <form>');
+  for (const id of ['qwName', 'qwEmail', 'qwZip']) {
+    const tag = form.match(new RegExp(`<input id="${id}"[^>]*>`))[0];
+    assert.ok(!/\brequired\b/.test(tag), `${id} must not be required inside the signup form`);
+  }
+});
