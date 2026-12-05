@@ -247,32 +247,32 @@ fbq('init','1146083675004600');fbq('track','PageView');
                         </div>
 
                         <div id="contactStep" class="space-y-5" hidden>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
+                        <div>
                                 <label for="fullName" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Full Name *</label>
                                 <input type="text" id="fullName" required="" placeholder="JAKE MERCER" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
                             </div>
-                            <div>
-                                <label for="mobileNumber" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Mobile Number (Pickup Texts) *</label>
-                                <input type="tel" id="mobileNumber" required="" placeholder="(817) 555-0148" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
-                                <label class="flex items-start gap-2.5 mt-2.5 text-[11px] sm:text-xs text-ash cursor-pointer">
-                                    <input type="checkbox" id="smsConsent" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
-                                    <span>Text me club updates. Msg &amp; data rates may apply. Reply STOP to opt out.</span>
-                                </label>
-                            </div>
-                        </div>
 
                         <div>
                             <label for="emailAddress" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Email Address *</label>
                             <input type="email" id="emailAddress" required="" placeholder="jake@domain.com" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
                         </div>
 
-                        <div>
-                            <label for="dateOfBirth" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Date of Birth (MM/DD/YYYY) *</label>
-                            <input type="text" id="dateOfBirth" required="" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="MM/DD/YYYY" pattern="\d{2}/\d{2}/\d{4}" oninput="formatDobInput(this)" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
+                        <details class="border border-edge rounded-sm bg-card/40 px-4 py-3">
+                            <summary class="cursor-pointer text-[11px] font-bold uppercase tracking-[0.16em] text-gold">Add more details (optional)</summary>
+                            <p class="text-xs text-ash mt-2">Skip this for now. You can finish your profile after you join.</p>
+                            <div class="space-y-5 mt-4">
+<div>
+                                <label for="mobileNumber" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Mobile Number (Pickup Texts)</label>
+                                <input type="tel" id="mobileNumber" placeholder="(817) 555-0148" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
+                                <label class="flex items-start gap-2.5 mt-2.5 text-[11px] sm:text-xs text-ash cursor-pointer">
+                                    <input type="checkbox" id="smsConsent" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
+                                    <span>Text me club updates. Msg &amp; data rates may apply. Reply STOP to opt out.</span>
+                                </label>
+<div>
+                            <label for="dateOfBirth" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Date of Birth (MM/DD/YYYY)</label>
+                            <input type="text" id="dateOfBirth" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="MM/DD/YYYY" pattern="\d{2}/\d{2}/\d{4}" oninput="formatDobInput(this)" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
                         </div>
-
-                        <!-- Selectable Sport/Workout Pills (All 15 Competitions) -->
+<!-- Selectable Sport/Workout Pills (All 15 Competitions) -->
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <span class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300">
@@ -328,6 +328,8 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                 </button>
                             </div>
                         </div>
+                            </div>
+                        </details>
 
                         <fieldset class="bg-card border border-gold/35 p-4 rounded-sm space-y-3">
                             <legend class="text-gold font-display uppercase">Choose your membership</legend>
@@ -1161,9 +1163,9 @@ fbq('init','1146083675004600');fbq('track','PageView');
             const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
             try {
                 if (Object.values(quiz).some(v => v !== 'yes' && v !== 'no')) throw new Error('Please answer all qualifier questions.');
-                if (!dob) throw new Error('Enter your date of birth as MM/DD/YYYY.');
-                const dobAge = ageFromIso(dob);
-                if (dobAge < 30 || dobAge > 49) trackEvent('age_outside_profile'); // recorded, not blocked
+                const dobText = document.getElementById('dateOfBirth').value.trim();
+                if (dobText && !dob) throw new Error('Enter your date of birth as MM/DD/YYYY, or leave it blank.');
+                if (dob) { const dobAge = ageFromIso(dob); if (dobAge < 30 || dobAge > 49) trackEvent('age_outside_profile'); } // recorded, not blocked
                 if (!document.getElementById('termsCheck').checked) throw new Error('Please agree to the Terms and Conditions.');
                 const response = await fetch('/api/signup', {
                     signal: controller ? controller.signal : undefined,

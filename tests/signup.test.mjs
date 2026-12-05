@@ -22,10 +22,17 @@ test('signup requires validated input and an acknowledged database receipt', asy
   assert.equal((await handler(new Request('https://example.com/api/signup'))).status, 405);
   assert.equal((await handler(request(payload, 'https://other.example'))).status, 403);
   assert.equal((await handler(request({ name: 'Missing fields' }))).status, 400);
-  for (const bad of [{ ...payload, requestId: 'invalid' }, { ...payload, termsAccepted: false }, { ...payload, email: 'invalid' }, { ...payload, dob: '' }, { ...payload, dob: '1990-02-30' }]) {
+  for (const bad of [{ ...payload, requestId: 'invalid' }, { ...payload, termsAccepted: false }, { ...payload, email: 'invalid' }, { ...payload, dob: '1990-02-30' }]) {
     assert.equal((await handler(request(bad))).status, 400);
   }
   assert.equal(calls, 0);
+  // Minimum viable lead: name, email, quiz and terms. Phone, date of birth and sports are optional.
+  let minimal;
+  const mh = createSignupHandler(async entry => { minimal = entry; return { id: 7, inserted: true }; });
+  const min = await mh(request({ ...payload, requestId: randomUUID(), phone: '', dob: '', competitions: '', smsConsent: true }));
+  assert.equal(min.status, 200);
+  assert.equal(minimal.phone, ''); assert.equal(minimal.dob, null); assert.equal(minimal.smsConsent, false);
+  assert.equal(minimal.competitions, 'All Pickup Competitions'); assert.equal(minimal.ageAtSignup, null);
   const response = await handler(request());
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { status: 'ok', receipt: '42', qualified: true, emailed: false, checkout: false });
