@@ -167,6 +167,7 @@ async function setup() {
     code TEXT NOT NULL UNIQUE,
     stripe_promotion_code_id TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`ALTER TABLE referral_codes ADD COLUMN IF NOT EXISTS stripe_fallback_promotion_id TEXT`;
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS referral_codes_member_unique ON referral_codes (member_id)`;
   await sql`CREATE TABLE IF NOT EXISTS referral_redemptions (
     id SERIAL PRIMARY KEY,

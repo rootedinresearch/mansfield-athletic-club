@@ -701,7 +701,7 @@
     const d = r.body, origin = d.origin || location.origin, dollars = (d.rewardCents / 100).toFixed(2);
     const link = d.code ? origin + '/join?ref=' + encodeURIComponent(d.code) + '&utm_source=referral' : '';
     const post = 'I just joined Mansfield Athletic Club in Mansfield, TX: competitive pickup and fitness for former athletes, ages 30 to 49. Weekend afternoon games, 75 minutes, no beginners. Use my code ' + d.code + ' and your first month is free: ' + link;
-    $('inviteSub').textContent = 'You have one code. Up to ' + d.perMember + ' friends can use it, and each gets their first month free (while free months last). When ' + d.perMember + ' friends have joined and paid, you get 3 months free ($' + dollars + ' credit on your account).';
+    $('inviteSub').textContent = 'You have one code. Up to ' + d.perMember + ' friends can use it, and each gets their first month free. When ' + d.perMember + ' friends have joined and paid, you get 3 months free ($' + dollars + ' credit on your account).';
     $('inviteFill').style.width = Math.round(100 * d.redeemed / d.perMember) + '%';
     const rw = d.reward;
     $('inviteStatus').textContent = rw && rw.status === 'credited' ? 'Done. ' + d.perMember + ' of ' + d.perMember + ' friends joined. Your $' + (rw.cents / 100).toFixed(2) + ' credit is on your account and applies to your next invoices.'

@@ -7,9 +7,10 @@ function fakeDb() {
   const db = { codes: [], uses: [], rewards: [], customer: 'cus_1', refOwner: 7 };
   const sql = async (strings, ...v) => {
     const q = strings.join('?').replace(/\s+/g, ' ').trim();
-    if (q.startsWith('SELECT id, code, stripe_promotion_code_id FROM referral_codes')) return db.codes.filter(c => c.member_id === v[0]).slice(0, 1);
-    if (q.startsWith('INSERT INTO referral_codes')) { const row = { id: db.codes.length + 1, member_id: v[0], code: v[1], stripe_promotion_code_id: null }; db.codes.push(row); return [row]; }
+    if (q.startsWith('SELECT id, code, stripe_promotion_code_id, stripe_fallback_promotion_id FROM referral_codes')) return db.codes.filter(c => c.member_id === v[0]).slice(0, 1);
+    if (q.startsWith('INSERT INTO referral_codes')) { const row = { id: db.codes.length + 1, member_id: v[0], code: v[1], stripe_promotion_code_id: null, stripe_fallback_promotion_id: null }; db.codes.push(row); return [row]; }
     if (q.startsWith('UPDATE referral_codes SET stripe_promotion_code_id')) { db.codes.find(c => c.id === v[1]).stripe_promotion_code_id = v[0]; return []; }
+    if (q.startsWith('UPDATE referral_codes SET stripe_fallback_promotion_id')) { db.codes.find(c => c.id === v[1]).stripe_fallback_promotion_id = v[0]; return []; }
     if (q.startsWith('SELECT c.id, c.member_id FROM roster_signups')) return v[0] === db.refOwner ? [] : [{ id: 1, member_id: db.refOwner }];
     if (q.startsWith('INSERT INTO referral_redemptions')) { if (db.uses.some(u => u.signup === v[1])) return []; const u = { id: db.uses.length + 1, code: v[0], signup: v[1] }; db.uses.push(u); return [{ id: u.id }]; }
     if (q.startsWith('SELECT count(*)::int AS n FROM referral_redemptions')) return [{ n: db.uses.filter(u => u.code === v[0]).length }];
@@ -30,7 +31,7 @@ function stripeFake({ failCredit = false, couponUsed = 0 } = {}) {
     const path = url.replace('https://api.stripe.com/v1/', ''); const body = opt.body || '';
     log.push({ path, method: opt.method || 'GET', body, headers: opt.headers });
     const json = (ok, b) => ({ ok, json: async () => b });
-    if (path.startsWith('coupons/') && (opt.method || 'GET') === 'GET') return json(true, { id: path.slice(8), valid: true, max_redemptions: 20, times_redeemed: couponUsed });
+    if (path.startsWith('coupons/') && (opt.method || 'GET') === 'GET') return json(true, path.includes('referral') ? { id: path.slice(8), valid: true } : { id: path.slice(8), valid: true, max_redemptions: 20, times_redeemed: couponUsed });
     if (path === 'promotion_codes') return json(true, { id: 'promo_' + log.length });
     if (path.endsWith('/balance_transactions')) return failCredit ? json(false, { error: { message: 'nope' } }) : json(true, { id: 'cbtxn_1' });
     return json(false, {});
@@ -45,23 +46,23 @@ test('codes are well formed and cleanRef rejects junk', () => {
   for (const bad of ['', 'MAC-ABC', 'MAC-ABCDE0', "MAC-ABCDEF'; DROP", null, undefined, 5]) assert.equal(cleanRef(bad), '');
 });
 
-test('a member gets one code, usable 10 times, on the founding coupon (shared pool of 20)', async () => {
+test('a member gets one code usable 10 times: a starting-lineup code plus an uncapped referral fallback', async () => {
   const { db, sql } = fakeDb(); const s = stripeFake();
   const row = await ensureReferralCode(sql, 5, env, s.fetchImpl);
-  assert.match(row.code, /^MAC-/); assert.ok(row.stripe_promotion_code_id);
+  assert.match(row.code, /^MAC-/); assert.ok(row.stripe_promotion_code_id); assert.ok(row.stripe_fallback_promotion_id);
   const promos = s.log.filter(l => l.path === 'promotion_codes');
-  assert.equal(promos.length, 1);
-  assert.match(promos[0].body, /max_redemptions=10/);
-  assert.match(promos[0].body, /first_time_transaction%5D=true/);
+  assert.equal(promos.length, 2);
+  assert.ok(promos.every(p => /max_redemptions=10/.test(p.body) && /first_time_transaction%5D=true/.test(p.body)));
   assert.match(decodeURIComponent(promos[0].body), /mac_starting_lineup_monthly_v2/);
+  assert.match(decodeURIComponent(promos[1].body), /mac_referral_first_month_v1/);
   await ensureReferralCode(sql, 5, env, s.fetchImpl); // second call adds nothing
-  assert.equal(db.codes.length, 1); assert.equal(s.log.filter(l => l.path === 'promotion_codes').length, 1);
+  assert.equal(db.codes.length, 1); assert.equal(s.log.filter(l => l.path === 'promotion_codes').length, 2);
 });
 
-test('when all 20 free months are used the code is kept but not activated', async () => {
+test('when the city\'s 20 free months are gone the member still gets a working code (fallback only)', async () => {
   const { sql } = fakeDb();
   const row = await ensureReferralCode(sql, 5, env, stripeFake({ couponUsed: 20 }).fetchImpl);
-  assert.ok(row.code); assert.equal(row.stripe_promotion_code_id, null);
+  assert.ok(row.code); assert.equal(row.stripe_promotion_code_id, null); assert.ok(row.stripe_fallback_promotion_id);
 });
 
 test('the reward is $23.97, credited once, with an idempotency key', async () => {
