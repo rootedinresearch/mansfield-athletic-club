@@ -185,7 +185,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             <input type="hidden" id="quiz_age" data-quiz="age" data-question="Are you in your 30s or 40s (age 30 to 49)?" value="">
                             <input type="hidden" id="quiz_local" data-quiz="local" data-question="Do you live or work in or near Mansfield (76063)?" value="">
                             <input type="hidden" id="quiz_athlete" data-quiz="athlete" data-question="Did you play competitive sports (high school, college, club, or military)?" value="">
-                            <input type="hidden" id="quiz_mile" data-quiz="mile" data-question="Can you run one mile in under 13 minutes? You will need to send proof within 14 days of signing up to keep your membership." value="">
+                            <input type="hidden" id="quiz_mile" data-quiz="mile" data-question="Can you run one mile in under 13 minutes? Send proof after you join and we verify it with a Badass Badge on your profile." value="">
                             <input type="hidden" id="quiz_commit" data-quiz="commit" data-question="Can you get out and be active twice a week? (A pickup game counts.)" value="">
                             <input type="hidden" id="quiz_afford" data-quiz="afford" data-question="Can you afford $7.99 per month to be a part of this community? (Your first month is free if you are one of the first 20 founding members.)" value="">
                             <div class="flex items-center justify-between gap-3 mb-5">
@@ -387,12 +387,12 @@ fbq('init','1146083675004600');fbq('track','PageView');
 
                     <div id="proofInstructions" class="bg-card border border-edge p-4 sm:p-5 space-y-3 rounded-sm">
                         <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
-                            Lock In Your Spot // 14 Days
+                            Earn Your Badass Badge
                         </p>
                         <ol class="space-y-2 text-xs sm:text-sm text-bone">
                             <li><strong class="text-gold font-display tracking-wider mr-1">01.</strong> Open the welcome email from Mansfield Athletic Club (check spam or promotions).</li>
                             <li><strong class="text-gold font-display tracking-wider mr-1">02.</strong> Reply to it with your sub-13:00 mile screenshot from Strava, Apple Fitness, or Garmin.</li>
-                            <li><strong class="text-gold font-display tracking-wider mr-1">03.</strong> Do it by <span id="proofDeadline" class="text-gold font-bold">14 days from today</span>. No screenshot, no spot.</li>
+                            <li><strong class="text-gold font-display tracking-wider mr-1">03.</strong> We verify it and add the Badass Badge to your profile. Only members who show a sub-13:00 mile get the badge.</li>
                         </ol>
                         <p id="proofEmailFallback" class="text-xs text-ash" hidden>Didn't get it? Email your screenshot to <a id="proofEmailLink" class="text-gold underline" href="#"></a>.</p>
                     </div>
@@ -1180,10 +1180,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
         }
 
         function showRosterConfirmation({ firstName, email, qualified, emailed, checkout, message, paid, captain }) {
-            const deadline = new Date(Date.now() + 14 * 86400000)
-                .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
             document.getElementById('confirmedName').textContent = firstName || 'Athlete';
-            document.getElementById('proofDeadline').textContent = deadline;
             document.getElementById('proofInstructions').hidden = !qualified;
             document.getElementById('captainSteps').hidden = !(qualified && paid && captain);
             document.getElementById('memberAccount').hidden = !(qualified && paid && !captain);
@@ -1192,10 +1189,10 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 document.getElementById('confirmedSubtext').textContent = message
                     ? message
                     : paid
-                    ? `Payment confirmed. Check ${email || 'your inbox'}: reply to our welcome email with your sub-13:00 mile screenshot within 14 days to lock in your spot.`
+                    ? `Payment confirmed. Check ${email || 'your inbox'}: reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
                     : emailed === false
-                    ? `Saved ${email} to the club roster. Your welcome email is on its way. Reply to it with your sub-13:00 mile screenshot within 14 days to lock in your spot.`
-                    : `Saved ${email} to the club roster. Check your inbox: reply to our welcome email with your sub-13:00 mile screenshot within 14 days to lock in your spot.`;
+                    ? `Saved ${email} to the club roster. Your welcome email is on its way. Reply to it with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
+                    : `Saved ${email} to the club roster. Check your inbox: reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`;
             } else {
                 document.getElementById('confirmedHeading').textContent = `Thanks, ${firstName}.`;
                 document.getElementById('confirmedSubtext').textContent =
