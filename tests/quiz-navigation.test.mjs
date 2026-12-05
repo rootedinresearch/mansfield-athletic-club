@@ -7,7 +7,7 @@ test('Back handler cannot be shadowed by its element; forward is single-step and
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   assert.match(html, /id="quizBackButton" onclick="goBackQuiz\(\)"/);
   assert.doesNotMatch(html, /id="quizBack"|onclick="quizBack\(\)"/);
-  const inputs = Array.from({ length: 6 }, (_, i) => ({ value: '', dataset: { question: `Question ${i + 1}` } }));
+  const inputs = Array.from({ length: 6 }, (_, i) => ({ value: '', dataset: { question: `Question ${i + 1}`, quiz: i === 0 ? 'man' : `q${i}` } }));
   const elements = new Map();
   function el(id) {
     if (!elements.has(id)) elements.set(id, { hidden: false, disabled: false, textContent: '', classList: { add() {}, remove() {}, contains() { return false; } }, querySelectorAll() { return []; }, focus() {}, scrollIntoView() {} });

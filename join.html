@@ -197,7 +197,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             <input type="hidden" id="quiz_age" data-quiz="age" data-question="Are you in your 30s or 40s (age 30 to 49)?" value="">
                             <input type="hidden" id="quiz_local" data-quiz="local" data-question="Do you live or work in or near Mansfield (76063)?" value="">
                             <input type="hidden" id="quiz_athlete" data-quiz="athlete" data-question="Did you play competitive sports (high school, college, club, or military)?" value="">
-                            <input type="hidden" id="quiz_mile" data-quiz="mile" data-question="Can you run one mile in under 13 minutes? You will need to send proof within 14 days of signing up to keep your membership." value="">
+                            <input type="hidden" id="quiz_mile" data-quiz="mile" data-question="Can you run one mile in under 13 minutes? Send proof after you join and we verify it with a Badass Badge on your profile." value="">
                             <input type="hidden" id="quiz_commit" data-quiz="commit" data-question="Can you get out and be active twice a week? (A pickup game counts.)" value="">
                             <input type="hidden" id="quiz_afford" data-quiz="afford" data-question="Can you afford $7.99 per month to be a part of this community? (Your first month is free if you are one of the first 20 founding members.)" value="">
                             <div class="flex items-center justify-between gap-3 mb-5">
@@ -219,7 +219,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                 </div>
                             </div>
                             <div id="quizPass" class="quiz-stage text-center py-4" hidden>
-                                <span class="inline-block bg-gold/15 border border-gold text-gold font-display text-[11px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-sm mb-3">✓ All 6 Cleared</span>
+                                <span class="inline-block bg-gold/15 border border-gold text-gold font-display text-[11px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-sm mb-3">✓ Qualified</span>
                                 <h3 class="font-display text-3xl sm:text-4xl font-bold uppercase text-bone">Congratulations, <span class="text-gold">you qualify!</span></h3>
                                 <p class="text-sm text-ash mt-2">Now lock in your contact info to claim your spot on the roster.</p>
                                 <button type="button" id="quizContinue" onclick="continueToContact()" class="mt-5 w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base py-4 rounded-sm transition cursor-pointer">Continue →</button>
@@ -227,7 +227,21 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             </div>
                             <div id="quizFail" class="quiz-stage text-center py-4" hidden>
                                 <h3 class="font-display text-2xl sm:text-3xl font-bold uppercase text-bone">Thanks for your interest.</h3>
-                                <p class="text-sm text-ash mt-2">Based on your answers, the Founding Roster isn't the right fit right now (Mansfield-area former athletes, ages 30–49). We'll reach out if that changes.</p>
+                                <p class="text-sm text-ash mt-2">This first club is a men's club in Mansfield. We are planning coed clubs, women's clubs, and clubs in other zip codes. Join the waitlist and we will email you when one opens near you. No payment.</p>
+                                <form id="quizWl" class="mt-5 text-left space-y-3" novalidate>
+                                    <input id="qwName" autocomplete="given-name" maxlength="80" placeholder="First name" aria-label="First name" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm" required>
+                                    <input id="qwEmail" type="email" autocomplete="email" maxlength="160" placeholder="Email" aria-label="Email" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm" required>
+                                    <input id="qwZip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Zip code" aria-label="Zip code" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm" required>
+                                    <fieldset class="space-y-1">
+                                        <legend class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold mb-1">Which club do you want?</legend>
+                                        <label class="flex items-center gap-2 text-sm text-bone"><input type="radio" name="qwInterest" value="coed" class="accent-[#D9A441]"> Coed club</label>
+                                        <label class="flex items-center gap-2 text-sm text-bone"><input type="radio" name="qwInterest" value="womens" class="accent-[#D9A441]"> Women's club</label>
+                                        <label class="flex items-center gap-2 text-sm text-bone"><input type="radio" name="qwInterest" value="mens-other-area" class="accent-[#D9A441]"> A men's club in my area (outside Mansfield)</label>
+                                    </fieldset>
+                                    <input id="qwHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0">
+                                    <button type="submit" id="qwGo" class="w-full bg-gold hover:bg-goldbright text-void font-display text-sm font-bold uppercase tracking-[0.15em] px-5 py-3 rounded-sm transition cursor-pointer">JOIN THE WAITLIST</button>
+                                    <p id="qwMsg" role="status" aria-live="polite" class="text-sm"></p>
+                                </form>
                                 <button type="button" onclick="restartQuiz()" class="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold underline underline-offset-4 cursor-pointer">Change my answers</button>
                             </div>
                         </div>
@@ -331,6 +345,25 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             <p class="text-xs text-ash">Monthly: $14.99/month total. Annual: +$84/year, $163.99/year total charged upfront. Optional and recurring with your membership.</p>
                             <p class="text-xs text-ash">Starting Lineup members still pay Captain: $7 for month one, then $14.99/month. The free month covers base membership only.</p>
                         </div>
+                        <div id="captainFaq" class="bg-card border border-edge p-4 rounded-sm space-y-3">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">FAQ: Captains and scheduling events</p>
+                            <details class="border-t border-edge pt-3">
+                                <summary class="cursor-pointer text-sm font-bold text-bone">What does a Club Captain do?</summary>
+                                <p class="mt-2 text-xs text-ash leading-relaxed">A Captain organizes games for the club. From your account you pick the sport, drop the pin, set the day and time, and add notes. Approved games are posted for members to RSVP.</p>
+                            </details>
+                            <details class="border-t border-edge pt-3">
+                                <summary class="cursor-pointer text-sm font-bold text-bone">How do events get scheduled?</summary>
+                                <p class="mt-2 text-xs text-ash leading-relaxed">A game is only real once a Captain posts it. Posted games show up under Upcoming pickups in your member account, and you tap I'm in to RSVP. The example cards on the home page are samples, not scheduled events.</p>
+                            </details>
+                            <details class="border-t border-edge pt-3">
+                                <summary class="cursor-pointer text-sm font-bold text-bone">Do I need to be a Captain to play?</summary>
+                                <p class="mt-2 text-xs text-ash leading-relaxed">No. Every member can RSVP to games. Captain is for members who want to schedule them.</p>
+                            </details>
+                            <details class="border-t border-edge pt-3">
+                                <summary class="cursor-pointer text-sm font-bold text-bone">How do I add Captain?</summary>
+                                <p class="mt-2 text-xs text-ash leading-relaxed">Check the Club Captain box above when you enroll. It is +$7 a month, $14.99 a month in total. We email you a link to create your Captain account. Already a member? Open your account and tap Become a Captain.</p>
+                            </details>
+                        </div>
                         <div class="bg-card border border-gold/35 p-4 rounded-sm">
                             <p class="font-display text-gold uppercase">THE STARTING LINEUP</p>
                             <p class="text-sm">Twenty guys. The original roster. Where Mansfield Athletic Club began.</p>
@@ -380,12 +413,12 @@ fbq('init','1146083675004600');fbq('track','PageView');
 
                     <div id="proofInstructions" class="bg-card border border-edge p-4 sm:p-5 space-y-3 rounded-sm">
                         <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
-                            Lock In Your Spot // 14 Days
+                            Earn Your Badass Badge
                         </p>
                         <ol class="space-y-2 text-xs sm:text-sm text-bone">
                             <li><strong class="text-gold font-display tracking-wider mr-1">01.</strong> Open the welcome email from Mansfield Athletic Club (check spam or promotions).</li>
                             <li><strong class="text-gold font-display tracking-wider mr-1">02.</strong> Reply to it with your sub-13:00 mile screenshot from Strava, Apple Fitness, or Garmin.</li>
-                            <li><strong class="text-gold font-display tracking-wider mr-1">03.</strong> Do it by <span id="proofDeadline" class="text-gold font-bold">14 days from today</span>. No screenshot, no spot.</li>
+                            <li><strong class="text-gold font-display tracking-wider mr-1">03.</strong> We verify it and add the Badass Badge to your profile. Only members who show a sub-13:00 mile get the badge.</li>
                         </ol>
                         <p id="proofEmailFallback" class="text-xs text-ash" hidden>Didn't get it? Email your screenshot to <a id="proofEmailLink" class="text-gold underline" href="#"></a>.</p>
                     </div>
@@ -909,7 +942,9 @@ fbq('init','1146083675004600');fbq('track','PageView');
         }
 
         function quizQualified() {
-            return QUIZ_INPUTS().every(input => input.value === 'yes');
+            // Any man qualifies. The other answers are saved with the signup so the owner can report on them.
+            const man = QUIZ_INPUTS().find(input => input.dataset.quiz === 'man');
+            return Boolean(man) && man.value === 'yes';
         }
 
         function answerQuiz(answer) {
@@ -934,10 +969,41 @@ fbq('init','1146083675004600');fbq('track','PageView');
             trackEvent(pass ? 'quiz_qualified' : 'quiz_not_qualified');
             document.getElementById('quizPass').hidden = !pass;
             document.getElementById('quizFail').hidden = pass;
+            if (!pass) prefillWaitlist();
             document.getElementById('quizCounter').textContent = pass ? 'Qualified' : 'Not a fit';
             const focusEl = pass ? document.getElementById('quizContinue') : document.getElementById('quizFail');
             if (focusEl && focusEl.focus) focusEl.focus();
         }
+
+
+        // ---- Waitlist for visitors who do not qualify (coed, women's, other zip codes) ----
+        function prefillWaitlist() {
+            const get = id => { const el = document.getElementById('quiz_' + id); return el ? el.value : ''; };
+            const want = get('local') === 'no' && get('man') !== 'no' ? 'mens-other-area' : '';
+            const radio = want && document.querySelector('input[name="qwInterest"][value="' + want + '"]');
+            if (radio) radio.checked = true;
+        }
+        (function () {
+            const f = document.getElementById('quizWl');
+            if (!f) return;
+            const msg = document.getElementById('qwMsg'), go = document.getElementById('qwGo');
+            const say = (t, ok) => { msg.textContent = t; msg.className = 'text-sm ' + (ok ? 'text-gold' : 'text-red-400'); };
+            f.onsubmit = e => {
+                e.preventDefault();
+                const pick = f.querySelector('input[name="qwInterest"]:checked');
+                const body = { name: document.getElementById('qwName').value, email: document.getElementById('qwEmail').value, zip: document.getElementById('qwZip').value,
+                    interest: pick ? pick.value : '', note: '', website: document.getElementById('qwHp').value, source: 'quiz_not_qualified' };
+                go.disabled = true; go.textContent = 'SENDING...';
+                fetch('/api/account?action=waitlist-join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+                    .then(r => r.json().then(j => ({ ok: r.ok, j })))
+                    .then(r => {
+                        go.disabled = false; go.textContent = 'JOIN THE WAITLIST';
+                        if (r.ok) { say('You are on the list. We will email you when a club opens near you.', true); f.querySelectorAll('input,button').forEach(el => { el.disabled = true; }); trackEvent('waitlist_join', { interest: body.interest, from: 'quiz' }); }
+                        else say(r.j.message || 'Could not save. Try again.', false);
+                    })
+                    .catch(() => { go.disabled = false; go.textContent = 'JOIN THE WAITLIST'; say('Could not save. Try again.', false); });
+            };
+        })();
 
         function goBackQuiz() {
             cancelQuizTimers();
@@ -1048,7 +1114,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
             return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : '';
         }
 
-        // Same rule as lib/qualify.mjs PROFILE (30 to 49 inclusive); the server re-checks it.
+        // Age is recorded for reporting (target profile 30 to 49, see lib/qualify.mjs); it no longer blocks signup.
         function ageFromIso(iso, today = new Date()) {
             const [y, m, d] = iso.split('-').map(Number);
             let age = today.getFullYear() - y;
@@ -1097,8 +1163,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 if (Object.values(quiz).some(v => v !== 'yes' && v !== 'no')) throw new Error('Please answer all qualifier questions.');
                 if (!dob) throw new Error('Enter your date of birth as MM/DD/YYYY.');
                 const dobAge = ageFromIso(dob);
-                if (dobAge < 30 || dobAge > 49) trackEvent('age_blocked');
-                if (dobAge < 30 || dobAge > 49) throw new Error('Membership is for men ages 30 to 49. Check that your date of birth is correct.');
+                if (dobAge < 30 || dobAge > 49) trackEvent('age_outside_profile'); // recorded, not blocked
                 if (!document.getElementById('termsCheck').checked) throw new Error('Please agree to the Terms and Conditions.');
                 const response = await fetch('/api/signup', {
                     signal: controller ? controller.signal : undefined,
@@ -1174,10 +1239,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
         }
 
         function showRosterConfirmation({ firstName, email, qualified, emailed, checkout, message, paid, captain }) {
-            const deadline = new Date(Date.now() + 14 * 86400000)
-                .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
             document.getElementById('confirmedName').textContent = firstName || 'Athlete';
-            document.getElementById('proofDeadline').textContent = deadline;
             document.getElementById('proofInstructions').hidden = !qualified;
             document.getElementById('captainSteps').hidden = !(qualified && paid && captain);
             document.getElementById('memberAccount').hidden = !(qualified && paid && !captain);
@@ -1186,10 +1248,10 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 document.getElementById('confirmedSubtext').textContent = message
                     ? message
                     : paid
-                    ? `Payment confirmed. Check ${email || 'your inbox'}: reply to our welcome email with your sub-13:00 mile screenshot within 14 days to lock in your spot.`
+                    ? `Payment confirmed. Check ${email || 'your inbox'}: reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
                     : emailed === false
-                    ? `Saved ${email} to the club roster. Your welcome email is on its way. Reply to it with your sub-13:00 mile screenshot within 14 days to lock in your spot.`
-                    : `Saved ${email} to the club roster. Check your inbox: reply to our welcome email with your sub-13:00 mile screenshot within 14 days to lock in your spot.`;
+                    ? `Saved ${email} to the club roster. Your welcome email is on its way. Reply to it with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
+                    : `Saved ${email} to the club roster. Check your inbox: reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`;
             } else {
                 document.getElementById('confirmedHeading').textContent = `Thanks, ${firstName}.`;
                 document.getElementById('confirmedSubtext').textContent =

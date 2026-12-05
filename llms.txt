@@ -1,6 +1,6 @@
 # Mansfield Athletic Club
 
-> Mansfield Athletic Club is a membership-based pickup sports club for former athletes ages 30 to 49 in Mansfield, Arlington and Grand Prairie, Texas (Dallas-Fort Worth). It gives men spontaneous, competitive pickup games and runs at local parks and courts without leagues, seasons or fixed schedules.
+> Mansfield Athletic Club is a membership-based pickup sports club for former athletes ages 30 to 49 in Mansfield, Arlington and Grand Prairie, Texas (Dallas-Fort Worth). It gives men spontaneous, competitive pickup games and runs at local parks and courts without leagues or a season-long commitment (each game has its own posted date and time).
 
 ## Key facts
 - Who it is for: men ages 30 to 49 who live or work in or near Mansfield, TX (76063) and played competitive sports (high school, college, club or military).
@@ -14,6 +14,6 @@
 - [Home](https://mansfield-athletic-club.vercel.app/): what the club is, the three rules, sports and FAQ
 - [Pickup games in Mansfield, TX](https://mansfield-athletic-club.vercel.app/pickup-games-mansfield-tx): sports, who can join, how membership works
 - [Join](https://mansfield-athletic-club.vercel.app/join): 60-second qualifier and membership signup
-- [About](https://mansfield-athletic-club.vercel.app/about): why the club exists and the founder, Greg Hladik
+- [About](https://mansfield-athletic-club.vercel.app/about): why the club exists and who it is for
 - [Contact](https://mansfield-athletic-club.vercel.app/contact): questions about membership and games
 - [Club waitlist](https://mansfield-athletic-club.vercel.app/waitlist): coed, women's and other zip codes

@@ -82,7 +82,7 @@ test('form retains inputs and submission ID on failure, confirms only success', 
   assert.equal(attempts[1].dob, payload.dob);
   assert.equal(attempts[1].quiz.mile, 'yes');
   assert.equal(el('membershipCheckout').hidden, true);
-  assert.match(el('confirmedSubtext').textContent, /14 days/);
+  assert.match(el('confirmedSubtext').textContent, /Badass Badge/);
   assert.equal(el('rosterError').hidden, true);
   assert.equal(el('confirmedName').textContent, 'Integration');
   assert.equal(context.adStats.leads.length, 1);
@@ -98,7 +98,8 @@ test('quiz scoring, welcome email copy and send guard rails', async () => {
   assert.equal(scoreQuiz(payload.quiz, '1977-01-01', today).reasons.includes('age'), false);
   const mail = welcomeEmail({ name: 'Jake Mercer', deadline: 'Monday, December 14' });
   assert.match(mail.text, /reply to this email with your sub-13:00 mile screenshot/i);
-  assert.match(mail.text, /14 days/);
+  assert.match(mail.text, /Badass Badge/);
+  assert.doesNotMatch(mail.text, /released|No receipts/i);
   assert.equal(mayEmail('a@example.com', { AGENTMAIL_API_KEY_MAC: 'k' }), false);
   assert.equal(mayEmail('a@gmail.com', {}), false);
   assert.equal(mayEmail('a@gmail.com', { AGENTMAIL_API_KEY_MAC: 'k', WELCOME_EMAIL_ALLOWLIST: '@club.com' }), false);
@@ -251,7 +252,7 @@ test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MOD
 
 test('terms v7: flat 14-day refund; founding offer is first month free', async () => {
   const { TERMS_VERSION } = await import('../lib/signup-handler.mjs');
-  assert.equal(TERMS_VERSION, '2026-12-01-v7');
+  assert.equal(TERMS_VERSION, '2026-12-05-v8');
   for (const f of ['join.html', 'terms.html']) {
     const h = await readFile(new URL(`../${f}`, import.meta.url), 'utf8');
     assert.match(h, /You have 14 days from your initial purchase to try us/);
@@ -268,13 +269,14 @@ test('age gate: quiz asks the 30-to-49 question and DOB must land in 30..49 incl
   assert.deepEqual(scoreQuiz({ ...payload.quiz, age: 'no' }, '1990-05-01', today).reasons, ['age']);
   assert.equal(scoreQuiz({ ...payload.quiz }, '1990-05-01', today).qualified, true);
   // Boundaries on 2026-12-01: born 1996-12-01 is exactly 30; 1996-12-02 is 29; 1976-12-02 is 49; 1976-12-01 is 50.
-  assert.equal(scoreQuiz(payload.quiz, '1996-12-01', today).qualified, true);
+  assert.equal(scoreQuiz(payload.quiz, '1996-12-01', today).meetsProfile, true);
   assert.deepEqual(scoreQuiz(payload.quiz, '1996-12-02', today).reasons, ['age']);
   assert.equal(scoreQuiz(payload.quiz, '1976-12-02', today).qualified, true);
   assert.deepEqual(scoreQuiz(payload.quiz, '1976-12-01', today).reasons, ['age']);
-  // A missing age answer cannot qualify.
+  // A missing age answer no longer blocks, but it is recorded as outside the profile.
   const { age: _omit, ...noAge } = payload.quiz;
-  assert.equal(scoreQuiz(noAge, '1990-05-01', today).qualified, false);
+  assert.equal(scoreQuiz(noAge, '1990-05-01', today).qualified, true);
+  assert.equal(scoreQuiz(noAge, '1990-05-01', today).meetsProfile, false);
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   assert.match(html, /id="quiz_age"/);
   assert.equal((html.match(/data-dot="\d"/g) || []).length, QUIZ.length);
@@ -297,4 +299,20 @@ test('bot protection: honeypot, too-fast submits and rate limit', async () => {
   const broken = createSignupHandler(save, { allowSignup: async () => { throw new Error('db down'); } });
   assert.equal((await broken(request())).status, 200);
   assert.equal(saves, 1);
+});
+
+test('any man qualifies; the rest of the quiz is recorded for reporting', async () => {
+  const { scoreQuiz } = await import('../lib/qualify.mjs');
+  const today = new Date('2026-12-01T12:00:00Z');
+  const r = scoreQuiz({ ...payload.quiz, mile: 'no', local: 'no', athlete: 'no' }, '1960-01-01', today);
+  assert.equal(r.qualified, true);
+  assert.equal(r.meetsProfile, false);
+  assert.deepEqual(r.reasons.sort(), ['age', 'athlete', 'local', 'mile']);
+  assert.equal(r.age, 66);
+  assert.equal(scoreQuiz({ ...payload.quiz, man: 'no' }, '1990-05-01', today).qualified, false);
+  assert.equal(scoreQuiz(payload.quiz, '1990-05-01', today).meetsProfile, true);
+  let saved;
+  const handler = createSignupHandler(async e => { saved = e; return { id: 9, inserted: true }; }, { checkoutEnabled: () => false });
+  await handler(request({ ...payload, requestId: randomUUID(), dob: '1960-01-01', quiz: { ...payload.quiz, mile: 'no' } }));
+  assert.equal(saved.qualified, true); assert.equal(saved.meetsProfile, false); assert.equal(saved.quizReasons, 'mile,age'); assert.equal(saved.quizAnswers.mile, 'no');
 });
