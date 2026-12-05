@@ -3,7 +3,7 @@ import { neon } from '@neondatabase/serverless';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 import { sendWelcomeEmail } from '../lib/welcome-email.mjs';
 import { sendOwnerMessage } from '../lib/owner-alert.mjs';
-import { checkoutConfigured, createCheckout } from '../lib/stripe-checkout.mjs';
+import { checkoutConfigured, createCheckout, lookupPromotion } from '../lib/stripe-checkout.mjs';
 import { cleanRef, referralFor } from '../lib/referrals.mjs';
 
 const MAX_ATTEMPTS_PER_HOUR = 8;
@@ -32,13 +32,14 @@ export default {
          utm_campaign, page_url, rules_confirmed, environment,
          date_of_birth, quiz_answers, qualified, meets_profile, quiz_reasons, age_at_signup,
          terms_accepted, terms_accepted_at, terms_version, payment_status,
-         sms_consent, sms_consent_at, billing_period, club_captain, referred_by_code)
+         sms_consent, sms_consent_at, billing_period, club_captain, referred_by_code, terms_ip, terms_evidence, promo_code)
       VALUES (${entry.requestId}, ${entry.name}, ${entry.phone}, ${entry.email},
         ${entry.competitions}, ${entry.utmSource || 'direct'}, ${entry.utmCampaign},
         ${entry.pageUrl}, ${entry.rulesConfirmed}, ${process.env.VERCEL_ENV || 'development'},
         ${entry.dob}, ${JSON.stringify(entry.quizAnswers)}::jsonb, ${entry.qualified}, ${entry.meetsProfile}, ${entry.quizReasons}, ${entry.ageAtSignup},
         ${entry.termsAccepted}, now(), ${entry.termsVersion}, ${entry.paymentStatus},
-        ${entry.smsConsent}, ${entry.smsConsent ? new Date().toISOString() : null}, ${entry.billingPeriod}, ${entry.clubCaptain}, ${cleanRef(entry.refCode) || null})
+        ${entry.smsConsent}, ${entry.smsConsent ? new Date().toISOString() : null}, ${entry.billingPeriod}, ${entry.clubCaptain}, ${cleanRef(entry.refCode) || null},
+        ${entry.termsIp || null}, ${JSON.stringify(entry.termsEvidence || {})}::jsonb, ${entry.promoCode || null})
       ON CONFLICT (request_id) DO UPDATE SET request_id = EXCLUDED.request_id
       RETURNING id, (xmax = 0) AS inserted`;
     if (!rows[0]) return null;
@@ -65,7 +66,8 @@ export default {
     startCheckout: async (entry, id, origin) => {
       const sql = neon(process.env.DATABASE_URL);
       const referral = await referralFor(sql, id).catch(() => null);
-      const session = await createCheckout({ signup: { id, email: entry.email }, origin, billingPeriod: entry.billingPeriod, clubCaptain: entry.clubCaptain, referral });
+      const promo = entry.billingPeriod === 'monthly' && entry.promoCode && !cleanRef(entry.promoCode) ? await lookupPromotion(entry.promoCode).catch(() => null) : null;
+      const session = await createCheckout({ signup: { id, email: entry.email }, origin, billingPeriod: entry.billingPeriod, clubCaptain: entry.clubCaptain, referral, promo });
       await sql`UPDATE roster_signups SET stripe_checkout_session_id = ${session.id}, checkout_started_at = now(),
         club_captain = ${entry.clubCaptain}, billing_period = ${entry.billingPeriod}, founding_free_month_offered = ${session.foundingFreeMonth} WHERE id = ${id}`;
       return session;

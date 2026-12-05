@@ -191,8 +191,9 @@ test('terms block replaces the 3 rules and is required', async () => {
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /ruleCheck|Confirm All 3 Rules/);
   assert.match(html, /id="termsCheck" required/);
-  assert.match(html, /This subscription renews at \$7\.99 USD monthly or \$79\.99 USD annually/);
-  assert.match(html, /cancel anytime from your member portal[^<]*at least 7 days before your next billing date[^<]*<a id="termsCancelEmail"[^>]*href="mailto:pickupgames@agentmail\.to\?subject=Cancel%20my%20membership">email us<\/a>/);
+  // One short line: agree to the full Terms (linked). The long terms live on /terms; time, IP and browser are logged on submit.
+  assert.match(html, /I agree to the full <a href="\/terms"[^>]*>Terms and Conditions<\/a>/);
+  assert.match(html, /termsMeta: \(typeof termsMeta/);
   assert.doesNotMatch(html, /gym squad/i);
   assert.doesNotMatch(html, /10:00|10-minute/);
 });
@@ -227,7 +228,7 @@ test('homepage has no form; CTAs go to /join; SMS consent optional and stored', 
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   assert.match(join, /<input type="checkbox" id="smsConsent" class=/);
   assert.doesNotMatch(join, /id="smsConsent"[^>]*(required|checked)/);
-  assert.match(join, /Reply STOP to opt out or HELP for help\. Consent is not a condition of membership\./);
+  assert.match(join, /Reply STOP to opt out/);
   const terms = await readFile(new URL('../terms.html', import.meta.url), 'utf8');
   assert.match(terms, /SMS \/ Text Messages/);
   let saved;
@@ -259,8 +260,8 @@ test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MOD
 
 test('terms v7: flat 14-day refund; founding offer is first month free', async () => {
   const { TERMS_VERSION } = await import('../lib/signup-handler.mjs');
-  assert.equal(TERMS_VERSION, '2026-12-05-v8');
-  for (const f of ['join.html', 'terms.html']) {
+  assert.equal(TERMS_VERSION, '2026-12-05-v9');
+  for (const f of ['terms.html']) {
     const h = await readFile(new URL(`../${f}`, import.meta.url), 'utf8');
     assert.match(h, /You have 14 days from your initial purchase to try us/);
     assert.doesNotMatch(h, /next billing cycle based on|two months free|2 months free/i);

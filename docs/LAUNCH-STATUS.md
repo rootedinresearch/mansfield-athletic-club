@@ -236,3 +236,10 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 ## Minimal lead intake (done) and profile completion (TODO)
 - Done: the join form now requires only name, email and the Terms checkbox (plus the quiz). Mobile number, date of birth and sport picks sit in a collapsed "Add more details (optional)" block. Missing phone is stored as blank, missing date of birth as null, missing sports as "All Pickup Competitions". SMS consent is ignored without a phone.
 - TODO (build later): after payment, require the member to complete their profile (mobile number, date of birth, sports, SMS opt-in) before they can use the portal. Also have the mile-proof SMS step and reminder emails handle members who have no phone on file, and show "missing profile fields" on the admin Members list.
+
+## Frictionless join page: promo box, one-line Terms, evidence log
+- Join page: collapsed "Have a promo code?" under Club Captain (checks `/api/account?action=promo-check`, shows first month $7.99 to $0, then pre-applies the code on the Stripe page because Stripe hides its own promo field when a discount is already applied). A `?ref=` link prefills and applies the member code.
+- Any free first month (Starting Lineup, free promo code, referral code) now also makes the first month of Club Captain free, using a Captain-only coupon `mac_captain_first_month_free_v1` that is created on first use. The base offer's 20-redemption cap is unchanged. Annual plans get no offers.
+- Terms on the form are now one checkbox linking to /terms (Terms v9). Server logs on `roster_signups`: `terms_accepted_at`, `terms_version`, `terms_ip`, and `terms_evidence` JSON (user agent, language, referer, page URL, timezone, screen, client and server timestamps). `promo_code` stores the typed code.
+- Starting Lineup card is green and framed as the founding Mansfield roster.
+- Admin: "Create codes for members who do not have one" now always includes admin accounts. One 10-use code per member (unique index); more codes per person would need a schema change.
