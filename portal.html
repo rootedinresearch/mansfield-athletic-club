@@ -174,7 +174,7 @@
     <div id="inviteList"></div>
     <div id="inviteMsg" class="msg" role="status" aria-live="polite"></div>
   </div>
-  <div class="card" data-tab="account"><button class="ghost" id="logout" type="button">Log out</button></div>
+  <div class="card" data-tab="account"><a id="adminLink" href="/admin" hidden style="display:block;text-align:center;margin-bottom:10px;padding:12px 18px;background:var(--gold);color:var(--void);font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:15px;text-decoration:none">Open admin</a><button class="ghost" id="logout" type="button">Log out</button></div>
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Member sections" hidden>
   <button type="button" data-go="home">Home</button><button type="button" data-go="schedule">Schedule</button><button type="button" data-go="captain" id="captainTab" hidden>Captain</button><button type="button" data-go="invite">Invite</button><button type="button" data-go="account">Account</button>
@@ -831,6 +831,7 @@
     renderProfile(state.profile || {}, state.captain);
     $('pref').value = state.notifyPref || 'realtime';
     $('captainTools').hidden = !state.captain;
+    $('adminLink').hidden = state.admin !== true;
     $('captainTab').hidden = !state.captain; $('tabbar').classList.toggle('four', Boolean(state.captain));
     refreshEvents();
     loadBillingCard();
