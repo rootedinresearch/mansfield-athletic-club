@@ -82,7 +82,7 @@ test('form retains inputs and submission ID on failure, confirms only success', 
   assert.equal(attempts[1].dob, payload.dob);
   assert.equal(attempts[1].quiz.mile, 'yes');
   assert.equal(el('membershipCheckout').hidden, true);
-  assert.match(el('confirmedSubtext').textContent, /14 days/);
+  assert.match(el('confirmedSubtext').textContent, /Badass Badge/);
   assert.equal(el('rosterError').hidden, true);
   assert.equal(el('confirmedName').textContent, 'Integration');
   assert.equal(context.adStats.leads.length, 1);
@@ -98,7 +98,8 @@ test('quiz scoring, welcome email copy and send guard rails', async () => {
   assert.equal(scoreQuiz(payload.quiz, '1977-01-01', today).reasons.includes('age'), false);
   const mail = welcomeEmail({ name: 'Jake Mercer', deadline: 'Monday, December 14' });
   assert.match(mail.text, /reply to this email with your sub-13:00 mile screenshot/i);
-  assert.match(mail.text, /14 days/);
+  assert.match(mail.text, /Badass Badge/);
+  assert.doesNotMatch(mail.text, /released|No receipts/i);
   assert.equal(mayEmail('a@example.com', { AGENTMAIL_API_KEY_MAC: 'k' }), false);
   assert.equal(mayEmail('a@gmail.com', {}), false);
   assert.equal(mayEmail('a@gmail.com', { AGENTMAIL_API_KEY_MAC: 'k', WELCOME_EMAIL_ALLOWLIST: '@club.com' }), false);
