@@ -16,13 +16,23 @@
   <div class="card">
     <section id="login">
       <h1>Member Login</h1>
-      <p class="sub">Your personal portal: pickup games, RSVPs and notification settings.</p>
-      <form id="loginForm">
+      <p class="sub">Your personal portal: pickup games, RSVPs and notification settings. No password needed. We email you a one-tap login link.</p>
+      <form id="magicForm">
+        <label for="memail">Email</label><input id="memail" type="email" autocomplete="username" required>
+        <button class="full" type="submit">Email me a login link</button>
+      </form>
+      <button class="link" id="showPassword" type="button">Use a password instead</button>
+      <form id="loginForm" hidden>
         <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
         <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
-        <button class="full" type="submit">Log in</button>
+        <button class="full" type="submit">Log in with password</button>
       </form>
-      <button class="link" id="showForgot" type="button">Forgot your password?</button>
+      <button class="link" id="showForgot" type="button" hidden>Forgot your password?</button>
+    </section>
+    <section id="magic" hidden>
+      <h1>Log In</h1>
+      <p class="sub">Press the button to log in to your Mansfield Athletic Club account.</p>
+      <button class="full" id="magicGo" type="button">Log me in</button>
     </section>
     <section id="forgot" hidden>
       <h1>Reset Password</h1>
@@ -101,7 +111,7 @@
     <p class="sub">This is your login and where we send receipts and game emails. We email a confirmation link to the new address before anything changes.</p>
     <form id="emailForm">
       <label for="newEmail">New email</label><input id="newEmail" type="email" autocomplete="email" maxlength="254" required>
-      <label for="emailPw">Your current password</label><input id="emailPw" type="password" autocomplete="current-password" required>
+      <label for="emailPw">Your current password (only if you set one)</label><input id="emailPw" type="password" autocomplete="current-password">
       <button class="full" type="submit">Send confirmation link</button>
     </form>
     <div id="emailMsg" class="msg" role="status" aria-live="polite"></div>
@@ -177,7 +187,7 @@
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const token = params.get('token') || '';
-  const mode = ['reset', 'email'].includes(params.get('mode')) ? params.get('mode') : 'set';
+  const mode = ['reset', 'email', 'magic'].includes(params.get('mode')) ? params.get('mode') : 'set';
   const SPORTS = ['Trail running', '3v3 basketball', '4v4 sand volleyball', 'Ultimate frisbee', 'Softball', 'Flag football', 'Weighted-vest ruck', 'Pickleball', 'Soccer', 'Spikeball', 'Disc golf', 'Cycling', 'Strava segment challenge', 'Other'];
   const TZ = 'America/Chicago';
   const fmt = d => new Date(d).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ });
@@ -188,7 +198,7 @@
     return n;
   }
   function say(id, t, ok) { const m = $(id); m.textContent = t || ''; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
-  function showAuth(id) { ['login', 'forgot', 'setpw', 'emailc'].forEach(s => { $(s).hidden = s !== id; }); $('authWrap').hidden = false; $('portal').hidden = true; $('headerLogout').hidden = true; say('authMsg', ''); }
+  function showAuth(id) { ['login', 'forgot', 'setpw', 'emailc', 'magic'].forEach(s => { $(s).hidden = s !== id; }); $('authWrap').hidden = false; $('portal').hidden = true; $('headerLogout').hidden = true; say('authMsg', ''); }
   async function api(url, data) {
     const opt = data === undefined ? { credentials: 'same-origin' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), credentials: 'same-origin' };
     const r = await fetch(url, opt);
@@ -197,6 +207,18 @@
   }
 
   $('showForgot').onclick = () => showAuth('forgot');
+  $('showPassword').onclick = () => { $('loginForm').hidden = false; $('showForgot').hidden = false; $('showPassword').hidden = true; $('email').value = $('memail').value; $('password').focus(); };
+  $('magicForm').onsubmit = async e => {
+    e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
+    const r = await api('/api/account?action=magic-request', { email: $('memail').value });
+    b.disabled = false; say('authMsg', r.body.message || 'If that email belongs to a member, a login link is on its way.', r.ok);
+  };
+  $('magicGo').onclick = async () => {
+    $('magicGo').disabled = true;
+    const r = await api('/api/account?action=magic-verify', { token });
+    $('magicGo').disabled = false;
+    if (r.ok) { history.replaceState(null, '', '/portal'); loadPortal(); } else { showAuth('login'); say('authMsg', r.body.message || 'This link is invalid or has expired. Request a new one.'); }
+  };
   $('showLogin').onclick = () => showAuth('login');
   $('loginForm').onsubmit = async e => {
     e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
@@ -949,6 +971,7 @@
   };
 
   if (token && mode === 'email') showAuth('emailc');
+  else if (token && mode === 'magic') showAuth('magic');
   else if (token) { $('setTitle').textContent = mode === 'reset' ? 'Reset Your Password' : 'Create Your Account'; showAuth('setpw'); }
   else loadPortal();
 })();
