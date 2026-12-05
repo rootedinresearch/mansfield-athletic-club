@@ -1084,7 +1084,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                         termsAccepted: document.getElementById('termsCheck').checked,
                         smsConsent: Boolean(document.getElementById('smsConsent') && document.getElementById('smsConsent').checked),
                         utmSource: utmSource || 'direct',
-                        utmCampaign: utmCampaign,
+                        utmCampaign: (typeof utmCampaign === 'string' ? utmCampaign : (urlParams.get('utm_campaign') || '')),
                         pageUrl: window.location.origin + window.location.pathname
                     })
                 });
