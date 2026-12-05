@@ -216,3 +216,7 @@ textarea,input,select{color:var(--bone)}
 .stepper input{text-align:center;font-size:20px;font-weight:700}
 .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .stepper input{-moz-appearance:textfield}
+
+/* five tabs (Home, Schedule, Captain, Invite, Account) fit on one row */
+.tabbar,.tabbar.four{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.tabbar button,.tabbar.four button{letter-spacing:.05em;padding:16px 2px;font-size:12px}

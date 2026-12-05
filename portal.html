@@ -710,7 +710,7 @@
     const share = $('inviteShare'), list = $('inviteList'); share.textContent = ''; list.textContent = '';
     if (!d.active) { list.appendChild(el('p', { class: 'sub', text: 'Your code appears here once your membership is active.' })); return; }
     if (!d.code) { list.appendChild(el('p', { class: 'sub', text: 'Your code is being created. Check back in a minute.' })); return; }
-    list.appendChild(el('p', { text: d.code, style: 'font-family:Oswald,sans-serif;font-size:28px;color:var(--gold);letter-spacing:.06em;margin:4px 0 10px' }));
+    share.appendChild(el('div', { text: d.code, style: 'flex-basis:100%;font-family:Oswald,sans-serif;font-size:30px;color:var(--gold);letter-spacing:.06em' }));
     share.appendChild(el('button', { type: 'button', text: 'Share on Facebook', onclick: () => { copyText(post, 'Message copied. Paste it into your Facebook post.'); fbShare(link); } }));
     share.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Copy link', onclick: () => copyText(link, 'Link copied.') }));
     share.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Copy ready-to-post message', onclick: () => copyText(post, 'Message copied. Paste it into your group or page.') }));

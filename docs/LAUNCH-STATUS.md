@@ -211,3 +211,8 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Facebook: apps cannot post to groups or pages for a member, so the buttons open Facebook's share dialog with the member's link and copy the post text to paste. Open Graph tags added to `/` and `/join`.
 - Limits: a friend who types the code into Stripe's own promo box instead of using the link gets the discount but is not counted.
 - Before going live: sandbox test of a full 10-friend run.
+
+## Admin: Events and Emails tabs (PR #78)
+- Events tab: every game on the schedule in any status (approved, pending, cancelled...), with captain, RSVP count and notes; filter by status, search by sport, place or captain. Read-only: approving or declining still happens from the emailed review link.
+- Emails tab: edit the subject and text of the lead follow-up (Leads tab Email button) and the welcome email sent after payment. Placeholders: {{first}}, {{link}} (lead follow-up), {{deadline}} (welcome). Live preview, Send a test to my email (owner address only), Reset to the original. A saved version replaces the built-in copy; edited emails are plain text with an on-brand wrapper, so the fancy built-in welcome layout returns on Reset.
+- Fixed: a stray apostrophe in the admin script from the first referral commit stopped the whole admin page from loading on the preview.

@@ -8,7 +8,7 @@
 <style>.arow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--edge)}.arow .who{flex:1;min-width:0}.arow .who small{display:block;color:var(--ash);font-size:12px;overflow:hidden;text-overflow:ellipsis}.arow button{padding:8px 12px;font-size:12px}.lead{padding:12px 0;border-top:1px solid var(--edge)}.sentlist{margin-top:10px}.sentmail{border:1px solid var(--edge);padding:10px;margin-top:8px}.sentmail small{display:block;color:var(--ash);font-size:12px}.sentmail pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:8px 0 0}.smsyes{color:var(--gold)!important}</style></head><body>
 <header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" id="out" href="#" hidden>Log out</a></header>
 <main><div class="wrap">
-<div id="tabs" hidden style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="full" id="tabMembers">Members</button><button type="button" class="full ghost" id="tabLeads">Leads</button><button type="button" class="full ghost" id="tabWait">Waitlist</button><button type="button" class="full ghost" id="tabRef">Referrals</button></div>
+<div id="tabs" hidden style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="full" id="tabMembers">Members</button><button type="button" class="full ghost" id="tabLeads">Leads</button><button type="button" class="full ghost" id="tabWait">Waitlist</button><button type="button" class="full ghost" id="tabRef">Referrals</button><button type="button" class="full ghost" id="tabEvents">Events</button><button type="button" class="full ghost" id="tabEmails">Emails</button></div>
 <div class="card" id="signin" hidden>
   <h1>Owner Admin</h1>
   <p class="sub">We email a one-time login link to the club owner address. It works for 30 minutes.</p>
@@ -39,6 +39,33 @@
   <div class="count" id="wcount" style="margin-top:8px"></div>
   <div id="wlist"></div>
   <div id="wmsg" class="msg" role="status" aria-live="polite"></div>
+</div>
+<div class="card" id="emailsPanel" hidden>
+  <h1>Email templates</h1>
+  <p class="sub">Edit the emails the site sends. Tap a placeholder to drop it into the message. Changes apply to the next email sent.</p>
+  <select id="tplPick" aria-label="Choose an email"></select>
+  <div class="count" id="tplState" style="margin-top:8px"></div>
+  <label for="tplSubject" style="display:block;margin-top:12px">Subject</label>
+  <input id="tplSubject" maxlength="200">
+  <label for="tplText" style="display:block;margin-top:12px">Message</label>
+  <textarea id="tplText" rows="14" maxlength="5000" style="width:100%"></textarea>
+  <div id="tplChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+  <h2 style="margin-top:16px">Preview</h2>
+  <div class="sentmail"><small id="tplPrevSubject"></small><pre id="tplPrevText"></pre></div>
+  <button class="full" id="tplSave" type="button" style="margin-top:12px">Save</button>
+  <button class="full ghost" id="tplTest" type="button" style="margin-top:8px">Send a test to my email</button>
+  <button class="full ghost" id="tplReset" type="button" style="margin-top:8px">Reset to the original</button>
+  <div id="tplMsg" class="msg" role="status" aria-live="polite"></div>
+</div>
+<div class="card" id="eventsPanel" hidden>
+  <h1>All events</h1>
+  <p class="sub">Every game on the schedule, any status. Captains' new games also reach you by email to approve or decline.</p>
+  <div class="count" id="esum"></div>
+  <select id="estatus" aria-label="Filter by status" style="margin-top:8px"><option value="">All statuses</option></select>
+  <input id="eq" placeholder="Search sport, place or captain" aria-label="Search events" style="margin-top:8px">
+  <div class="count" id="ecount" style="margin-top:8px"></div>
+  <div id="elist"></div>
+  <div id="emsg" class="msg" role="status" aria-live="polite"></div>
 </div>
 <div class="card" id="refPanel" hidden>
   <h1>Referrals</h1>
@@ -114,9 +141,9 @@
   var leadsAll = [], tab = 'members';
   function showTab(t) {
     tab = t; var m = t === 'members';
-    $('panel').hidden = !m; $('demoPanel').hidden = !m; $('clearPanel').hidden = !m; $('leadsPanel').hidden = t !== 'leads'; $('waitPanel').hidden = t !== 'wait'; $('refPanel').hidden = t !== 'ref';
-    $('tabMembers').className = 'full' + (m ? '' : ' ghost'); $('tabLeads').className = 'full' + (t === 'leads' ? '' : ' ghost'); $('tabWait').className = 'full' + (t === 'wait' ? '' : ' ghost'); $('tabRef').className = 'full' + (t === 'ref' ? '' : ' ghost');
-    if (t === 'leads') loadLeads(); if (t === 'wait') loadWait(); if (t === 'ref') loadRef();
+    $('panel').hidden = !m; $('demoPanel').hidden = !m; $('clearPanel').hidden = !m; $('leadsPanel').hidden = t !== 'leads'; $('waitPanel').hidden = t !== 'wait'; $('refPanel').hidden = t !== 'ref'; $('eventsPanel').hidden = t !== 'events'; $('emailsPanel').hidden = t !== 'emails';
+    $('tabMembers').className = 'full' + (m ? '' : ' ghost'); $('tabLeads').className = 'full' + (t === 'leads' ? '' : ' ghost'); $('tabWait').className = 'full' + (t === 'wait' ? '' : ' ghost'); $('tabRef').className = 'full' + (t === 'ref' ? '' : ' ghost'); $('tabEvents').className = 'full' + (t === 'events' ? '' : ' ghost'); $('tabEmails').className = 'full' + (t === 'emails' ? '' : ' ghost');
+    if (t === 'leads') loadLeads(); if (t === 'wait') loadWait(); if (t === 'ref') loadRef(); if (t === 'events') loadEvents(); if (t === 'emails') loadTemplates();
   }
   var leadFrom = '';
   function fmtWhen(d) { return new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
@@ -191,7 +218,7 @@
       var s = r.body.summary, dollars = function (c) { return '$' + (c / 100).toFixed(2); };
       $('rsum').textContent = s.members + ' members with a code. ' + s.arrivals + ' friends arrived on a referral link. ' + s.redeemed + ' code uses (paid). ' + s.credited + ' rewards credited (' + dollars(s.creditedCents) + ')' + (s.failed ? '. ' + s.failed + ' credit(s) failed, see below.' : '.');
       var box = $('rmembers'); box.textContent = '';
-      if (!r.body.members.length) box.appendChild(el('p', 'sub', 'No codes yet. A member's code is created when they open the Invite tab.'));
+      if (!r.body.members.length) box.appendChild(el('p', 'sub', 'No codes yet. A code is created when a member opens the Invite tab.'));
       r.body.members.forEach(function (m) {
         var row = el('div', 'arow'), who = el('div', 'who'); who.appendChild(el('strong', '', m.name));
         var status = m.reward === 'credited' ? 'Reward credited ' + fmtWhen(m.creditedAt) : m.reward === 'failed' ? 'Credit FAILED: ' + (m.error || 'unknown') : m.reward === 'pending' ? 'Credit pending' : '';
@@ -214,6 +241,73 @@
       say('rmsg', '');
     });
   }
+  var tplAll = [];
+  function tplCur() { return tplAll.filter(function (t) { return t.key === $('tplPick').value; })[0]; }
+  function fill(s, vars) { return s.replace(/\{\{(\w+)\}\}/g, function (_, k) { return vars[k] != null ? vars[k] : ''; }); }
+  function tplPreview() {
+    var t = tplCur(); if (!t) return;
+    $('tplPrevSubject').textContent = 'Subject: ' + fill($('tplSubject').value, t.sample);
+    $('tplPrevText').textContent = fill($('tplText').value, t.sample);
+  }
+  function tplShow() {
+    var t = tplCur(); if (!t) return;
+    $('tplSubject').value = t.subject; $('tplText').value = t.text;
+    $('tplState').textContent = t.custom ? 'Custom version, saved ' + fmtWhen(t.updatedAt) + '.' : 'Original version (not edited yet).';
+    var chips = $('tplChips'); chips.textContent = '';
+    Object.keys(t.placeholders).forEach(function (k) {
+      var b = el('button', 'ghost', '{{' + k + '}}'); b.type = 'button'; b.title = t.placeholders[k];
+      b.onclick = function () { var ta = $('tplText'), s = ta.selectionStart || ta.value.length; ta.value = ta.value.slice(0, s) + '{{' + k + '}}' + ta.value.slice(ta.selectionEnd || s); ta.focus(); tplPreview(); };
+      chips.appendChild(b);
+    });
+    tplPreview();
+  }
+  function loadTemplates(keep) {
+    return api('admin-templates').then(function (r) {
+      if (!r.ok) { say('tplMsg', r.body.message || 'Could not load emails.'); return; }
+      tplAll = r.body.templates; var sel = $('tplPick'), cur = keep || sel.value; sel.textContent = '';
+      tplAll.forEach(function (t) { var o = el('option', '', t.name); o.value = t.key; sel.appendChild(o); });
+      if (cur) sel.value = cur; tplShow();
+    });
+  }
+  $('tplPick').onchange = function () { say('tplMsg', ''); tplShow(); };
+  $('tplSubject').oninput = tplPreview; $('tplText').oninput = tplPreview;
+  $('tplSave').onclick = function () {
+    var t = tplCur(); $('tplSave').disabled = true;
+    api('admin-template-save', { key: t.key, subject: $('tplSubject').value, text: $('tplText').value }).then(function (r) { $('tplSave').disabled = false; say('tplMsg', r.ok ? 'Saved. The next email uses this version.' : (r.body.message || 'Could not save.'), r.ok); if (r.ok) loadTemplates(t.key); });
+  };
+  $('tplTest').onclick = function () {
+    var t = tplCur(); $('tplTest').disabled = true;
+    api('admin-template-test', { key: t.key, subject: $('tplSubject').value, text: $('tplText').value }).then(function (r) { $('tplTest').disabled = false; say('tplMsg', r.ok ? 'Test sent to the club owner email.' : (r.body.message || 'Could not send.'), r.ok); });
+  };
+  $('tplReset').onclick = function () {
+    var t = tplCur(); if (!confirm('Go back to the original wording? Your edits to this email will be removed.')) return;
+    api('admin-template-reset', { key: t.key }).then(function (r) { say('tplMsg', r.ok ? 'Back to the original.' : (r.body.message || 'Could not reset.'), r.ok); if (r.ok) loadTemplates(t.key); });
+  };
+  $('tabEmails').onclick = function () { showTab('emails'); };
+  var evAll = [];
+  function renderEvents() {
+    var q = $('eq').value.trim().toLowerCase(), st = $('estatus').value, list = $('elist'); list.textContent = '';
+    var rows = evAll.filter(function (e) { return (!st || e.status === st) && (!q || (e.sport + ' ' + e.location + ' ' + e.creator).toLowerCase().indexOf(q) >= 0); });
+    $('ecount').textContent = rows.length + ' of ' + evAll.length + ' events.';
+    rows.forEach(function (e) {
+      var row = el('div', 'arow'), who = el('div', 'who');
+      who.appendChild(el('strong', '', e.sport + ' · ' + fmtWhen(e.startsAt) + ' · ' + e.status.toUpperCase()));
+      who.appendChild(el('small', '', e.location + ' · by ' + e.creator + ' (' + e.creatorEmail + ') · ' + e.players + (e.capacity ? ' of ' + e.capacity : '') + ' in' + (e.subs ? ', ' + e.subs + ' sub(s)' : '') + (e.notes ? ' · ' + e.notes : '') + (e.ownerComment ? ' · Your note: ' + e.ownerComment : '')));
+      row.appendChild(who); list.appendChild(row);
+    });
+  }
+  function loadEvents() {
+    return api('admin-events').then(function (r) {
+      if (!r.ok) { say('emsg', r.body.message || 'Could not load events.'); return; }
+      evAll = r.body.events; var c = r.body.counts, keys = Object.keys(c), sel = $('estatus'), cur = sel.value;
+      sel.textContent = ''; var all = el('option', '', 'All statuses'); all.value = ''; sel.appendChild(all);
+      keys.forEach(function (k) { var o = el('option', '', k + ' (' + c[k] + ')'); o.value = k; sel.appendChild(o); }); sel.value = cur;
+      $('esum').textContent = evAll.length + ' events total. ' + keys.map(function (k) { return k + ': ' + c[k]; }).join(' · ');
+      say('emsg', ''); renderEvents();
+    });
+  }
+  $('eq').oninput = renderEvents; $('estatus').onchange = renderEvents;
+  $('tabEvents').onclick = function () { showTab('events'); };
   $('tabRef').onclick = function () { showTab('ref'); };
   $('wq').oninput = renderWait;
   $('tabWait').onclick = function () { showTab('wait'); };
@@ -228,7 +322,7 @@
   $('tabLeads').onclick = function () { showTab('leads'); };
   function load() {
     return api('admin-members').then(function (r) {
-      if (!r.ok) { $('panel').hidden = true; $('demoPanel').hidden = true; $('clearPanel').hidden = true; $('leadsPanel').hidden = true; $('waitPanel').hidden = true; $('refPanel').hidden = true; $('tabs').hidden = true; $('tabs').style.display = 'none'; $('signin').hidden = false; $('out').hidden = true; return; }
+      if (!r.ok) { $('panel').hidden = true; $('demoPanel').hidden = true; $('clearPanel').hidden = true; $('leadsPanel').hidden = true; $('waitPanel').hidden = true; $('refPanel').hidden = true; $('eventsPanel').hidden = true; $('emailsPanel').hidden = true; $('tabs').hidden = true; $('tabs').style.display = 'none'; $('signin').hidden = false; $('out').hidden = true; return; }
       all = r.body.members; $('signin').hidden = true; $('tabs').hidden = false; $('tabs').style.display = 'flex'; $('out').hidden = false; render(); showTab(tab);
     });
   }

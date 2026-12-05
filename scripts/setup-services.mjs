@@ -183,6 +183,11 @@ async function setup() {
     credited_at TIMESTAMPTZ,
     stripe_txn_id TEXT,
     error TEXT)`;
+  await sql`CREATE TABLE IF NOT EXISTS email_templates (
+    key TEXT PRIMARY KEY,
+    subject TEXT NOT NULL,
+    body_text TEXT NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
   await sql`CREATE TABLE IF NOT EXISTS waitlist_signups (
     id BIGSERIAL PRIMARY KEY,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
