@@ -14,7 +14,8 @@ You are building a new membership-subscription website from this repository. It 
 3. Rebrand by the map, not by search and replace. Remove modules the brief drops, along with their tests, tables and routes. Keep `api/` at 12 or fewer files (Vercel Hobby limit); add routes as `action=` entries in `lib/account-api.mjs`.
 4. Test as you build: `node --check` on changed `api/` and `lib/` files and `node --test tests/*.test.mjs` before every push. Check pages in a phone-width browser with Playwright using mocked API routes.
 5. Verify Stripe calls against the real sandbox, not only mocks. A mock once hid a wrong endpoint.
-6. Batch commits and PRs to keep Vercel builds low. Keep docs-only changes in their own commit.
+6. Follow [SEO-STANDARD.md](SEO-STANDARD.md): ship the SEO baseline and run the keyword research protocol before any ad. `tests/seo.test.mjs` must pass.
+7. Batch commits and PRs to keep Vercel builds low. Keep docs-only changes in their own commit.
 
 **Hard rules (never break)**
 - Sandbox only until the owner says "go live". No live-mode writes, real charges, or deleting resources without explicit approval.

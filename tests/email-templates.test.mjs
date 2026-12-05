@@ -68,7 +68,7 @@ test('invite wordings use hyperlinks and the share links are built from the code
 
 test('a link on its own line becomes a button, and the lead follow-up has no raw pay link', () => {
   const h = toHtml('Hi\n\n[Claim your spot](https://x.test/api/pay?r=1)\n\nGreg');
-  assert.match(h, /<a href="https:\/\/x\.test\/api\/pay\?r=1"[^>]*padding:14px 26px[^>]*>Claim your spot<\/a>/);
+  assert.match(h, /<a href="https:\/\/x\.test\/api\/pay\?r=1"[^>]*padding:12px 18px[^>]*>Claim your spot<\/a>/);
   const t = TEMPLATES['lead-followup'].defaults.text;
   assert.match(t, /\[Claim your spot\]\(\{\{link\}\}\)/);
   assert.ok(!/pay here/i.test(t));

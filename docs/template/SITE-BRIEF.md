@@ -43,6 +43,7 @@ If proof is required (like the mile screenshot), say how it is submitted (DEFAUL
 - **Neon (database) and AgentMail (email inbox):** DEFAULT use the same free tiers.
 - **Owner alert email (gets signup/cancel alerts and the admin login link):**
 - **Analytics:** DEFAULT GA4 plus a Meta Pixel. Provide the GA4 Measurement ID if it exists.
+- **SEO:** DEFAULT yes. Primary city and neighboring cities, the 5 to 10 products/sports to rank for, audience words, words the brand must never use (see SEO-STANDARD.md section 5).
 - **Search Console:** DEFAULT yes. Owner adds the property and sends the HTML tag verification line (see GO-LIVE-PLAYBOOK Phase 5).
 
 ## 6. Pages and extras

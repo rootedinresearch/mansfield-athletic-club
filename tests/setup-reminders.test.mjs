@@ -56,3 +56,12 @@ test('owner resend: not paid, already set up and just-sent are refused; otherwis
   assert.deepEqual(await resendSetup(fresh, 9, env, okFetch(sent)), { ok: true });
   assert.deepEqual(sent[0].to, ['bo@club.com']);
 });
+
+test('portal password fields get a show/hide eye', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../portal.html', import.meta.url), 'utf8');
+  assert.match(html, /querySelectorAll\('input\[type="password"\]'\)/);
+  assert.match(html, /aria-label', 'Show password'/);
+  const css = await readFile(new URL('../assets/portal.css', import.meta.url), 'utf8');
+  assert.match(css, /\.pwwrap \.pweye/);
+});

@@ -11,7 +11,19 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Join | Mansfield Athletic Club 76063 — See If You Qualify</title>
+    <title>Join Mansfield Athletic Club | See If You Qualify</title>
+    <meta name="description" content="Take the 60-second qualifier to join Mansfield Athletic Club: pickup basketball, ultimate frisbee, sand volleyball and more near Mansfield, TX. $7.99 a month.">
+    <link rel="canonical" href="https://mansfield-athletic-club.vercel.app/join">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Mansfield Athletic Club">
+    <meta property="og:title" content="Join Mansfield Athletic Club | See If You Qualify">
+    <meta property="og:description" content="Take the 60-second qualifier to join Mansfield Athletic Club: pickup basketball, ultimate frisbee, sand volleyball and more near Mansfield, TX. $7.99 a month.">
+    <meta property="og:url" content="https://mansfield-athletic-club.vercel.app/join">
+    <meta property="og:image" content="https://mansfield-athletic-club.vercel.app/assets/sand%20volleyball.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Join Mansfield Athletic Club | See If You Qualify">
+    <meta name="twitter:description" content="Take the 60-second qualifier to join Mansfield Athletic Club: pickup basketball, ultimate frisbee, sand volleyball and more near Mansfield, TX. $7.99 a month.">
+    <meta name="twitter:image" content="https://mansfield-athletic-club.vercel.app/assets/sand%20volleyball.jpg">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Mansfield Athletic Club">
     <meta property="og:title" content="Mansfield Athletic Club: the roster is back">
@@ -215,7 +227,21 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             </div>
                             <div id="quizFail" class="quiz-stage text-center py-4" hidden>
                                 <h3 class="font-display text-2xl sm:text-3xl font-bold uppercase text-bone">Thanks for your interest.</h3>
-                                <p class="text-sm text-ash mt-2">Mansfield Athletic Club is a men's club, so the roster isn't open to you right now. We'll reach out if that changes.</p>
+                                <p class="text-sm text-ash mt-2">This first club is a men's club in Mansfield. We are planning coed clubs, women's clubs, and clubs in other zip codes. Join the waitlist and we will email you when one opens near you. No payment.</p>
+                                <form id="quizWl" class="mt-5 text-left space-y-3" novalidate>
+                                    <input id="qwName" autocomplete="given-name" maxlength="80" placeholder="First name" aria-label="First name" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm" required>
+                                    <input id="qwEmail" type="email" autocomplete="email" maxlength="160" placeholder="Email" aria-label="Email" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm" required>
+                                    <input id="qwZip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Zip code" aria-label="Zip code" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm" required>
+                                    <fieldset class="space-y-1">
+                                        <legend class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold mb-1">Which club do you want?</legend>
+                                        <label class="flex items-center gap-2 text-sm text-bone"><input type="radio" name="qwInterest" value="coed" class="accent-[#D9A441]"> Coed club</label>
+                                        <label class="flex items-center gap-2 text-sm text-bone"><input type="radio" name="qwInterest" value="womens" class="accent-[#D9A441]"> Women's club</label>
+                                        <label class="flex items-center gap-2 text-sm text-bone"><input type="radio" name="qwInterest" value="mens-other-area" class="accent-[#D9A441]"> A men's club in my area (outside Mansfield)</label>
+                                    </fieldset>
+                                    <input id="qwHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0">
+                                    <button type="submit" id="qwGo" class="w-full bg-gold hover:bg-goldbright text-void font-display text-sm font-bold uppercase tracking-[0.15em] px-5 py-3 rounded-sm transition cursor-pointer">JOIN THE WAITLIST</button>
+                                    <p id="qwMsg" role="status" aria-live="polite" class="text-sm"></p>
+                                </form>
                                 <button type="button" onclick="restartQuiz()" class="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold underline underline-offset-4 cursor-pointer">Change my answers</button>
                             </div>
                         </div>
@@ -453,6 +479,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
             </div>
             <nav class="flex flex-wrap items-center gap-5" aria-label="Footer">
                 <a href="/about" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">ABOUT THE CLUB</a>
+                <a href="/pickup-games-mansfield-tx" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">PICKUP GAMES IN MANSFIELD TX</a>
                 <a href="/contact" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">CONTACT US</a>
                 <a href="/cancel" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">CANCEL MEMBERSHIP</a>
                 <a href="/terms" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">TERMS</a>
@@ -942,10 +969,41 @@ fbq('init','1146083675004600');fbq('track','PageView');
             trackEvent(pass ? 'quiz_qualified' : 'quiz_not_qualified');
             document.getElementById('quizPass').hidden = !pass;
             document.getElementById('quizFail').hidden = pass;
+            if (!pass) prefillWaitlist();
             document.getElementById('quizCounter').textContent = pass ? 'Qualified' : 'Not a fit';
             const focusEl = pass ? document.getElementById('quizContinue') : document.getElementById('quizFail');
             if (focusEl && focusEl.focus) focusEl.focus();
         }
+
+
+        // ---- Waitlist for visitors who do not qualify (coed, women's, other zip codes) ----
+        function prefillWaitlist() {
+            const get = id => { const el = document.getElementById('quiz_' + id); return el ? el.value : ''; };
+            const want = get('local') === 'no' && get('man') !== 'no' ? 'mens-other-area' : '';
+            const radio = want && document.querySelector('input[name="qwInterest"][value="' + want + '"]');
+            if (radio) radio.checked = true;
+        }
+        (function () {
+            const f = document.getElementById('quizWl');
+            if (!f) return;
+            const msg = document.getElementById('qwMsg'), go = document.getElementById('qwGo');
+            const say = (t, ok) => { msg.textContent = t; msg.className = 'text-sm ' + (ok ? 'text-gold' : 'text-red-400'); };
+            f.onsubmit = e => {
+                e.preventDefault();
+                const pick = f.querySelector('input[name="qwInterest"]:checked');
+                const body = { name: document.getElementById('qwName').value, email: document.getElementById('qwEmail').value, zip: document.getElementById('qwZip').value,
+                    interest: pick ? pick.value : '', note: '', website: document.getElementById('qwHp').value, source: 'quiz_not_qualified' };
+                go.disabled = true; go.textContent = 'SENDING...';
+                fetch('/api/account?action=waitlist-join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+                    .then(r => r.json().then(j => ({ ok: r.ok, j })))
+                    .then(r => {
+                        go.disabled = false; go.textContent = 'JOIN THE WAITLIST';
+                        if (r.ok) { say('You are on the list. We will email you when a club opens near you.', true); f.querySelectorAll('input,button').forEach(el => { el.disabled = true; }); trackEvent('waitlist_join', { interest: body.interest, from: 'quiz' }); }
+                        else say(r.j.message || 'Could not save. Try again.', false);
+                    })
+                    .catch(() => { go.disabled = false; go.textContent = 'JOIN THE WAITLIST'; say('Could not save. Try again.', false); });
+            };
+        })();
 
         function goBackQuiz() {
             cancelQuizTimers();

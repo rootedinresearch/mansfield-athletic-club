@@ -63,7 +63,8 @@
     <button class="full" id="tplCopyRich" type="button">Copy email with clickable links</button>
     <button class="full ghost" id="tplCopy" type="button" style="margin-top:8px">Copy as plain text</button>
     <button class="full ghost" id="tplCopySubject" type="button" style="margin-top:8px">Copy subject</button>
-    <button class="full ghost" id="tplMailto" type="button" style="margin-top:8px">Open in my email app</button>
+    <button class="full" id="tplSendMember" type="button" style="margin-top:8px">Email it to this member (with link button)</button>
+    <button class="full ghost" id="tplMailto" type="button" style="margin-top:8px">Open in my email app (plain text)</button>
     <button class="full ghost" id="tplFb" type="button" style="margin-top:8px">Share on Facebook</button>
     <button class="full ghost" id="tplIg" type="button" style="margin-top:8px">Share on Instagram</button>
     <p class="sub" id="tplShareNote" style="margin-top:8px">Facebook opens its share window with the link, and the post text is copied so you can paste it. Instagram cannot be pre-filled by any website, so the text is copied and Instagram opens: paste it into your story, post or message.</p>
@@ -315,7 +316,7 @@
     var share = t.key === 'referral-share';
     $('tplSubject').previousElementSibling.hidden = share; $('tplSubject').hidden = share;
     $('tplExtras').hidden = !t.manual; $('tplSendRow').hidden = !t.manual;
-    $('tplCopySubject').hidden = share; $('tplMailto').hidden = share; $('tplOptionsLbl').hidden = !(t.options && t.options.length); $('tplOptions').hidden = !(t.options && t.options.length);
+    $('tplCopySubject').hidden = share; $('tplMailto').hidden = share; $('tplSendMember').hidden = share; $('tplOptionsLbl').hidden = !(t.options && t.options.length); $('tplOptions').hidden = !(t.options && t.options.length);
     var op = $('tplOptions'); op.textContent = '';
     var first = el('option', '', 'Choose a wording...'); first.value = ''; op.appendChild(first);
     (t.options || []).forEach(function (o, i) { var x = el('option', '', o.label); x.value = String(i); op.appendChild(x); });
@@ -357,6 +358,13 @@
     else copyNow(plain, btn, 'Copied as text');
   };
   $('tplCopySubject').onclick = function () { copyNow($('tplPrevSubject').textContent.replace(/^Subject: /, ''), $('tplCopySubject'), 'Copied'); };
+  $('tplSendMember').onclick = function () {
+    var m = refMembers.filter(function (x) { return String(x.id) === $('tplMember').value; })[0];
+    if (!m) { say('tplMsg', 'Pick a member first.'); return; }
+    if (!confirm('Email ' + m.name + ' (' + m.email + ') now?')) return;
+    $('tplSendMember').disabled = true;
+    api('admin-referral-send', { memberId: m.id, subject: $('tplSubject').value, text: $('tplText').value }).then(function (r) { $('tplSendMember').disabled = false; say('tplMsg', r.ok ? 'Sent to ' + m.email + '.' : (r.body.message || 'Could not send.'), r.ok); });
+  };
   $('tplMailto').onclick = function () {
     var m = refMembers.filter(function (x) { return String(x.id) === $('tplMember').value; })[0];
     if (!m) { say('tplMsg', 'Pick a member first.'); return; }
