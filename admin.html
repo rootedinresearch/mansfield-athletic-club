@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/portal.css">
-<style>.arow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--edge)}.arow .who{flex:1;min-width:0}.arow .who small{display:block;color:var(--ash);font-size:12px;overflow:hidden;text-overflow:ellipsis}.arow button{padding:8px 12px;font-size:12px}</style></head><body>
+<style>.arow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--edge)}.arow .who{flex:1;min-width:0}.arow .who small{display:block;color:var(--ash);font-size:12px;overflow:hidden;text-overflow:ellipsis}.arow button{padding:8px 12px;font-size:12px}.lead{padding:12px 0;border-top:1px solid var(--edge)}.sentlist{margin-top:10px}.sentmail{border:1px solid var(--edge);padding:10px;margin-top:8px}.sentmail small{display:block;color:var(--ash);font-size:12px}.sentmail pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:8px 0 0}.smsyes{color:var(--gold)!important}</style></head><body>
 <header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" id="out" href="#" hidden>Log out</a></header>
 <main><div class="wrap">
 <div id="tabs" hidden style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="full" id="tabMembers">Members</button><button type="button" class="full ghost" id="tabLeads">Leads</button></div>
@@ -99,29 +99,58 @@
     $('tabMembers').className = 'full' + (m ? '' : ' ghost'); $('tabLeads').className = 'full' + (m ? ' ghost' : '');
     if (!m) loadLeads();
   }
+  var leadFrom = '';
+  function fmtWhen(d) { return new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+  function renderSent(box, emails) {
+    box.textContent = '';
+    if (!emails.length) { box.appendChild(el('small', '', 'Nothing sent to this lead yet.')); return; }
+    emails.forEach(function (m) {
+      var d = el('div', 'sentmail');
+      d.appendChild(el('strong', '', (m.result === 'sent' ? 'Sent ' : m.result === 'failed' ? 'Failed ' : 'Not sent ') + fmtWhen(m.sentAt)));
+      d.appendChild(el('small', '', 'From ' + m.from + ' to ' + m.to));
+      d.appendChild(el('small', '', 'Subject: ' + m.subject));
+      d.appendChild(el('pre', '', m.text));
+      if (m.error) d.appendChild(el('small', 'err', m.error));
+      box.appendChild(d);
+    });
+  }
+  function sentLine(l) { return l.sentCount ? 'Emailed ' + l.sentCount + (l.sentCount > 1 ? ' times' : ' time') + ', last ' + fmtWhen(l.lastSent) : 'Not emailed yet'; }
   function renderLeads() {
     var q = $('lq').value.trim().toLowerCase(), list = $('llist'); list.textContent = '';
     var rows = leadsAll.filter(function (l) { return !q || (l.name + ' ' + l.email + ' ' + l.phone).toLowerCase().indexOf(q) >= 0; });
-    $('lcount').textContent = rows.length + ' of ' + leadsAll.length + ' leads.';
+    $('lcount').textContent = rows.length + ' of ' + leadsAll.length + ' leads.' + (leadFrom ? ' Emails go out from ' + leadFrom + '; replies land in that inbox.' : '');
     rows.forEach(function (l) {
-      var row = document.createElement('div'); row.className = 'arow';
-      var who = document.createElement('div'); who.className = 'who';
-      var nm = document.createElement('strong'); nm.textContent = l.name; who.appendChild(nm);
-      var sm = document.createElement('small');
-      sm.textContent = '#' + l.id + ' · ' + l.email + ' · ' + l.phone + ' · ' + new Date(l.created).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + (l.qualified ? 'qualified' : 'not qualified') + (l.checkout ? ' · reached checkout' : '') + ' · ' + (l.source || 'direct');
-      who.appendChild(sm); row.appendChild(who);
-      var a = document.createElement('button'); a.type = 'button'; a.className = 'nav'; a.textContent = 'Email';
+      var wrap = el('div', 'lead'), row = el('div', 'arow'); row.style.borderTop = '0'; row.style.padding = '0';
+      var who = el('div', 'who'); who.appendChild(el('strong', '', l.name));
+      who.appendChild(el('small', '', '#' + l.id + ' · ' + l.email + ' · ' + l.phone + ' · ' + new Date(l.created).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + (l.qualified ? 'qualified' : 'not qualified') + (l.checkout ? ' · reached checkout' : '') + ' · ' + (l.source || 'direct')));
+      who.appendChild(el('small', l.sms ? 'smsyes' : '', l.sms ? 'SMS: opted in' + (l.smsAt ? ' ' + fmtWhen(l.smsAt) : '') : 'SMS: not opted in (email only)'));
+      var status = el('small', '', sentLine(l)); who.appendChild(status); row.appendChild(who);
+      var sent = el('div', 'sentlist'); sent.hidden = true;
+      function loadSent() { return api('admin-lead-emails&id=' + l.id).then(function (r) { renderSent(sent, r.ok ? r.body.emails : []); if (!r.ok) say('lmsg', r.body.message || 'Could not load sent emails.'); }); }
+      var viewBtn = el('button', 'ghost', 'Sent'); viewBtn.type = 'button';
+      viewBtn.onclick = function () { sent.hidden = !sent.hidden; if (!sent.hidden) loadSent(); };
+      var a = el('button', 'nav', 'Email'); a.type = 'button';
       a.onclick = function () {
+        if (l.sentCount && !confirm('You already emailed ' + l.name + ' (' + sentLine(l).toLowerCase() + '). Send again?')) return;
         a.disabled = true; a.textContent = 'Sending...';
-        api('admin-email-lead', { id: l.id }).then(function (r) { a.textContent = r.ok ? 'Sent' : 'Retry'; a.disabled = r.ok; if (!r.ok) say('lmsg', r.body.message || 'Could not send.'); });
+        api('admin-email-lead', { id: l.id }).then(function (r) {
+          a.disabled = false; a.textContent = 'Email';
+          if (r.ok) {
+            l.sentCount = (l.sentCount || 0) + 1; l.lastSent = r.body.sentAt; status.textContent = sentLine(l);
+            say('lmsg', 'Sent to ' + l.email + ' from ' + r.body.from + ' at ' + fmtWhen(r.body.sentAt) + '.', true);
+          } else say('lmsg', r.body.message || 'Could not send.');
+          sent.hidden = false; loadSent();
+        });
       };
-      row.appendChild(a); list.appendChild(row);
+      row.appendChild(viewBtn); row.appendChild(a);
+      wrap.appendChild(row); wrap.appendChild(sent); list.appendChild(wrap);
     });
   }
   function loadLeads() {
     return api('admin-leads').then(function (r) {
       if (!r.ok) { say('lmsg', r.body.message || 'Could not load leads.'); return; }
-      leadsAll = r.body.leads; say('lmsg', ''); renderLeads();
+      leadsAll = r.body.leads; leadFrom = r.body.from || ''; say('lmsg', ''); renderLeads();
     });
   }
   $('lq').oninput = renderLeads;

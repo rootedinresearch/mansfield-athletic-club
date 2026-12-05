@@ -187,3 +187,10 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - [ ] **[OWNER]** Idea, post-launch (2026-12-05): scale Mansfield Athletic Club into a multi-city network under "Pickup Games Near Me" (one app, each club a database row, zip-code search with a map of clubs within about 15 miles, coming-soon waitlists, add-on clubs at roughly $5 to $6 each, SEO pages per city and sport). Plan and open decisions: `docs/PLATFORM-IDEAS.md`. Do not start until Mansfield is proven.
 - [ ] **[OWNER]** Idea, post-launch (2026-12-05): a couples dinner club on the same model (monthly subscription, couples matched to dinners, each rates the dinner and the other couple afterwards). Notes: `docs/PLATFORM-IDEAS.md`. Do not start until the pickup club is proven.
 - Done 2026-12-02: Search Console verified by HTML tag, sitemap submitted; Meta Purchase sends value (verified in Test Events: 7.99, USD, eventID = Stripe session id).
+
+## Lead email log in /admin
+- /admin Leads: the Email button sends the finish-your-signup follow-up (with the Stripe Checkout link) from the club inbox (`AGENTMAIL_INBOX_ID`, default pickupgames@agentmail.to). Replies land in that inbox.
+- Every attempt is logged in table `lead_emails` (added by `vercel-build`): date and time, from, to, subject, full text, status (sent, failed, not sent) and error. Each lead shows "Emailed N times, last <date time>", and the Sent button shows exactly what went out. Sending again asks for confirmation, and a second send within 60 seconds is refused.
+- Each lead shows whether they opted in to SMS (`sms_consent`, with the time). The site only records the opt-in; it does not send texts.
+- Route `admin-lead-emails` (GET, owner session). The send route is `admin-email-lead`.
+
