@@ -50,8 +50,23 @@
   <label for="tplText" style="display:block;margin-top:12px">Message</label>
   <textarea id="tplText" rows="14" maxlength="5000" style="width:100%"></textarea>
   <div id="tplChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+  <div id="tplExtras" hidden style="margin-top:12px">
+    <label for="tplOptions" style="display:block" id="tplOptionsLbl">Start from one of 10 wordings</label>
+    <select id="tplOptions" aria-label="Wording options"></select>
+    <label for="tplMember" style="display:block;margin-top:12px">Fill in for a member</label>
+    <select id="tplMember" aria-label="Member"></select>
+    <button class="full ghost" id="tplMakeCodes" type="button" style="margin-top:8px">Create codes for members who do not have one</button>
+  </div>
   <h2 style="margin-top:16px">Preview</h2>
   <div class="sentmail"><small id="tplPrevSubject"></small><pre id="tplPrevText"></pre></div>
+  <div id="tplSendRow" hidden style="margin-top:12px">
+    <button class="full" id="tplCopy" type="button">Copy message</button>
+    <button class="full ghost" id="tplCopySubject" type="button" style="margin-top:8px">Copy subject</button>
+    <button class="full ghost" id="tplMailto" type="button" style="margin-top:8px">Open in my email app</button>
+    <button class="full ghost" id="tplFb" type="button" style="margin-top:8px">Share on Facebook</button>
+    <button class="full ghost" id="tplIg" type="button" style="margin-top:8px">Share on Instagram</button>
+    <p class="sub" id="tplShareNote" style="margin-top:8px">Facebook opens its share window with the link, and the post text is copied so you can paste it. Instagram cannot be pre-filled by any website, so the text is copied and Instagram opens: paste it into your story, post or message.</p>
+  </div>
   <button class="full" id="tplSave" type="button" style="margin-top:12px">Save</button>
   <button class="full ghost" id="tplTest" type="button" style="margin-top:8px">Send a test to my email</button>
   <button class="full ghost" id="tplReset" type="button" style="margin-top:8px">Reset to the original</button>
@@ -244,14 +259,37 @@
   var tplAll = [];
   function tplCur() { return tplAll.filter(function (t) { return t.key === $('tplPick').value; })[0]; }
   function fill(s, vars) { return s.replace(/\{\{(\w+)\}\}/g, function (_, k) { return vars[k] != null ? vars[k] : ''; }); }
+  var refMembers = [];
+  function tplVars(t) {
+    var id = $('tplMember').value, m = refMembers.filter(function (x) { return String(x.id) === id; })[0];
+    if (!t.manual || !m) return t.sample;
+    return { first: (m.name || '').split(' ')[0] || 'there', code: m.code, link: location.origin + '/join?ref=' + encodeURIComponent(m.code) + '&utm_source=referral' };
+  }
   function tplPreview() {
-    var t = tplCur(); if (!t) return;
-    $('tplPrevSubject').textContent = 'Subject: ' + fill($('tplSubject').value, t.sample);
-    $('tplPrevText').textContent = fill($('tplText').value, t.sample);
+    var t = tplCur(); if (!t) return; var v = tplVars(t);
+    $('tplPrevSubject').textContent = 'Subject: ' + fill($('tplSubject').value, v);
+    $('tplPrevText').textContent = fill($('tplText').value, v);
+  }
+  function copyNow(text, btn, label) {
+    var done = function () { var old = btn.textContent; btn.textContent = label || 'Copied'; setTimeout(function () { btn.textContent = old; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { say('tplMsg', 'Copy failed. Select the text and copy it.'); });
+    else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { say('tplMsg', 'Copy failed.'); } ta.remove(); }
+  }
+  function shareParts() {
+    var inv = tplAll.filter(function (x) { return x.key === 'referral-share'; })[0], t = tplCur(), v = tplVars(t);
+    var link = v.link, post = fill(t.key === 'referral-share' ? $('tplText').value : (inv ? inv.text : ''), v);
+    return { link: link, post: post };
   }
   function tplShow() {
     var t = tplCur(); if (!t) return;
     $('tplSubject').value = t.subject; $('tplText').value = t.text;
+    var share = t.key === 'referral-share';
+    $('tplSubject').previousElementSibling.hidden = share; $('tplSubject').hidden = share;
+    $('tplExtras').hidden = !t.manual; $('tplSendRow').hidden = !t.manual;
+    $('tplCopySubject').hidden = share; $('tplMailto').hidden = share; $('tplOptionsLbl').hidden = !(t.options && t.options.length); $('tplOptions').hidden = !(t.options && t.options.length);
+    var op = $('tplOptions'); op.textContent = '';
+    var first = el('option', '', 'Choose a wording...'); first.value = ''; op.appendChild(first);
+    (t.options || []).forEach(function (o, i) { var x = el('option', '', o.label); x.value = String(i); op.appendChild(x); });
     $('tplState').textContent = t.custom ? 'Custom version, saved ' + fmtWhen(t.updatedAt) + '.' : 'Original version (not edited yet).';
     var chips = $('tplChips'); chips.textContent = '';
     Object.keys(t.placeholders).forEach(function (k) {
@@ -266,10 +304,31 @@
       if (!r.ok) { say('tplMsg', r.body.message || 'Could not load emails.'); return; }
       tplAll = r.body.templates; var sel = $('tplPick'), cur = keep || sel.value; sel.textContent = '';
       tplAll.forEach(function (t) { var o = el('option', '', t.name); o.value = t.key; sel.appendChild(o); });
-      if (cur) sel.value = cur; tplShow();
+      if (cur) sel.value = cur;
+      return api('admin-referrals').then(function (m) {
+        refMembers = m.ok ? m.body.members : []; var ms = $('tplMember'); ms.textContent = '';
+        var none = el('option', '', refMembers.length ? 'Sample member' : 'No members with a code yet'); none.value = ''; ms.appendChild(none);
+        refMembers.forEach(function (x) { var o = el('option', '', x.name + ' (' + x.code + ')'); o.value = String(x.id); ms.appendChild(o); });
+        tplShow();
+      });
     });
   }
   $('tplPick').onchange = function () { say('tplMsg', ''); tplShow(); };
+  $('tplOptions').onchange = function () { var t = tplCur(), o = (t.options || [])[Number($('tplOptions').value)]; if (!o) return; $('tplSubject').value = o.subject; $('tplText').value = o.text; tplPreview(); say('tplMsg', 'Wording loaded. Save it to make it the default.', true); };
+  $('tplMember').onchange = tplPreview;
+  $('tplMakeCodes').onclick = function () {
+    $('tplMakeCodes').disabled = true;
+    api('admin-referral-codes', {}).then(function (r) { $('tplMakeCodes').disabled = false; say('tplMsg', r.ok ? r.body.made + ' code(s) created' + (r.body.more ? '. More members are waiting: tap again.' : '.') : (r.body.message || 'Could not create codes.'), r.ok); if (r.ok) loadTemplates($('tplPick').value); });
+  };
+  $('tplCopy').onclick = function () { copyNow($('tplPrevText').textContent, $('tplCopy'), 'Copied'); };
+  $('tplCopySubject').onclick = function () { copyNow($('tplPrevSubject').textContent.replace(/^Subject: /, ''), $('tplCopySubject'), 'Copied'); };
+  $('tplMailto').onclick = function () {
+    var m = refMembers.filter(function (x) { return String(x.id) === $('tplMember').value; })[0];
+    if (!m) { say('tplMsg', 'Pick a member first.'); return; }
+    location.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent($('tplPrevSubject').textContent.replace(/^Subject: /, '')) + '&body=' + encodeURIComponent($('tplPrevText').textContent);
+  };
+  $('tplFb').onclick = function () { var s = shareParts(); copyNow(s.post, $('tplFb'), 'Text copied'); window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(s.link), '_blank', 'noopener,width=640,height=560'); };
+  $('tplIg').onclick = function () { var s = shareParts(); copyNow(s.post, $('tplIg'), 'Text copied'); window.open('https://www.instagram.com/', '_blank', 'noopener'); };
   $('tplSubject').oninput = tplPreview; $('tplText').oninput = tplPreview;
   $('tplSave').onclick = function () {
     var t = tplCur(); $('tplSave').disabled = true;

@@ -33,3 +33,13 @@ test('loadTemplate falls back to the default when there is no saved version or t
   const saved = await loadTemplate(async () => [{ subject: 'S', body_text: 'B', updated_at: 'now' }], 'welcome');
   assert.deepEqual({ s: saved.subject, t: saved.text, c: saved.custom }, { s: 'S', t: 'B', c: true });
 });
+
+test('the 10 referral invite wordings are all valid and carry the code', async () => {
+  const { INVITE_OPTIONS } = await import('../lib/email-templates.mjs');
+  assert.equal(INVITE_OPTIONS.length, 10);
+  for (const o of INVITE_OPTIONS) {
+    assert.deepEqual(cleanTemplate('referral-invite', o), { subject: o.subject, text: o.text });
+    assert.match(o.subject + o.text, /\{\{code\}\}/);
+  }
+  assert.ok(cleanTemplate('referral-share', TEMPLATES['referral-share'].defaults).subject);
+});

@@ -216,3 +216,8 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Events tab: every game on the schedule in any status (approved, pending, cancelled...), with captain, RSVP count and notes; filter by status, search by sport, place or captain. Read-only: approving or declining still happens from the emailed review link.
 - Emails tab: edit the subject and text of the lead follow-up (Leads tab Email button) and the welcome email sent after payment. Placeholders: {{first}}, {{link}} (lead follow-up), {{deadline}} (welcome). Live preview, Send a test to my email (owner address only), Reset to the original. A saved version replaces the built-in copy; edited emails are plain text with an on-brand wrapper, so the fancy built-in welcome layout returns on Reset.
 - Fixed: a stray apostrophe in the admin script from the first referral commit stopped the whole admin page from loading on the preview.
+
+## Referral invite email (admin Emails tab)
+- Two templates for sending a member their code by hand: "Referral invite" (10 ready wordings in a dropdown, pick one and Save to make it the default) and "Referral social post" (the text for Facebook and Instagram). Pick a member under "Fill in for a member" to fill in their name, code and link.
+- Buttons: Copy message (gold), Copy subject, Open in my email app (addressed to the member), Share on Facebook (opens the share window with their link and copies the post text), Share on Instagram (copies the text and opens Instagram; no website can pre-fill Instagram).
+- "Create codes for members who do not have one" makes codes for paying members who have not opened their Invite tab yet.
