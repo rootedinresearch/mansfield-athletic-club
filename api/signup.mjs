@@ -30,13 +30,13 @@ export default {
       INSERT INTO roster_signups
         (request_id, full_name, phone, email, competitions, utm_source,
          utm_campaign, page_url, rules_confirmed, environment,
-         date_of_birth, quiz_answers, qualified,
+         date_of_birth, quiz_answers, qualified, meets_profile, quiz_reasons, age_at_signup,
          terms_accepted, terms_accepted_at, terms_version, payment_status,
          sms_consent, sms_consent_at, billing_period, club_captain, referred_by_code)
       VALUES (${entry.requestId}, ${entry.name}, ${entry.phone}, ${entry.email},
         ${entry.competitions}, ${entry.utmSource || 'direct'}, ${entry.utmCampaign},
         ${entry.pageUrl}, ${entry.rulesConfirmed}, ${process.env.VERCEL_ENV || 'development'},
-        ${entry.dob}, ${JSON.stringify(entry.quizAnswers)}::jsonb, ${entry.qualified},
+        ${entry.dob}, ${JSON.stringify(entry.quizAnswers)}::jsonb, ${entry.qualified}, ${entry.meetsProfile}, ${entry.quizReasons}, ${entry.ageAtSignup},
         ${entry.termsAccepted}, now(), ${entry.termsVersion}, ${entry.paymentStatus},
         ${entry.smsConsent}, ${entry.smsConsent ? new Date().toISOString() : null}, ${entry.billingPeriod}, ${entry.clubCaptain}, ${cleanRef(entry.refCode) || null})
       ON CONFLICT (request_id) DO UPDATE SET request_id = EXCLUDED.request_id
@@ -45,7 +45,7 @@ export default {
     if (rows[0].inserted) {
       // Heads-up to the owner for every new lead (paid members get their own alert after payment).
       const tag = process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production' ? '[TEST] ' : '';
-      const text = `New lead — Mansfield Athletic Club\n\nName: ${entry.name}\nEmail: ${entry.email}\nPhone: ${entry.phone}\nSource: ${entry.utmSource || 'direct'}\nQualified: ${entry.qualified ? 'Yes' : 'No'}`;
+      const text = `New lead — Mansfield Athletic Club\n\nName: ${entry.name}\nEmail: ${entry.email}\nPhone: ${entry.phone}\nSource: ${entry.utmSource || 'direct'}\nQualified: ${entry.qualified ? 'Yes' : 'No'}\nMeets full profile: ${entry.meetsProfile ? 'Yes' : 'No' + (entry.quizReasons ? ' (' + entry.quizReasons + ')' : '')}`;
       try { await sendOwnerMessage({ subject: `${tag}New MAC lead: ${entry.name}`, text, html: `<pre style="font-family:Arial,sans-serif;font-size:14px">${text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</pre>` }, process.env, fetch, ['owner-alert', 'new-lead']); }
       catch { console.error('Lead alert failed'); }
     }

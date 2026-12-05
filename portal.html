@@ -215,7 +215,7 @@
     const b = e.target.querySelector('button'); b.disabled = true;
     const r = await api('/api/captain-reset', { token, password: $('npw').value });
     b.disabled = false;
-    if (r.ok) { history.replaceState(null, '', '/portal'); showAuth('login'); say('authMsg', 'Password saved. Log in below.', true); } else say('authMsg', r.body.message || 'Could not save password.');
+    if (r.ok) { history.replaceState(null, '', '/portal'); showAuth('login'); say('authMsg', 'Password saved. Log in below.', true); } else if (r.status === 400 && /expired|invalid/i.test(r.body.message || '')) { showAuth('forgot'); say('authMsg', 'That link expired or was already used. Enter your email and we will send a new one.'); } else say('authMsg', r.body.message || 'Could not save password.');
   };
   async function logout(e) { if (e) e.preventDefault(); await api('/api/captain-logout', {}); showAuth('login'); }
   $('logout').onclick = logout; $('headerLogout').onclick = logout;

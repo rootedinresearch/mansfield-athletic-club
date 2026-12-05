@@ -28,6 +28,9 @@ async function setup() {
     ADD COLUMN IF NOT EXISTS date_of_birth DATE,
     ADD COLUMN IF NOT EXISTS quiz_answers JSONB NOT NULL DEFAULT '{}'::jsonb,
     ADD COLUMN IF NOT EXISTS qualified BOOLEAN,
+    ADD COLUMN IF NOT EXISTS meets_profile BOOLEAN,
+    ADD COLUMN IF NOT EXISTS quiz_reasons TEXT,
+    ADD COLUMN IF NOT EXISTS age_at_signup INTEGER,
     ADD COLUMN IF NOT EXISTS welcome_emailed_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS checkout_started_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS founding_free_month_offered BOOLEAN,
@@ -56,6 +59,7 @@ async function setup() {
     password_hash TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     last_login_at TIMESTAMPTZ)`;
+  await sql`ALTER TABLE captain_accounts ADD COLUMN IF NOT EXISTS setup_reminders INTEGER NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS last_reminder_at TIMESTAMPTZ`;
   await sql`CREATE TABLE IF NOT EXISTS captain_tokens (
     token_hash TEXT PRIMARY KEY,
     account_id BIGINT NOT NULL REFERENCES captain_accounts(id) ON DELETE CASCADE,

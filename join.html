@@ -207,7 +207,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                 </div>
                             </div>
                             <div id="quizPass" class="quiz-stage text-center py-4" hidden>
-                                <span class="inline-block bg-gold/15 border border-gold text-gold font-display text-[11px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-sm mb-3">✓ All 6 Cleared</span>
+                                <span class="inline-block bg-gold/15 border border-gold text-gold font-display text-[11px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-sm mb-3">✓ Qualified</span>
                                 <h3 class="font-display text-3xl sm:text-4xl font-bold uppercase text-bone">Congratulations, <span class="text-gold">you qualify!</span></h3>
                                 <p class="text-sm text-ash mt-2">Now lock in your contact info to claim your spot on the roster.</p>
                                 <button type="button" id="quizContinue" onclick="continueToContact()" class="mt-5 w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base py-4 rounded-sm transition cursor-pointer">Continue →</button>
@@ -215,7 +215,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             </div>
                             <div id="quizFail" class="quiz-stage text-center py-4" hidden>
                                 <h3 class="font-display text-2xl sm:text-3xl font-bold uppercase text-bone">Thanks for your interest.</h3>
-                                <p class="text-sm text-ash mt-2">Based on your answers, the Founding Roster isn't the right fit right now (Mansfield-area former athletes, ages 30–49). We'll reach out if that changes.</p>
+                                <p class="text-sm text-ash mt-2">Mansfield Athletic Club is a men's club, so the roster isn't open to you right now. We'll reach out if that changes.</p>
                                 <button type="button" onclick="restartQuiz()" class="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold underline underline-offset-4 cursor-pointer">Change my answers</button>
                             </div>
                         </div>
@@ -915,7 +915,9 @@ fbq('init','1146083675004600');fbq('track','PageView');
         }
 
         function quizQualified() {
-            return QUIZ_INPUTS().every(input => input.value === 'yes');
+            // Any man qualifies. The other answers are saved with the signup so the owner can report on them.
+            const man = QUIZ_INPUTS().find(input => input.dataset.quiz === 'man');
+            return Boolean(man) && man.value === 'yes';
         }
 
         function answerQuiz(answer) {
@@ -1054,7 +1056,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
             return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : '';
         }
 
-        // Same rule as lib/qualify.mjs PROFILE (30 to 49 inclusive); the server re-checks it.
+        // Age is recorded for reporting (target profile 30 to 49, see lib/qualify.mjs); it no longer blocks signup.
         function ageFromIso(iso, today = new Date()) {
             const [y, m, d] = iso.split('-').map(Number);
             let age = today.getFullYear() - y;
@@ -1103,8 +1105,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 if (Object.values(quiz).some(v => v !== 'yes' && v !== 'no')) throw new Error('Please answer all qualifier questions.');
                 if (!dob) throw new Error('Enter your date of birth as MM/DD/YYYY.');
                 const dobAge = ageFromIso(dob);
-                if (dobAge < 30 || dobAge > 49) trackEvent('age_blocked');
-                if (dobAge < 30 || dobAge > 49) throw new Error('Membership is for men ages 30 to 49. Check that your date of birth is correct.');
+                if (dobAge < 30 || dobAge > 49) trackEvent('age_outside_profile'); // recorded, not blocked
                 if (!document.getElementById('termsCheck').checked) throw new Error('Please agree to the Terms and Conditions.');
                 const response = await fetch('/api/signup', {
                     signal: controller ? controller.signal : undefined,
