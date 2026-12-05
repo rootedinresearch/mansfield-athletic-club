@@ -41,6 +41,7 @@ async function setup() {
     ADD COLUMN IF NOT EXISTS stripe_checkout_session_id TEXT,
     ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT,
     ADD COLUMN IF NOT EXISTS stripe_subscription_id TEXT,
+    ADD COLUMN IF NOT EXISTS is_admin BOOLEAN NOT NULL DEFAULT false,
     ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS sms_consent BOOLEAN NOT NULL DEFAULT false,
     ADD COLUMN IF NOT EXISTS club_captain BOOLEAN NOT NULL DEFAULT false,

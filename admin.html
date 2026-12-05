@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/portal.css">
-<style>.arow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--edge)}.arow .who{flex:1;min-width:0}.arow .who small{display:block;color:var(--ash);font-size:12px;overflow:hidden;text-overflow:ellipsis}.arow button{padding:8px 12px;font-size:12px}.lead{padding:12px 0;border-top:1px solid var(--edge)}.sentlist{margin-top:10px}.sentmail{border:1px solid var(--edge);padding:10px;margin-top:8px}.sentmail small{display:block;color:var(--ash);font-size:12px}.sentmail pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:8px 0 0}.smsyes{color:var(--gold)!important}</style></head><body>
+<style>.arow{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--edge)}.arow .who{flex:1 1 260px;min-width:0}.arow .who strong{white-space:nowrap}.arow .who strong+span{white-space:nowrap}.arow>button{flex:0 0 auto}@media(max-width:820px){.arow .who{flex-basis:calc(100% - 60px)}.arow>button{margin-left:0}}.arow .who small{display:block;color:var(--ash);font-size:12px;overflow:hidden;text-overflow:ellipsis}.arow button{padding:8px 12px;font-size:12px}.lead{padding:12px 0;border-top:1px solid var(--edge)}.sentlist{margin-top:10px}.sentmail{border:1px solid var(--edge);padding:10px;margin-top:8px}.sentmail small{display:block;color:var(--ash);font-size:12px}.sentmail pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:8px 0 0}.smsyes{color:var(--gold)!important}</style></head><body>
 <header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" id="out" href="#" hidden>Log out</a></header>
 <main><div class="wrap">
 <div id="tabs" hidden style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="full" id="tabMembers">Members</button><button type="button" class="full ghost" id="tabLeads">Leads</button><button type="button" class="full ghost" id="tabWait">Waitlist</button><button type="button" class="full ghost" id="tabRef">Referrals</button><button type="button" class="full ghost" id="tabEvents">Events</button><button type="button" class="full ghost" id="tabEmails">Emails</button></div>
@@ -13,6 +13,7 @@
   <h1>Owner Admin</h1>
   <p class="sub">We email a one-time login link to the club owner address. It works for 30 minutes.</p>
   <button class="full" id="sendLink" type="button">Email me a login link</button>
+  <p class="sub" style="margin-top:14px">Admin members: <a href="/portal">log in to the member portal</a>, then tap Open admin.</p>
   <div id="msg" class="msg" role="status" aria-live="polite"></div>
 </div>
 <div class="card" id="panel" hidden>
@@ -124,7 +125,7 @@
       row.appendChild(MacAvatar.make({ src: '', name: m.name, captain: m.captain, badass: m.badass, size: 44 }));
       var who = document.createElement('div'); who.className = 'who';
       var nm = document.createElement('strong'); nm.textContent = m.name; who.appendChild(nm);
-      var ac = document.createElement('span'); ac.textContent = m.account ? ' \u2713 Account created' : ' \u25CB No account yet'; ac.title = m.account ? 'Has set a password and can log in' : 'Has not created their account yet. Resend the setup link if needed.'; ac.style.cssText = 'font-size:12px;margin-left:8px;color:' + (m.account ? 'var(--gold)' : 'var(--ash)'); nm.appendChild(ac);
+      var ac = document.createElement('span'); ac.textContent = (m.account ? ' \u2713 Account created' : ' \u25CB No account yet') + (m.admin ? ' \u00B7 Admin' : ''); ac.title = m.account ? 'Has set a password and can log in' : 'Has not created their account yet. Resend the setup link if needed.'; ac.style.cssText = 'font-size:12px;margin-left:8px;color:' + (m.account ? 'var(--gold)' : 'var(--ash)'); nm.appendChild(ac);
       var sm = document.createElement('small'); sm.textContent = '#' + m.id + ' · ' + m.email + ' · joined ' + new Date(m.joined).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); who.appendChild(sm);
       if (fitLine(m)) { var fl = document.createElement('small'); fl.textContent = fitLine(m); who.appendChild(fl); }
       row.appendChild(who);
@@ -155,7 +156,17 @@
           else { cb.disabled = false; say('pmsg', r.body.message || 'Could not save.'); }
         });
       };
-      if (rs) row.appendChild(rs); row.appendChild(btn); row.appendChild(cb);
+      var ab = document.createElement('button'); ab.type = 'button'; ab.className = 'ghost'; ab.textContent = m.admin ? 'Remove admin' : 'Make admin';
+      ab.title = m.admin ? 'Can open this admin page after logging in at the member portal' : 'Lets this member open the admin page from the member portal';
+      ab.onclick = function () {
+        if (!confirm(m.admin ? 'Remove admin access from ' + m.name + '?' : 'Make ' + m.name + ' an admin? They will be able to see and manage every member, lead and email.')) return;
+        ab.disabled = true;
+        api('admin-set-admin', { id: m.id, on: !m.admin }).then(function (r) {
+          if (r.ok) { m.admin = r.body.admin; say('pmsg', m.name + (m.admin ? ' is now an admin. They log in at the member portal and tap Open admin.' : ' is no longer an admin.'), true); render(); }
+          else { ab.disabled = false; say('pmsg', r.body.message || 'Could not save.'); }
+        });
+      };
+      if (rs) row.appendChild(rs); row.appendChild(btn); row.appendChild(cb); row.appendChild(ab);
       row.appendChild(delBtn('member', m, 'pmsg', function (x) { all = all.filter(function (y) { return y.id !== x.id; }); render(); }));
       list.appendChild(row);
     });
