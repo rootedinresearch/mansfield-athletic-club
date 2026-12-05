@@ -772,7 +772,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
         })();
         document.addEventListener('DOMContentLoaded', function () {
             const b = document.getElementById('refBanner');
-            if (b && refCode) { b.textContent = 'A member invited you. Code ' + refCode + ' will be applied at checkout: your first month of membership is free.'; b.hidden = false; }
+            if (b && refCode) { b.textContent = 'A member invited you. Code ' + refCode + ' will be applied at checkout: you get a free 1-month trial of membership.'; b.hidden = false; }
         });
         if (utmCampaign) { try { sessionStorage.setItem('mac_utm_campaign', utmCampaign); } catch (e) {} }
         const isFacebookTraffic = utmSource.toLowerCase() === 'facebook' || utmSource.toLowerCase() === 'fb';
