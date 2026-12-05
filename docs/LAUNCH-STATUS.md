@@ -194,3 +194,10 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Each lead shows whether they opted in to SMS (`sms_consent`, with the time). The site only records the opt-in; it does not send texts.
 - Route `admin-lead-emails` (GET, owner session). The send route is `admin-email-lead`.
 
+## Club waitlist (/waitlist)
+- Public page `/waitlist` (linked in the footer, in the sitemap): first name, email, zip, and which club they want: coed, women's, or a men's club in a zip we do not serve (any zip outside Mansfield). Optional note. No payment, no SMS.
+- Stored in table `waitlist_signups` (added by `vercel-build`; one row per email, interest and zip). Honeypot field and 10 tries per hour per IP.
+- /admin has a Waitlist tab: totals by interest, top zips, searchable list. Use the zip counts to pick the next city.
+- Routes: `waitlist-join` (POST, public) and `admin-waitlist` (GET, owner session).
+- Not built yet: emailing the waitlist when a club opens; zip-code map search (see docs/PLATFORM-IDEAS.md).
+
