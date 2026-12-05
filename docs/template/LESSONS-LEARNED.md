@@ -53,3 +53,7 @@
 
 ## Testing technique that worked
 Serve the repo with `python3 -m http.server`, drive pages with Playwright at 430px width, and mock API routes (`**/api/account?action=...`) to check UI states without a database. Pair that with `npm test` and real-sandbox runs for anything that talks to Stripe.
+
+- **A new `*.vercel.app` site is not indexed for days to weeks.** Search Console shows "Discovered - currently not indexed" and the Page indexing report says "Processing data". Nothing was wrong. Ship the SEO baseline (SEO-STANDARD.md) before the first ad, request indexing, and get a few real links to the site.
+- **Autocomplete only works as research when read from a browser in the target area.** Suggestions follow the searcher's location; a phrase with no suggestions has almost no demand.
+- **"pickup" is ambiguous in search** (pickup trucks, store pickup). Pair it with the sport or use "pick up" variants alongside it.

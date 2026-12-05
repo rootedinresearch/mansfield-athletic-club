@@ -18,6 +18,8 @@ Naming trap: the table and routes called `captain_accounts`, `captain-login` and
 | `admin.html` | Keep the Members and Leads tabs (Leads = unpaid form submissions with a follow-up email link). Keep member list, Clear test members. Replace or drop the Badge card and the Demo events card. |
 | `cancel.html` | Rewrite copy. |
 | `robots.txt`, `sitemap.xml` | Replace the domain (`mansfield-athletic-club.vercel.app`). Keep the Disallow lines for `/admin`, `/portal`, `/api/`. Add new public pages to the sitemap. |
+| `llms.txt`, every page `<head>` (title, description, canonical, `og:*`, JSON-LD), `tests/seo.test.mjs` | Rewrite for the new brand, cities, sports/products and prices; keep the structure. See [SEO-STANDARD.md](SEO-STANDARD.md). |
+| `pickup-games-mansfield-tx.html` | Example keyword landing page. Replace with pages from the new site's keyword report; keep the sitemap, footer links and tests in step. |
 | `index.html` `<head>` | Replace the `google-site-verification` meta tag with the new owner's token (Search Console, HTML tag method). |
 
 ## Code
