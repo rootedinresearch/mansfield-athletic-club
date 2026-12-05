@@ -232,3 +232,7 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - **Host revenue share:** hosts earn a share of per-game revenue (owner keeps 40%) as the incentive to schedule games, instead of charging hosts a higher monthly fee. Needs Stripe Connect (Express, destination charges), attendance-based split of membership revenue, a host agreement, and attorney/tax review. Revisit after launch.
 - **Terms v8 (2026-12-05-v8):** drafted by Claude, not reviewed by an attorney. Have a Texas attorney review the waiver (express negligence, conspicuousness), limit of liability and venue (Tarrant County) before relying on it.
 - **Magic-link player login:** replace password login for players (tokens, sessions and mailer already exist). Not built yet.
+
+## Minimal lead intake (done) and profile completion (TODO)
+- Done: the join form now requires only name, email and the Terms checkbox (plus the quiz). Mobile number, date of birth and sport picks sit in a collapsed "Add more details (optional)" block. Missing phone is stored as blank, missing date of birth as null, missing sports as "All Pickup Competitions". SMS consent is ignored without a phone.
+- TODO (build later): after payment, require the member to complete their profile (mobile number, date of birth, sports, SMS opt-in) before they can use the portal. Also have the mile-proof SMS step and reminder emails handle members who have no phone on file, and show "missing profile fields" on the admin Members list.
