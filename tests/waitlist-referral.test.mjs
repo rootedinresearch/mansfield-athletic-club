@@ -17,7 +17,7 @@ test('referral emails use hyperlinks and the 10 free trials framing', () => {
     assert.match(o.text, /\]\(\{\{link\}\}\)/, o.label);
     assert.match(o.subject + o.text, /10/);
   }
-  const text = render(INVITE_OPTIONS[0].text, { first: 'Sam', code: 'MAC-AAAAAA', link: 'https://x.test/join?ref=MAC-AAAAAA&utm_source=referral' });
+  const text = render(INVITE_OPTIONS[0].text, { first: 'Sam', code: 'MAC-AAAAAA', link: 'https://x.test/join?ref=MAC-AAAAAA&utm_source=referral', share: 'https://x.test/share?ref=MAC-AAAAAA', fb: 'https://www.facebook.com/sharer/sharer.php?u=x' });
   const h = toHtml(text);
   assert.match(h, /<a href="https:\/\/x\.test\/join\?ref=MAC-AAAAAA&amp;utm_source=referral"[^>]*>Share your 10 free trials<\/a>/);
   assert.doesNotMatch(plainText(text), /\]\(/);

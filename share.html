@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Share Your 10 Free Trials | Mansfield Athletic Club</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Oswald:wght@600;700&amp;display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Oswald', 'sans-serif'] },
+            colors: { void: '#08080A', card: '#111114', edge: '#232329', bone: '#F4F4F6', ash: '#9A9AA3', gold: '#D9A441', goldbright: '#F5B841' } } } };
+    </script>
+    <style>body { background:#08080A; color:#F4F4F6; -webkit-font-smoothing:antialiased; }</style>
+</head>
+<body class="font-sans min-h-screen">
+    <main class="max-w-xl mx-auto px-4 sm:px-6 py-10">
+        <p class="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-2">MANSFIELD ATHLETIC CLUB • 76063</p>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold uppercase text-bone">Share your 10 free trials</h1>
+        <p class="mt-3 text-sm text-ash leading-relaxed">Your message is already written. Edit it if you like, then post it to Facebook, Instagram, a group, or send it to a friend. Each friend who joins with your code gets a free 1-month trial. You get 3 months free when all 10 have joined and paid.</p>
+
+        <div id="noCode" class="mt-6 bg-card border border-edge p-5 rounded-sm" hidden>
+            <p class="text-sm text-bone">This link is missing your code. Open it from your invite email, or find your code in your account under Invite.</p>
+            <a href="/portal#invite" class="inline-block mt-4 bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-3 rounded-sm">Go to my account</a>
+        </div>
+
+        <div id="sharer" class="mt-6 space-y-4" hidden>
+            <div class="bg-card border border-gold/35 p-4 rounded-sm">
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">YOUR CODE</p>
+                <p id="codeText" class="font-display text-3xl text-gold tracking-[0.06em]"></p>
+            </div>
+            <div>
+                <label for="msg" class="block text-[10px] font-bold uppercase tracking-[0.18em] text-gold mb-2">Your message (edit it)</label>
+                <textarea id="msg" rows="8" class="w-full bg-card border border-edge text-bone text-sm p-3 rounded-sm focus:outline-none focus:border-gold"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="btnFb" type="button" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-3.5 rounded-sm cursor-pointer">Post to Facebook</button>
+                <button id="btnIg" type="button" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-3.5 rounded-sm cursor-pointer">Post to Instagram</button>
+                <a id="btnSms" class="text-center bg-card border border-gold/50 text-gold font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-3.5 rounded-sm" href="#">Text a friend</a>
+                <button id="btnCopy" type="button" class="bg-card border border-gold/50 text-gold font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-3.5 rounded-sm cursor-pointer">Copy message</button>
+            </div>
+            <p id="status" role="status" class="text-sm text-gold min-h-[1.25rem]"></p>
+            <p class="text-xs text-ash leading-relaxed">Facebook and Instagram do not let any website fill in your post for you. When you tap a button, your message is copied. Paste it into the post and share. On Facebook you can choose your timeline, a group, or a page.</p>
+        </div>
+    </main>
+    <script>
+    (function () {
+        var q = new URLSearchParams(location.search);
+        var code = (q.get('ref') || '').toUpperCase();
+        var ok = /^MAC-[A-Z2-9]{6}$/.test(code);
+        if (!ok) { document.getElementById('noCode').hidden = false; return; }
+        var link = location.origin + '/join?ref=' + encodeURIComponent(code) + '&utm_source=referral';
+        var post = 'I just joined Mansfield Athletic Club in Mansfield, TX: competitive pickup and fitness for former athletes, ages 30 to 49. Weekend afternoon games, 75 minutes, no beginners. I have 10 free 1-month trials to give to friends. Use my code ' + code + ' and yours is on me: ' + link;
+        var $ = function (id) { return document.getElementById(id); };
+        $('codeText').textContent = code; $('msg').value = post; $('sharer').hidden = false;
+        function say(t) { $('status').textContent = t; }
+        function copy(text, done) {
+            var fallback = function () { var ta = $('msg'); ta.focus(); ta.select(); try { document.execCommand('copy'); say(done); } catch (e) { say('Select the message and copy it.'); } };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { say(done); }, fallback); else fallback();
+        }
+        $('btnCopy').onclick = function () { copy($('msg').value, 'Message copied.'); };
+        $('btnFb').onclick = function () {
+            copy($('msg').value, 'Message copied. Paste it into your Facebook post.');
+            window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link) + '&quote=' + encodeURIComponent($('msg').value), '_blank', 'noopener,width=640,height=560');
+        };
+        $('btnIg').onclick = function () { copy($('msg').value, 'Message copied. Paste it into your Instagram post or story.'); window.open('https://www.instagram.com/', '_blank', 'noopener'); };
+        $('btnSms').onclick = function () { this.href = 'sms:?&body=' + encodeURIComponent($('msg').value); };
+    })();
+    </script>
+</body></html>

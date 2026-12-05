@@ -424,14 +424,14 @@ fbq('init','1146083675004600');fbq('track','PageView');
                     <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
                         <div>
                             <h3 class="font-display text-2xl font-bold uppercase text-bone mb-3">
-                                You run a 13-minute mile or less.
+                                Run a 13-minute mile or less. Earn the Badass Badge.
                             </h3>
                             <p class="text-sm text-ash leading-relaxed">
-                                To keep your membership, send proof within 14 days of signing up that you can run one mile in under 13 minutes (a Strava, Apple Fitness, or Garmin screenshot). It keeps the pace sharp and ensures everyone on the roster can actually compete.
+                                Send proof that you can run one mile in under 13 minutes (a Strava, Apple Fitness, or Garmin screenshot) and we verify it with the Badass Badge on your profile. Only members who show their mile wear the badge, so everyone knows who can keep the pace.
                             </p>
                         </div>
                         <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold mt-6 pt-4 border-t border-edge">
-                            No Receipts. No Entry.
+                            Show The Mile. Wear The Badge.
                         </p>
                     </div>
                 </article>
@@ -526,14 +526,14 @@ fbq('init','1146083675004600');fbq('track','PageView');
                     <div class="photo-slot h-48 border-b border-edge flex items-center justify-center">
                         <img id="img_meetup_1_img" src="/assets/park%20running.jpg" onerror="this.style.display='none';" alt="Katherine Rose Park Trail Run" class="w-full h-full object-cover object-center" style="display: block;">
                         <span class="absolute top-3 left-3 bg-gold text-void px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-[0.14em] rounded-sm pointer-events-none">
-                            Sat / Sun • 1:30 PM
+                            Sat / Sun
                         </span>
 
                     </div>
                     <div class="p-5 flex-1 flex flex-col justify-between">
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold mb-1">
-                                Sat / Sun • 2:30 PM&nbsp;</p><div>75 minutes</div><p></p>
+                                Weekend meetup</p><div>75 minutes</div><p></p>
                             <h3 class="font-display text-xl font-bold uppercase text-bone mb-2">
                                 Katherine Rose Park Trail Run
                             </h3>
@@ -1406,20 +1406,17 @@ const utmSource = urlParams.get('utm_source') || '';
         }
 
         function showRosterConfirmation({ firstName, email, qualified, emailed, checkout, message, paid }) {
-            const deadline = new Date(Date.now() + 14 * 86400000)
-                .toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
             document.getElementById('confirmedName').textContent = firstName || 'Athlete';
-            document.getElementById('proofDeadline').textContent = deadline;
             document.getElementById('proofInstructions').hidden = !qualified;
             document.getElementById('membershipCheckout').hidden = !(qualified && checkout && !paid);
             if (qualified) {
                 document.getElementById('confirmedSubtext').textContent = message
                     ? message
                     : paid
-                    ? `Payment confirmed. Check ${email || 'your inbox'}: reply to our welcome email with your sub-13:00 mile screenshot within 14 days to lock in your spot.`
+                    ? `Payment confirmed. Check ${email || 'your inbox'}: reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
                     : emailed === false
-                    ? `Saved ${email} to the club roster. Your welcome email is on its way. Reply to it with your sub-13:00 mile screenshot within 14 days to lock in your spot.`
-                    : `Saved ${email} to the club roster. Check your inbox: reply to our welcome email with your sub-13:00 mile screenshot within 14 days to lock in your spot.`;
+                    ? `Saved ${email} to the club roster. Your welcome email is on its way. Reply to it with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
+                    : `Saved ${email} to the club roster. Check your inbox: reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`;
             } else {
                 document.getElementById('confirmedHeading').textContent = `Thanks, ${firstName}.`;
                 document.getElementById('confirmedSubtext').textContent =

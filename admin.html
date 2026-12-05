@@ -25,7 +25,7 @@
 </div>
 <div class="card" id="leadsPanel" hidden>
   <h1>Leads (not paid yet)</h1>
-  <p class="sub">Everyone who filled out the join form and has not paid. Email goes out from the club AgentMail inbox with the founding offer: first 20 on the roster get their first month free.</p>
+  <p class="sub">Everyone who filled out the join form and has not paid. Email goes out from the club AgentMail inbox with the founding offer: first 20 on the roster get a free 1-month trial.</p>
   <input id="lq" placeholder="Search by name, email or phone" aria-label="Search leads">
   <div class="count" id="lcount" style="margin-top:8px"></div>
   <div id="llist"></div>
@@ -58,9 +58,10 @@
     <button class="full ghost" id="tplMakeCodes" type="button" style="margin-top:8px">Create codes for members who do not have one</button>
   </div>
   <h2 style="margin-top:16px">Preview</h2>
-  <div class="sentmail"><small id="tplPrevSubject"></small><pre id="tplPrevText"></pre></div>
+  <div class="sentmail"><small id="tplPrevSubject"></small><div id="tplPrevText" style="white-space:pre-wrap;word-break:break-word"></div></div>
   <div id="tplSendRow" hidden style="margin-top:12px">
-    <button class="full" id="tplCopy" type="button">Copy message</button>
+    <button class="full" id="tplCopyRich" type="button">Copy email with clickable links</button>
+    <button class="full ghost" id="tplCopy" type="button" style="margin-top:8px">Copy as plain text</button>
     <button class="full ghost" id="tplCopySubject" type="button" style="margin-top:8px">Copy subject</button>
     <button class="full" id="tplSendMember" type="button" style="margin-top:8px">Email it to this member (with link button)</button>
     <button class="full ghost" id="tplMailto" type="button" style="margin-top:8px">Open in my email app (plain text)</button>
@@ -124,13 +125,15 @@
   function render() {
     var q = $('q').value.trim().toLowerCase(), list = $('list'); list.textContent = '';
     var rows = all.filter(function (m) { return !q || (m.name + ' ' + m.email).toLowerCase().indexOf(q) >= 0; });
-    $('count').textContent = rows.length + ' of ' + all.length + ' paid members. ' + all.filter(function (m) { return m.badass; }).length + ' with the badge.';
+    $('count').textContent = rows.length + ' of ' + all.length + ' paid members. ' + all.filter(function (m) { return m.account; }).length + ' with an account. ' + all.filter(function (m) { return m.badass; }).length + ' with the badge.' + fitSummary(rows);
     rows.forEach(function (m) {
       var row = document.createElement('div'); row.className = 'arow';
       row.appendChild(MacAvatar.make({ src: '', name: m.name, captain: m.captain, badass: m.badass, size: 44 }));
       var who = document.createElement('div'); who.className = 'who';
       var nm = document.createElement('strong'); nm.textContent = m.name; who.appendChild(nm);
+      var ac = document.createElement('span'); ac.textContent = m.account ? ' \u2713 Account created' : ' \u25CB No account yet'; ac.title = m.account ? 'Has set a password and can log in' : 'Has not created their account yet. Resend the setup link if needed.'; ac.style.cssText = 'font-size:12px;margin-left:8px;color:' + (m.account ? 'var(--gold)' : 'var(--ash)'); nm.appendChild(ac);
       var sm = document.createElement('small'); sm.textContent = '#' + m.id + ' · ' + m.email + ' · joined ' + new Date(m.joined).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); who.appendChild(sm);
+      if (fitLine(m)) { var fl = document.createElement('small'); fl.textContent = fitLine(m); who.appendChild(fl); }
       row.appendChild(who);
       var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = m.badass ? 'Remove badge' : 'Award badge'; if (m.badass) btn.className = 'ghost';
       btn.onclick = function () {
@@ -141,6 +144,14 @@
           else { btn.disabled = false; say('pmsg', r.body.message || 'Could not save.'); }
         });
       };
+      var rs = null;
+      if (!m.account) {
+        rs = document.createElement('button'); rs.type = 'button'; rs.className = 'ghost'; rs.textContent = 'Resend setup link';
+        rs.onclick = function () {
+          rs.disabled = true;
+          api('admin-resend-setup', { id: m.id }).then(function (r) { rs.disabled = false; say('pmsg', r.ok ? 'Setup link sent to ' + m.email + '. It works for 7 days.' : (r.body.message || 'Could not send.'), r.ok); });
+        };
+      }
       var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'ghost';
       cb.textContent = m.granted ? 'Remove Captain' : (m.captain ? 'Captain (paid)' : 'Make Captain'); cb.disabled = m.captain && !m.granted;
       cb.onclick = function () {
@@ -151,7 +162,7 @@
           else { cb.disabled = false; say('pmsg', r.body.message || 'Could not save.'); }
         });
       };
-      row.appendChild(btn); row.appendChild(cb); list.appendChild(row);
+      if (rs) row.appendChild(rs); row.appendChild(btn); row.appendChild(cb); list.appendChild(row);
     });
   }
   var leadsAll = [], tab = 'members';
@@ -177,15 +188,24 @@
       box.appendChild(d);
     });
   }
+  var REASON = { man: 'not a man', age: 'age outside 30-49', local: 'not local', athlete: 'no athletic background', mile: 'mile no', commit: 'cannot commit 2x/week', afford: 'cannot afford' };
+  function fitLine(m) { return m.meets === true ? 'Quiz: meets the full profile' : m.meets === false ? 'Quiz: outside profile (' + (m.reasons || '').split(',').filter(Boolean).map(function (r) { return REASON[r] || r; }).join(', ') + ')' : ''; }
+  function fitSummary(rows) {
+    var known = rows.filter(function (m) { return m.meets === true || m.meets === false; }), out = known.filter(function (m) { return m.meets === false; }), tally = {};
+    out.forEach(function (m) { (m.reasons || '').split(',').filter(Boolean).forEach(function (r) { tally[r] = (tally[r] || 0) + 1; }); });
+    if (!known.length) return '';
+    return ' Quiz: ' + (known.length - out.length) + ' of ' + known.length + ' meet the full profile.' + (out.length ? ' Outside: ' + Object.keys(tally).map(function (r) { return (REASON[r] || r) + ' ' + tally[r]; }).join(', ') + '.' : '');
+  }
   function sentLine(l) { return l.sentCount ? 'Emailed ' + l.sentCount + (l.sentCount > 1 ? ' times' : ' time') + ', last ' + fmtWhen(l.lastSent) : 'Not emailed yet'; }
   function renderLeads() {
     var q = $('lq').value.trim().toLowerCase(), list = $('llist'); list.textContent = '';
     var rows = leadsAll.filter(function (l) { return !q || (l.name + ' ' + l.email + ' ' + l.phone).toLowerCase().indexOf(q) >= 0; });
-    $('lcount').textContent = rows.length + ' of ' + leadsAll.length + ' leads.' + (leadFrom ? ' Emails go out from ' + leadFrom + '; replies land in that inbox.' : '');
+    $('lcount').textContent = rows.length + ' of ' + leadsAll.length + ' leads.' + fitSummary(rows) + (leadFrom ? ' Emails go out from ' + leadFrom + '; replies land in that inbox.' : '');
     rows.forEach(function (l) {
       var wrap = el('div', 'lead'), row = el('div', 'arow'); row.style.borderTop = '0'; row.style.padding = '0';
       var who = el('div', 'who'); who.appendChild(el('strong', '', l.name));
       who.appendChild(el('small', '', '#' + l.id + ' · ' + l.email + ' · ' + l.phone + ' · ' + new Date(l.created).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + (l.qualified ? 'qualified' : 'not qualified') + (l.checkout ? ' · reached checkout' : '') + ' · ' + (l.source || 'direct')));
+      if (fitLine(l)) who.appendChild(el('small', '', fitLine(l)));
       who.appendChild(el('small', l.sms ? 'smsyes' : '', l.sms ? 'SMS: opted in' + (l.smsAt ? ' ' + fmtWhen(l.smsAt) : '') : 'SMS: not opted in (email only)'));
       var status = el('small', '', sentLine(l)); who.appendChild(status); row.appendChild(who);
       var sent = el('div', 'sentlist'); sent.hidden = true;
@@ -264,13 +284,22 @@
   function tplVars(t) {
     var id = $('tplMember').value, m = refMembers.filter(function (x) { return String(x.id) === id; })[0];
     if (!t.manual || !m) return t.sample;
-    return { first: (m.name || '').split(' ')[0] || 'there', code: m.code, link: location.origin + '/join?ref=' + encodeURIComponent(m.code) + '&utm_source=referral' };
+    var first = (m.name || '').split(' ')[0] || 'there', link = location.origin + '/join?ref=' + encodeURIComponent(m.code) + '&utm_source=referral';
+    var sh = tplAll.filter(function (x) { return x.key === 'referral-share'; })[0];
+    var post = fill(sh ? sh.text : '', { first: first, code: m.code, link: link });
+    return { first: first, code: m.code, link: link, share: location.origin + '/share?ref=' + encodeURIComponent(m.code) + '&n=' + encodeURIComponent(first), fb: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link) + '&quote=' + encodeURIComponent(post) };
   }
   function tplPreview() {
     var t = tplCur(); if (!t) return; var v = tplVars(t);
     $('tplPrevSubject').textContent = 'Subject: ' + fill($('tplSubject').value, v);
-    $('tplPrevText').textContent = fill($('tplText').value, v).replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1: $2');
+    $('tplPrevText').innerHTML = mdHtml(fill($('tplText').value, v));
   }
+  function escH(x) { return String(x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function mdHtml(text) {
+    return escH(text).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<]+)/g, function (m, label, href, bare) { var u = bare || href; return '<a href="' + u + '" target="_blank" rel="noopener" style="color:#D9A441;font-weight:bold">' + (bare || label) + '</a>'; });
+  }
+  function plainOf(text) { return text.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1: $2'); }
+  function curText() { var t = tplCur(); return fill($('tplText').value, tplVars(t)); }
   function copyNow(text, btn, label) {
     var done = function () { var old = btn.textContent; btn.textContent = label || 'Copied'; setTimeout(function () { btn.textContent = old; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { say('tplMsg', 'Copy failed. Select the text and copy it.'); });
@@ -321,7 +350,13 @@
     $('tplMakeCodes').disabled = true;
     api('admin-referral-codes', {}).then(function (r) { $('tplMakeCodes').disabled = false; say('tplMsg', r.ok ? r.body.made + ' code(s) created' + (r.body.more ? '. More members are waiting: tap again.' : '.') : (r.body.message || 'Could not create codes.'), r.ok); if (r.ok) loadTemplates($('tplPick').value); });
   };
-  $('tplCopy').onclick = function () { copyNow($('tplPrevText').textContent, $('tplCopy'), 'Copied'); };
+  $('tplCopy').onclick = function () { copyNow(plainOf(curText()), $('tplCopy'), 'Copied'); };
+  $('tplCopyRich').onclick = function () {
+    var html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6">' + mdHtml(curText()).replace(/\n/g, '<br>') + '</div>', plain = plainOf(curText()), btn = $('tplCopyRich');
+    var done = function () { var old = btn.textContent; btn.textContent = 'Copied with links'; setTimeout(function () { btn.textContent = old; }, 1800); };
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]).then(done, function () { copyNow(plain, btn, 'Copied as text'); });
+    else copyNow(plain, btn, 'Copied as text');
+  };
   $('tplCopySubject').onclick = function () { copyNow($('tplPrevSubject').textContent.replace(/^Subject: /, ''), $('tplCopySubject'), 'Copied'); };
   $('tplSendMember').onclick = function () {
     var m = refMembers.filter(function (x) { return String(x.id) === $('tplMember').value; })[0];
@@ -333,7 +368,7 @@
   $('tplMailto').onclick = function () {
     var m = refMembers.filter(function (x) { return String(x.id) === $('tplMember').value; })[0];
     if (!m) { say('tplMsg', 'Pick a member first.'); return; }
-    location.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent($('tplPrevSubject').textContent.replace(/^Subject: /, '')) + '&body=' + encodeURIComponent($('tplPrevText').textContent);
+    location.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent($('tplPrevSubject').textContent.replace(/^Subject: /, '')) + '&body=' + encodeURIComponent(plainOf(curText()));
   };
   $('tplFb').onclick = function () { var s = shareParts(); copyNow(s.post, $('tplFb'), 'Text copied'); window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(s.link), '_blank', 'noopener,width=640,height=560'); };
   $('tplIg').onclick = function () { var s = shareParts(); copyNow(s.post, $('tplIg'), 'Text copied'); window.open('https://www.instagram.com/', '_blank', 'noopener'); };

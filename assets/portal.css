@@ -220,3 +220,10 @@ textarea,input,select{color:var(--bone)}
 /* five tabs (Home, Schedule, Captain, Invite, Account) fit on one row */
 .tabbar,.tabbar.four{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
 .tabbar button,.tabbar.four button{letter-spacing:.05em;padding:16px 2px;font-size:12px}
+
+/* Show/hide password eye */
+.pwwrap{position:relative}
+.pwwrap input{padding-right:48px}
+.pwwrap .pweye{position:absolute;right:0;top:0;bottom:0;width:46px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--ash);cursor:pointer;padding:0}
+.pwwrap .pweye:hover,.pwwrap .pweye[aria-pressed="true"]{color:var(--gold)}
+.pwwrap .pweye svg{width:22px;height:22px}
