@@ -124,12 +124,13 @@
   function render() {
     var q = $('q').value.trim().toLowerCase(), list = $('list'); list.textContent = '';
     var rows = all.filter(function (m) { return !q || (m.name + ' ' + m.email).toLowerCase().indexOf(q) >= 0; });
-    $('count').textContent = rows.length + ' of ' + all.length + ' paid members. ' + all.filter(function (m) { return m.badass; }).length + ' with the badge.';
+    $('count').textContent = rows.length + ' of ' + all.length + ' paid members. ' + all.filter(function (m) { return m.account; }).length + ' with an account. ' + all.filter(function (m) { return m.badass; }).length + ' with the badge.';
     rows.forEach(function (m) {
       var row = document.createElement('div'); row.className = 'arow';
       row.appendChild(MacAvatar.make({ src: '', name: m.name, captain: m.captain, badass: m.badass, size: 44 }));
       var who = document.createElement('div'); who.className = 'who';
       var nm = document.createElement('strong'); nm.textContent = m.name; who.appendChild(nm);
+      var ac = document.createElement('span'); ac.textContent = m.account ? ' \u2713 Account created' : ' \u25CB No account yet'; ac.title = m.account ? 'Has set a password and can log in' : 'Has not created their account yet. Resend the setup link if needed.'; ac.style.cssText = 'font-size:12px;margin-left:8px;color:' + (m.account ? 'var(--gold)' : 'var(--ash)'); nm.appendChild(ac);
       var sm = document.createElement('small'); sm.textContent = '#' + m.id + ' · ' + m.email + ' · joined ' + new Date(m.joined).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); who.appendChild(sm);
       row.appendChild(who);
       var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = m.badass ? 'Remove badge' : 'Award badge'; if (m.badass) btn.className = 'ghost';

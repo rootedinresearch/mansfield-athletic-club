@@ -73,3 +73,12 @@ test('a link on its own line becomes a button, and the lead follow-up has no raw
   assert.match(t, /\[Claim your spot\]\(\{\{link\}\}\)/);
   assert.ok(!/pay here/i.test(t));
 });
+
+test('member emails recruit Captains with a button', async () => {
+  const { INVITE_OPTIONS } = await import('../lib/email-templates.mjs');
+  const { welcomeEmail } = await import('../lib/welcome-email.mjs');
+  for (const o of INVITE_OPTIONS) assert.match(o.text, /still looking for Captains[\s\S]*\[Become a Captain\]\(https:\/\/[^)]+\/portal\)/);
+  const w = welcomeEmail({ name: 'Sam', deadline: 'x' });
+  assert.match(w.text, /still looking for Captains/);
+  assert.match(w.html, />Become a Captain<\/a>/);
+});
