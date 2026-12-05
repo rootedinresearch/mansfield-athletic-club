@@ -246,33 +246,63 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             </div>
                         </div>
 
-                        <div id="contactStep" class="space-y-5" hidden>
-                        <div>
-                                <label for="fullName" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Full Name *</label>
-                                <input type="text" id="fullName" required="" placeholder="JAKE MERCER" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
-                            </div>
-
-                        <div>
-                            <label for="emailAddress" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Email Address *</label>
-                            <input type="email" id="emailAddress" required="" placeholder="jake@domain.com" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
+                        <div id="contactStep" class="space-y-4" hidden>
+                        <style>
+                            /* Checkout form: clearly visible fields and boxes on the dark page */
+                            #contactStep .mac-panel { background:#1A1A20; border:1px solid #3F3F4A; border-radius:4px; padding:18px; }
+                            #contactStep .mac-h { display:flex; align-items:center; gap:10px; margin:0 0 14px; font-family:Oswald,'Arial Narrow',sans-serif; font-weight:700; font-size:14px; letter-spacing:.14em; text-transform:uppercase; color:#F2F2F5; }
+                            #contactStep .mac-h b { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#D9A441; color:#08080A; font-size:13px; }
+                            #contactStep .mac-lbl { display:block; margin:0 0 6px; font-size:13px; font-weight:700; color:#F2F2F5; }
+                            #contactStep .mac-input { width:100%; background:#2A2A33; border:2px solid #70707E; color:#fff; padding:14px 16px; border-radius:4px; font-size:16px; }
+                            #contactStep .mac-input::placeholder { color:#A0A0AE; }
+                            #contactStep .mac-input:focus { outline:none; border-color:#D9A441; box-shadow:0 0 0 3px rgba(217,164,65,.35); }
+                            #contactStep .mac-choice { display:flex; align-items:center; gap:12px; padding:14px 16px; border:2px solid #5A5A68; border-radius:4px; background:#23232B; cursor:pointer; color:#F2F2F5; }
+                            #contactStep .mac-choice:hover { border-color:#8A8A9A; }
+                            #contactStep .mac-choice:has(input:checked) { border-color:#D9A441; background:rgba(217,164,65,.14); }
+                            #contactStep .mac-box, #contactStep .mac-radio { -webkit-appearance:none; appearance:none; flex:none; width:24px; height:24px; background:#2A2A33; border:2px solid #A0A0AE; cursor:pointer; display:inline-grid; place-content:center; margin:0; }
+                            #contactStep .mac-box { border-radius:5px; }
+                            #contactStep .mac-radio { border-radius:50%; }
+                            #contactStep .mac-box:checked { background:#D9A441; border-color:#D9A441; }
+                            #contactStep .mac-box:checked::after { content:''; width:6px; height:12px; border:solid #08080A; border-width:0 3px 3px 0; transform:rotate(45deg) translate(-1px,-1px); }
+                            #contactStep .mac-radio:checked { border-color:#D9A441; background:radial-gradient(#D9A441 0 45%, #2A2A33 50%); }
+                            #contactStep .mac-box:focus-visible, #contactStep .mac-radio:focus-visible { outline:3px solid rgba(217,164,65,.6); outline-offset:2px; }
+                            #contactStep details.mac-more > summary { cursor:pointer; font-size:13px; font-weight:700; color:#D9A441; list-style:none; }
+                            #contactStep details.mac-more > summary::before { content:'+ '; }
+                            #contactStep details.mac-more[open] > summary::before { content:'− '; }
+                            #contactStep .mac-note { font-size:12px; color:#B4B4C0; }
+                        </style>
+                        <div class="rounded-sm px-4 py-3" style="background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.6)">
+                            <p class="font-display uppercase text-sm tracking-[0.12em]" style="color:#6EE7B7">The Starting Lineup · Founding Roster</p>
+                            <p class="text-sm text-bone mt-1">We are building Mansfield's roster from the ground up. The first twenty members get their first month free (Club Captain too). It is early, and you would be one of the guys who starts this club.</p>
                         </div>
 
-                        <details class="border border-edge rounded-sm bg-card/40 px-4 py-3">
-                            <summary class="cursor-pointer text-[11px] font-bold uppercase tracking-[0.16em] text-gold">Add more details (optional)</summary>
-                            <p class="text-xs text-ash mt-2">Skip this for now. You can finish your profile after you join.</p>
-                            <div class="space-y-5 mt-4">
-<div>
-                                <label for="mobileNumber" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Mobile Number (Pickup Texts)</label>
-                                <input type="tel" id="mobileNumber" placeholder="(817) 555-0148" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
-                                <label class="flex items-start gap-2.5 mt-2.5 text-[11px] sm:text-xs text-ash cursor-pointer">
-                                    <input type="checkbox" id="smsConsent" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
-                                    <span>Text me club updates. Msg &amp; data rates may apply. Reply STOP to opt out.</span>
-                                </label>
-<div>
-                            <label for="dateOfBirth" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300 mb-2">Date of Birth (MM/DD/YYYY)</label>
-                            <input type="text" id="dateOfBirth" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="MM/DD/YYYY" pattern="\d{2}/\d{2}/\d{4}" oninput="formatDobInput(this)" class="w-full bg-card border border-edge px-4 py-3.5 text-sm text-bone placeholder-zinc-600 rounded-sm transition">
-                        </div>
-<!-- Selectable Sport/Workout Pills (All 15 Competitions) -->
+                        <section class="mac-panel" aria-labelledby="stepDetails">
+                            <h3 class="mac-h" id="stepDetails"><b>1</b> Your details</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="fullName" class="mac-lbl">Full name</label>
+                                    <input type="text" id="fullName" required="" autocomplete="name" placeholder="Jake Mercer" class="mac-input">
+                                </div>
+                                <div>
+                                    <label for="emailAddress" class="mac-lbl">Email</label>
+                                    <input type="email" id="emailAddress" required="" autocomplete="email" inputmode="email" placeholder="jake@email.com" class="mac-input">
+                                </div>
+                                <details class="mac-more">
+                                    <summary>Add a phone number for game-day texts (optional)</summary>
+                                    <div class="space-y-4 mt-4">
+                                        <div>
+                                            <label for="mobileNumber" class="mac-lbl">Mobile number</label>
+                                            <input type="tel" id="mobileNumber" autocomplete="tel" placeholder="(817) 555-0148" class="mac-input">
+                                            <label class="flex items-start gap-3 mt-3 cursor-pointer text-bone mac-note">
+                                                <input type="checkbox" id="smsConsent" class="mac-box mt-0.5">
+                                                <span>Text me club updates. Msg &amp; data rates may apply. Reply STOP to opt out.</span>
+                                            </label>
+                                        </div>
+                                        <div>
+                                            <label for="dateOfBirth" class="mac-lbl">Date of birth (MM/DD/YYYY)</label>
+                                            <input type="text" id="dateOfBirth" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="MM/DD/YYYY" pattern="\d{2}/\d{2}/\d{4}" oninput="formatDobInput(this)" class="mac-input">
+                                        </div>
+                                        <!-- Selectable Sport/Workout Pills (All 15 Competitions) -->
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <span class="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300">
@@ -328,34 +358,44 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                 </button>
                             </div>
                         </div>
+                                    </div>
+                                </details>
                             </div>
-                        </details>
+                        </section>
 
-                        <fieldset class="bg-card border border-gold/35 p-4 rounded-sm space-y-3">
-                            <legend class="text-gold font-display uppercase">Choose your membership</legend>
-                            <label class="flex items-center gap-3"><input type="radio" name="billingPeriod" value="monthly" checked> <span>Monthly — $7.99 USD/month</span> <span id="firstMonthTag" hidden class="ml-auto text-xs font-bold uppercase tracking-wider" style="color:#D9A441"><s style="color:#9a9aa3">$7.99</s> $0 first month</span></label>
-                            <label class="flex items-center gap-3"><input type="radio" name="billingPeriod" value="annual"> Annual — $79.99 USD/year, charged upfront</label>
-                            <p id="priceSummary" hidden class="text-sm text-bone" role="status" aria-live="polite"></p>
-                            <p class="text-xs text-ash">Renews automatically until canceled. Annual: $79.99/year charged upfront. Free-month offers and promo codes apply to monthly plans.</p>
-                        </fieldset>
+                        <section class="mac-panel" aria-labelledby="stepPlan">
+                            <h3 class="mac-h" id="stepPlan"><b>2</b> Choose your plan</h3>
+                            <div class="space-y-3">
+                                <label class="mac-choice"><input type="radio" class="mac-radio" name="billingPeriod" value="monthly" checked> <span class="flex-1"><strong>Monthly</strong> · $7.99/month</span> <span id="firstMonthTag" hidden class="text-xs font-bold uppercase tracking-wider" style="color:#D9A441"><s style="color:#A0A0AE">$7.99</s> $0 first month</span></label>
+                                <label class="mac-choice"><input type="radio" class="mac-radio" name="billingPeriod" value="annual"> <span class="flex-1"><strong>Annual</strong> · $79.99/year, charged upfront</span></label>
+                                <label class="mac-choice"><input id="clubCaptain" type="checkbox" class="mac-box"> <span class="flex-1"><strong>Add Club Captain</strong> · +$7/month<span class="mac-note block">Schedule and host games for the club. $14.99/month total ($163.99/year annual).</span></span></label>
+                                <details id="promoBox" class="mac-more">
+                                    <summary>Have a promo code?</summary>
+                                    <div class="mt-3 flex gap-2">
+                                        <input id="promoInput" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code" aria-label="Promo code" class="mac-input" style="flex:1;min-width:0">
+                                        <button type="button" id="promoApply" class="bg-gold hover:bg-goldbright text-void font-display text-xs font-bold uppercase tracking-[0.15em] px-5 rounded-sm cursor-pointer">Apply</button>
+                                    </div>
+                                    <p id="promoMsg" role="status" aria-live="polite" class="text-xs mt-2"></p>
+                                    <p class="mac-note mt-2">A valid code makes your first month free, Club Captain included. Monthly plans. We add it to your checkout for you.</p>
+                                </details>
+                                <p id="priceSummary" hidden class="text-sm font-semibold" style="color:#6EE7B7" role="status" aria-live="polite"></p>
+                                <p class="mac-note">Renews automatically until canceled. Free-month offers and promo codes apply to monthly plans.</p>
+                            </div>
+                        </section>
 
-                        <div class="bg-card border border-gold/35 p-4 rounded-sm space-y-3">
-                            <label class="flex items-start gap-3 cursor-pointer">
-                                <input id="clubCaptain" type="checkbox" class="accent-[#D9A441] w-4 h-4 mt-1">
-                                <span><strong class="font-display text-gold uppercase">Club Captain — +$7 more per month</strong><br>
-                                Help organize meetups, coordinate games, and bring the club together.</span>
+                        <section class="mac-panel" aria-label="Agree and continue">
+                            <!-- Terms acceptance (version: lib/signup-handler.mjs TERMS_VERSION). Time, IP and browser details are logged server-side. -->
+                            <label class="mac-choice" style="margin-bottom:14px">
+                                <input type="checkbox" id="termsCheck" required="" class="mac-box">
+                                <span id="termsLabel" class="text-sm">I agree to the full <a href="/terms" target="_blank" rel="noopener" class="text-gold underline">Terms and Conditions</a>.</span>
                             </label>
-                            <p class="text-xs text-ash">Monthly: $14.99/month total. Annual: +$84/year, $163.99/year total charged upfront. Optional. A free first month (Starting Lineup or promo code) covers Captain too.</p>
-                        </div>
-                        <details id="promoBox" class="bg-card border border-edge rounded-sm px-4 py-3">
-                            <summary class="cursor-pointer text-[11px] font-bold uppercase tracking-[0.16em] text-gold">Have a promo code?</summary>
-                            <div class="mt-3 flex gap-2">
-                                <input id="promoInput" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code" aria-label="Promo code" class="flex-1 min-w-0 bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm">
-                                <button type="button" id="promoApply" class="bg-gold hover:bg-goldbright text-void font-display text-xs font-bold uppercase tracking-[0.15em] px-5 rounded-sm cursor-pointer">Apply</button>
-                            </div>
-                            <p id="promoMsg" role="status" aria-live="polite" class="text-xs mt-2"></p>
-                            <p class="text-xs text-ash mt-2">A valid code makes your first month free, Club Captain included. Monthly plans. We add it to your checkout for you.</p>
-                        </details>
+                            <button type="submit" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base sm:text-lg py-4 rounded-sm transition cursor-pointer">
+                                CLAIM YOUR SPOT ON THE ROSTER →
+                            </button>
+                            <p id="rosterSubmitError" role="alert" hidden style="color:#fca5a5;" class="text-sm"></p>
+                            <p class="mac-note text-center mt-3">Secure checkout by Stripe · 14-day refund · Cancel anytime in your member portal</p>
+                        </section>
+
                         <div id="captainFaq" class="bg-card border border-edge p-4 rounded-sm space-y-3">
                             <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">FAQ: Captains and scheduling events</p>
                             <details class="border-t border-edge pt-3">
@@ -375,22 +415,6 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                 <p class="mt-2 text-xs text-ash leading-relaxed">Check the Club Captain box above when you enroll. It is +$7 a month, $14.99 a month in total. We email you a link to create your Captain account. Already a member? Open your account and tap Become a Captain.</p>
                             </details>
                         </div>
-                        <div class="p-4 rounded-sm" style="background:rgba(16,185,129,.10);border:1px solid rgba(52,211,153,.55)">
-                            <p class="font-display uppercase" style="color:#6EE7B7">THE STARTING LINEUP · FOUNDING ROSTER</p>
-                            <p class="text-sm text-bone">We are building Mansfield's roster from the ground up. It is early and it is new, and you are signing up to be one of the first twenty to start this club.</p>
-                            <p class="text-xs text-ash">First month free, Club Captain included, limited to twenty redemptions. Monthly plans only.</p>
-                        </div>
-
-                        <!-- Terms acceptance (version: lib/signup-handler.mjs TERMS_VERSION). Time, IP and browser details are logged server-side. -->
-                        <label class="flex items-start gap-3 text-xs sm:text-sm text-bone cursor-pointer">
-                            <input type="checkbox" id="termsCheck" required="" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
-                            <span id="termsLabel">I agree to the full <a href="/terms" target="_blank" rel="noopener" class="text-gold underline">Terms and Conditions</a>.</span>
-                        </label>
-
-                        <button type="submit" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base py-4 rounded-sm transition cursor-pointer">
-                            CLAIM YOUR SPOT ON THE ROSTER →
-                        </button>
-                        <p id="rosterSubmitError" role="alert" hidden style="color:#fca5a5;" class="text-sm"></p>
                         </div>
                     </form>
                 </div>
