@@ -103,13 +103,6 @@
   <button class="full ghost" id="demoRemove" type="button" style="margin-top:8px">Remove demo events</button>
   <div id="demoMsg" class="msg" role="status" aria-live="polite"></div>
 </div>
-<div class="card" id="clearPanel" hidden>
-  <h1>Clear test members</h1>
-  <p class="sub">Before launch only. Deletes every member except the ID numbers you keep (shown as #number in the list), along with their Captain accounts, games and RSVPs. This cannot be undone.</p>
-  <label for="keepIds">Member ID(s) to keep, comma separated</label>
-  <input id="keepIds" inputmode="numeric" autocomplete="off" value="30">
-  <button class="full ghost" id="clearTest" type="button">Delete all other members</button>
-  <div id="clearMsg" class="msg" role="status" aria-live="polite"></div>
 </div>
 </div></main>
 <script src="/assets/avatar.js"></script>
@@ -162,13 +155,39 @@
           else { cb.disabled = false; say('pmsg', r.body.message || 'Could not save.'); }
         });
       };
-      if (rs) row.appendChild(rs); row.appendChild(btn); row.appendChild(cb); list.appendChild(row);
+      if (rs) row.appendChild(rs); row.appendChild(btn); row.appendChild(cb);
+      row.appendChild(delBtn('member', m, 'pmsg', function (x) { all = all.filter(function (y) { return y.id !== x.id; }); render(); }));
+      list.appendChild(row);
     });
+  }
+  function delBtn(kind, item, msgId, after) {
+    var b = el('button', 'ghost danger', 'Delete'); b.type = 'button';
+    b.onclick = function () {
+      b.disabled = true;
+      api('admin-delete', { kind: kind, id: item.id }).then(function (r) {
+        if (!r.ok) { b.disabled = false; say(msgId, r.body.message || 'Could not check.'); return; }
+        var p = r.body.preview, extra = '';
+        if (kind !== 'waitlist') extra = (p.hostedGames ? '\n' + p.hostedGames + ' game(s) they host will be deleted.' : '') + (p.rsvps ? '\n' + p.rsvps + ' RSVP(s) will be deleted.' : '');
+        if (!confirm('Permanently delete ' + p.name + ' (' + p.email + ')?' + extra + '\nThis cannot be undone.')) { b.disabled = false; return; }
+        var ok = function (r2) {
+          if (r2.ok) { say(msgId, 'Deleted ' + p.name + '.', true); after(item); return; }
+          b.disabled = false; say(msgId, r2.body.message || 'Could not delete.');
+        };
+        api('admin-delete', { kind: kind, id: item.id, confirm: true }).then(function (r2) {
+          if (r2.status === 409 && r2.body.needsSubscriptionOk) {
+            if (!confirm(p.name + ' still has an ACTIVE Stripe subscription. Deleting here does NOT cancel billing, so they would keep being charged until you cancel it in Stripe. Delete anyway?')) { b.disabled = false; return; }
+            api('admin-delete', { kind: kind, id: item.id, confirm: true, ignoreSubscription: true }).then(ok); return;
+          }
+          ok(r2);
+        });
+      });
+    };
+    return b;
   }
   var leadsAll = [], tab = 'members';
   function showTab(t) {
     tab = t; var m = t === 'members';
-    $('panel').hidden = !m; $('demoPanel').hidden = !m; $('clearPanel').hidden = !m; $('leadsPanel').hidden = t !== 'leads'; $('waitPanel').hidden = t !== 'wait'; $('refPanel').hidden = t !== 'ref'; $('eventsPanel').hidden = t !== 'events'; $('emailsPanel').hidden = t !== 'emails';
+    $('panel').hidden = !m; $('demoPanel').hidden = !m; $('leadsPanel').hidden = t !== 'leads'; $('waitPanel').hidden = t !== 'wait'; $('refPanel').hidden = t !== 'ref'; $('eventsPanel').hidden = t !== 'events'; $('emailsPanel').hidden = t !== 'emails';
     $('tabMembers').className = 'full' + (m ? '' : ' ghost'); $('tabLeads').className = 'full' + (t === 'leads' ? '' : ' ghost'); $('tabWait').className = 'full' + (t === 'wait' ? '' : ' ghost'); $('tabRef').className = 'full' + (t === 'ref' ? '' : ' ghost'); $('tabEvents').className = 'full' + (t === 'events' ? '' : ' ghost'); $('tabEmails').className = 'full' + (t === 'emails' ? '' : ' ghost');
     if (t === 'leads') loadLeads(); if (t === 'wait') loadWait(); if (t === 'ref') loadRef(); if (t === 'events') loadEvents(); if (t === 'emails') loadTemplates();
   }
@@ -226,6 +245,7 @@
         });
       };
       row.appendChild(viewBtn); row.appendChild(a);
+      row.appendChild(delBtn('lead', l, 'lmsg', function (x) { leadsAll = leadsAll.filter(function (y) { return y.id !== x.id; }); renderLeads(); }));
       wrap.appendChild(row); wrap.appendChild(sent); list.appendChild(wrap);
     });
   }
@@ -237,7 +257,9 @@
     rows.forEach(function (w) {
       var row = el('div', 'arow'), who = el('div', 'who'); who.appendChild(el('strong', '', w.name));
       who.appendChild(el('small', '', w.email + ' · ' + w.zip + ' · ' + (WLABEL[w.interest] || w.interest) + ' · ' + fmtWhen(w.created) + ' · ' + (w.source || 'direct') + (w.note ? ' · ' + w.note : '')));
-      row.appendChild(who); list.appendChild(row);
+      row.appendChild(who);
+      row.appendChild(delBtn('waitlist', w, 'wmsg', function (x) { waitAll = waitAll.filter(function (y) { return y.id !== x.id; }); renderWait(); }));
+      list.appendChild(row);
     });
   }
   function loadWait() {
@@ -424,7 +446,7 @@
   $('tabLeads').onclick = function () { showTab('leads'); };
   function load() {
     return api('admin-members').then(function (r) {
-      if (!r.ok) { $('panel').hidden = true; $('demoPanel').hidden = true; $('clearPanel').hidden = true; $('leadsPanel').hidden = true; $('waitPanel').hidden = true; $('refPanel').hidden = true; $('eventsPanel').hidden = true; $('emailsPanel').hidden = true; $('tabs').hidden = true; $('tabs').style.display = 'none'; $('signin').hidden = false; $('out').hidden = true; return; }
+      if (!r.ok) { $('panel').hidden = true; $('demoPanel').hidden = true; $('leadsPanel').hidden = true; $('waitPanel').hidden = true; $('refPanel').hidden = true; $('eventsPanel').hidden = true; $('emailsPanel').hidden = true; $('tabs').hidden = true; $('tabs').style.display = 'none'; $('signin').hidden = false; $('out').hidden = true; return; }
       all = r.body.members; $('signin').hidden = true; $('tabs').hidden = false; $('tabs').style.display = 'flex'; $('out').hidden = false; render(); showTab(tab);
     });
   }
@@ -435,17 +457,6 @@
   $('demoRemove').onclick = function () {
     if (!confirm('Remove all demo events and their RSVPs?')) return;
     api('admin-demo-remove', {}).then(function (r) { say('demoMsg', r.ok ? r.body.removed + ' demo events removed.' : (r.body.message || 'Could not remove.'), r.ok); });
-  };
-  $('clearTest').onclick = function () {
-    var keep = $('keepIds').value.split(',').map(function (x) { return parseInt(x, 10); }).filter(function (x) { return x > 0; });
-    api('admin-clear-test', { keep: keep }).then(function (r) {
-      if (!r.ok) { say('clearMsg', r.body.message || 'Could not check.'); return; }
-      if (!confirm('Keep ' + r.body.keeping.join(', ') + ' and permanently delete ' + r.body.willDelete + ' other member(s)?')) return;
-      api('admin-clear-test', { keep: keep, confirm: true }).then(function (r2) {
-        say('clearMsg', r2.ok ? r2.body.deleted + ' members deleted.' : (r2.body.message || 'Could not delete.'), r2.ok);
-        if (r2.ok) load();
-      });
-    });
   };
   $('q').oninput = render;
   $('sendLink').onclick = function () {
