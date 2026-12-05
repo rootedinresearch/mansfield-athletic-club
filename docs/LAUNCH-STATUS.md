@@ -201,3 +201,12 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Routes: `waitlist-join` (POST, public) and `admin-waitlist` (GET, owner session).
 - Not built yet: emailing the waitlist when a club opens; zip-code map search (see docs/PLATFORM-IDEAS.md).
 
+
+## Referral program (PR pending)
+- Every paying member gets 10 single-use codes (format MAC-XXXXXX), created the first time they open the Invite tab in the portal. Each is a Stripe promotion code (max 1 redemption, first-time customers only) on one shared coupon: $7.99 off once, base membership only. The coupon is created on first use (sandbox id `mac_referral_first_month_v1`, live id `mac_referral_first_month_live_v1`), so there is no manual Stripe setup.
+- A friend arrives on `/join?ref=CODE`. The code is saved on their signup and auto-applied at checkout (monthly: first month free; annual: $7.99 off; Captain add-on still charged). It replaces the founding free month, it does not stack with it.
+- A code counts as redeemed when the friend's payment completes (`recordCheckout`). When a member reaches 10, a $23.97 (3 x $7.99) credit is added to their Stripe customer balance, once (database claim plus Stripe idempotency key). Failures show in /admin with a Retry credit button.
+- Member view: portal Invite tab (progress bar, 10 codes, Copy link, Share on Facebook, "I just joined" share, ready-to-post message). Owner view: /admin Referrals tab (members, progress, credits, recent redemptions with friend name and email).
+- Facebook: apps cannot post to groups or pages for a member, so the buttons open Facebook's share dialog with the member's link and copy the post text to paste. Open Graph tags added to `/` and `/join` so the preview has a title and photo.
+- Limits: a friend who types a MAC code into Stripe's own promo box (instead of using the link) gets the discount but is not counted. Codes are not created for members who are not active.
+- Before going live: test in sandbox with a full 10-friend run, then confirm the first live code creates the live coupon.

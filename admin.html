@@ -8,7 +8,7 @@
 <style>.arow{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--edge)}.arow .who{flex:1;min-width:0}.arow .who small{display:block;color:var(--ash);font-size:12px;overflow:hidden;text-overflow:ellipsis}.arow button{padding:8px 12px;font-size:12px}.lead{padding:12px 0;border-top:1px solid var(--edge)}.sentlist{margin-top:10px}.sentmail{border:1px solid var(--edge);padding:10px;margin-top:8px}.sentmail small{display:block;color:var(--ash);font-size:12px}.sentmail pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:8px 0 0}.smsyes{color:var(--gold)!important}</style></head><body>
 <header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" id="out" href="#" hidden>Log out</a></header>
 <main><div class="wrap">
-<div id="tabs" hidden style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="full" id="tabMembers">Members</button><button type="button" class="full ghost" id="tabLeads">Leads</button><button type="button" class="full ghost" id="tabWait">Waitlist</button></div>
+<div id="tabs" hidden style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="full" id="tabMembers">Members</button><button type="button" class="full ghost" id="tabLeads">Leads</button><button type="button" class="full ghost" id="tabWait">Waitlist</button><button type="button" class="full ghost" id="tabRef">Referrals</button></div>
 <div class="card" id="signin" hidden>
   <h1>Owner Admin</h1>
   <p class="sub">We email a one-time login link to the club owner address. It works for 30 minutes.</p>
@@ -39,6 +39,16 @@
   <div class="count" id="wcount" style="margin-top:8px"></div>
   <div id="wlist"></div>
   <div id="wmsg" class="msg" role="status" aria-live="polite"></div>
+</div>
+<div class="card" id="refPanel" hidden>
+  <h1>Referrals</h1>
+  <p class="sub">Every paying member gets 10 single-use codes. A code counts when the friend's payment completes. At 10, the member gets a $23.97 credit (3 months) on their Stripe account.</p>
+  <div class="count" id="rsum"></div>
+  <h2 style="margin-top:16px">Members</h2>
+  <div id="rmembers"></div>
+  <h2 style="margin-top:16px">Recent redemptions</h2>
+  <div id="rrecent"></div>
+  <div id="rmsg" class="msg" role="status" aria-live="polite"></div>
 </div>
 <div class="card" id="demoPanel" hidden>
   <h1>Demo events</h1>
@@ -104,9 +114,9 @@
   var leadsAll = [], tab = 'members';
   function showTab(t) {
     tab = t; var m = t === 'members';
-    $('panel').hidden = !m; $('demoPanel').hidden = !m; $('clearPanel').hidden = !m; $('leadsPanel').hidden = t !== 'leads'; $('waitPanel').hidden = t !== 'wait';
-    $('tabMembers').className = 'full' + (m ? '' : ' ghost'); $('tabLeads').className = 'full' + (t === 'leads' ? '' : ' ghost'); $('tabWait').className = 'full' + (t === 'wait' ? '' : ' ghost');
-    if (t === 'leads') loadLeads(); if (t === 'wait') loadWait();
+    $('panel').hidden = !m; $('demoPanel').hidden = !m; $('clearPanel').hidden = !m; $('leadsPanel').hidden = t !== 'leads'; $('waitPanel').hidden = t !== 'wait'; $('refPanel').hidden = t !== 'ref';
+    $('tabMembers').className = 'full' + (m ? '' : ' ghost'); $('tabLeads').className = 'full' + (t === 'leads' ? '' : ' ghost'); $('tabWait').className = 'full' + (t === 'wait' ? '' : ' ghost'); $('tabRef').className = 'full' + (t === 'ref' ? '' : ' ghost');
+    if (t === 'leads') loadLeads(); if (t === 'wait') loadWait(); if (t === 'ref') loadRef();
   }
   var leadFrom = '';
   function fmtWhen(d) { return new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
@@ -175,6 +185,36 @@
       say('wmsg', ''); renderWait();
     });
   }
+  function loadRef() {
+    return api('admin-referrals').then(function (r) {
+      if (!r.ok) { say('rmsg', r.body.message || 'Could not load referrals.'); return; }
+      var s = r.body.summary, dollars = function (c) { return '$' + (c / 100).toFixed(2); };
+      $('rsum').textContent = s.members + ' members with codes. ' + s.arrivals + ' friends arrived on a referral link. ' + s.redeemed + ' codes redeemed (paid). ' + s.credited + ' rewards credited (' + dollars(s.creditedCents) + ')' + (s.failed ? '. ' + s.failed + ' credit(s) failed, see below.' : '.');
+      var box = $('rmembers'); box.textContent = '';
+      if (!r.body.members.length) box.appendChild(el('p', 'sub', 'No codes yet. They are created when a paying member opens the Invite tab.'));
+      r.body.members.forEach(function (m) {
+        var row = el('div', 'arow'), who = el('div', 'who'); who.appendChild(el('strong', '', m.name));
+        var status = m.reward === 'credited' ? 'Reward credited ' + fmtWhen(m.creditedAt) : m.reward === 'failed' ? 'Credit FAILED: ' + (m.error || 'unknown') : m.reward === 'pending' ? 'Credit pending' : '';
+        who.appendChild(el('small', '', m.email + ' · ' + m.redeemed + ' of ' + r.body.perMember + ' redeemed' + (status ? ' · ' + status : '')));
+        row.appendChild(who);
+        if (m.reward === 'failed' || m.reward === 'pending') {
+          var b = el('button', '', 'Retry credit');
+          b.onclick = function () { b.disabled = true; api('admin-referral-retry', { memberId: m.id }).then(function (x) { say('rmsg', x.ok ? 'Credit issued to ' + m.name + '.' : (x.body.message || 'Could not credit.'), x.ok); loadRef(); }); };
+          row.appendChild(b);
+        }
+        box.appendChild(row);
+      });
+      var rec = $('rrecent'); rec.textContent = '';
+      if (!r.body.recent.length) rec.appendChild(el('p', 'sub', 'No redemptions yet.'));
+      r.body.recent.forEach(function (x) {
+        var row = el('div', 'arow'), who = el('div', 'who'); who.appendChild(el('strong', '', (x.friend || 'A friend') + ' used ' + x.code));
+        who.appendChild(el('small', '', 'Invited by ' + x.referrer + ' (' + x.referrerEmail + ')' + (x.friendEmail ? ' · ' + x.friendEmail : '') + ' · ' + fmtWhen(x.at)));
+        row.appendChild(who); rec.appendChild(row);
+      });
+      say('rmsg', '');
+    });
+  }
+  $('tabRef').onclick = function () { showTab('ref'); };
   $('wq').oninput = renderWait;
   $('tabWait').onclick = function () { showTab('wait'); };
   function loadLeads() {
@@ -188,7 +228,7 @@
   $('tabLeads').onclick = function () { showTab('leads'); };
   function load() {
     return api('admin-members').then(function (r) {
-      if (!r.ok) { $('panel').hidden = true; $('demoPanel').hidden = true; $('clearPanel').hidden = true; $('leadsPanel').hidden = true; $('waitPanel').hidden = true; $('tabs').hidden = true; $('tabs').style.display = 'none'; $('signin').hidden = false; $('out').hidden = true; return; }
+      if (!r.ok) { $('panel').hidden = true; $('demoPanel').hidden = true; $('clearPanel').hidden = true; $('leadsPanel').hidden = true; $('waitPanel').hidden = true; $('refPanel').hidden = true; $('tabs').hidden = true; $('tabs').style.display = 'none'; $('signin').hidden = false; $('out').hidden = true; return; }
       all = r.body.members; $('signin').hidden = true; $('tabs').hidden = false; $('tabs').style.display = 'flex'; $('out').hidden = false; render(); showTab(tab);
     });
   }

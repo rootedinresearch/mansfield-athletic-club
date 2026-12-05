@@ -40,6 +40,9 @@ test('admin and profile routes require a session', async () => {
   assert.equal((await call('admin-captain', 'POST', { id: 1, on: true })).status, 401);
   assert.equal((await call('admin-lead-emails', 'GET')).status, 401);
   assert.equal((await call('admin-waitlist', 'GET')).status, 401);
+  assert.equal((await call('admin-referrals', 'GET')).status, 401);
+  assert.equal((await call('admin-referral-retry', 'POST')).status, 401);
+  assert.equal((await call('referrals', 'GET')).status, 401);
   assert.equal((await call('admin-badge', 'POST', { id: 1, on: true })).status, 401);
   assert.equal((await call('profile')).status, 401);
   assert.equal((await call('avatar-save', 'POST', { image: 'x' })).status, 401);
