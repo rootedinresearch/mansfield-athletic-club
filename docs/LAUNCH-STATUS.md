@@ -181,6 +181,7 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - [ ] **[AGENT]** Privacy page: one sentence disclosing the Meta Pixel (and add it to the attorney list).
 - [ ] **[AGENT]** First-draft waiver for the attorney to mark up (see the waiver item and docs/WAIVER-CHECKLIST.md).
 - [ ] **[AGENT]** Optional Mansfield page `/pickup-games-mansfield-tx` and Arlington / Grand Prairie copies (see the SEO plan doc); Keyword Planner CSV to replace the volume estimates; paid-first plan (audience, budget, 7-day review).
+- [ ] **[AGENT]** SEO and AI-search (GEO) audit across Mansfield, Arlington and Grand Prairie: robots.txt allow-list for search and AI crawlers, `/llms.txt`, JSON-LD (SportsOrganization, Offer, FAQPage), FAQ answer blocks, unique titles and meta, Open Graph, internal links, sitemap `<lastmod>`. Full prompt and repo notes: `docs/POSTLAUNCH-SEO-GEO.md`. Sitemap currently shows "Discovered - currently not indexed" in Search Console.
 - [ ] **[OWNER]** Day 7 of the ads: pause the weakest ad; check cost per Lead and cost per paid member.
 - [ ] **[OWNER]** Optional later: Meta Sales campaign optimizing for Purchase once volume exists; Conversions API (server-side) if attribution looks thin.
 - Done 2026-12-02: Search Console verified by HTML tag, sitemap submitted; Meta Purchase sends value (verified in Test Events: 7.99, USD, eventID = Stripe session id).
