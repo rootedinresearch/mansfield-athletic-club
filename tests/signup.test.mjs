@@ -251,7 +251,7 @@ test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MOD
 
 test('terms v7: flat 14-day refund; founding offer is first month free', async () => {
   const { TERMS_VERSION } = await import('../lib/signup-handler.mjs');
-  assert.equal(TERMS_VERSION, '2026-12-01-v7');
+  assert.equal(TERMS_VERSION, '2026-12-05-v8');
   for (const f of ['join.html', 'terms.html']) {
     const h = await readFile(new URL(`../${f}`, import.meta.url), 'utf8');
     assert.match(h, /You have 14 days from your initial purchase to try us/);

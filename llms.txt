@@ -14,6 +14,6 @@
 - [Home](https://mansfield-athletic-club.vercel.app/): what the club is, the three rules, sports and FAQ
 - [Pickup games in Mansfield, TX](https://mansfield-athletic-club.vercel.app/pickup-games-mansfield-tx): sports, who can join, how membership works
 - [Join](https://mansfield-athletic-club.vercel.app/join): 60-second qualifier and membership signup
-- [About](https://mansfield-athletic-club.vercel.app/about): why the club exists and the founder, Greg Hladik
+- [About](https://mansfield-athletic-club.vercel.app/about): why the club exists and who it is for
 - [Contact](https://mansfield-athletic-club.vercel.app/contact): questions about membership and games
 - [Club waitlist](https://mansfield-athletic-club.vercel.app/waitlist): coed, women's and other zip codes

@@ -224,3 +224,8 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 
 ## Wording: "free 1-month trial"
 - Referral and email copy now calls the free first month a "free 1-month trial" (portal Invite tab, join page referral banner, the 10 invite wordings, the social post, the lead follow-up email). The founding-offer copy on the join page checkout notes still says "free month"; change it the same way when the landing page copy is next edited.
+
+## Parked for after launch (added 2026-12-05)
+- **Host revenue share:** hosts earn a share of per-game revenue (owner keeps 40%) as the incentive to schedule games, instead of charging hosts a higher monthly fee. Needs Stripe Connect (Express, destination charges), attendance-based split of membership revenue, a host agreement, and attorney/tax review. Revisit after launch.
+- **Terms v8 (2026-12-05-v8):** drafted by Claude, not reviewed by an attorney. Have a Texas attorney review the waiver (express negligence, conspicuousness), limit of liability and venue (Tarrant County) before relying on it.
+- **Magic-link player login:** replace password login for players (tokens, sessions and mailer already exist). Not built yet.
