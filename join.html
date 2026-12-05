@@ -333,9 +333,10 @@ fbq('init','1146083675004600');fbq('track','PageView');
 
                         <fieldset class="bg-card border border-gold/35 p-4 rounded-sm space-y-3">
                             <legend class="text-gold font-display uppercase">Choose your membership</legend>
-                            <label class="flex items-center gap-3"><input type="radio" name="billingPeriod" value="monthly" checked> Monthly — $7.99 USD/month</label>
+                            <label class="flex items-center gap-3"><input type="radio" name="billingPeriod" value="monthly" checked> <span>Monthly — $7.99 USD/month</span> <span id="firstMonthTag" hidden class="ml-auto text-xs font-bold uppercase tracking-wider" style="color:#D9A441"><s style="color:#9a9aa3">$7.99</s> $0 first month</span></label>
                             <label class="flex items-center gap-3"><input type="radio" name="billingPeriod" value="annual"> Annual — $79.99 USD/year, charged upfront</label>
-                            <p class="text-xs text-ash">Renews automatically until canceled. The first-month-free founding offer applies only to monthly memberships. Annual memberships are not eligible for that offer or promo codes.</p>
+                            <p id="priceSummary" hidden class="text-sm text-bone" role="status" aria-live="polite"></p>
+                            <p class="text-xs text-ash">Renews automatically until canceled. Annual: $79.99/year charged upfront. Free-month offers and promo codes apply to monthly plans.</p>
                         </fieldset>
 
                         <div class="bg-card border border-gold/35 p-4 rounded-sm space-y-3">
@@ -344,9 +345,17 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                 <span><strong class="font-display text-gold uppercase">Club Captain — +$7 more per month</strong><br>
                                 Help organize meetups, coordinate games, and bring the club together.</span>
                             </label>
-                            <p class="text-xs text-ash">Monthly: $14.99/month total. Annual: +$84/year, $163.99/year total charged upfront. Optional and recurring with your membership.</p>
-                            <p class="text-xs text-ash">Starting Lineup members still pay Captain: $7 for month one, then $14.99/month. The free month covers base membership only.</p>
+                            <p class="text-xs text-ash">Monthly: $14.99/month total. Annual: +$84/year, $163.99/year total charged upfront. Optional. A free first month (Starting Lineup or promo code) covers Captain too.</p>
                         </div>
+                        <details id="promoBox" class="bg-card border border-edge rounded-sm px-4 py-3">
+                            <summary class="cursor-pointer text-[11px] font-bold uppercase tracking-[0.16em] text-gold">Have a promo code?</summary>
+                            <div class="mt-3 flex gap-2">
+                                <input id="promoInput" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code" aria-label="Promo code" class="flex-1 min-w-0 bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm">
+                                <button type="button" id="promoApply" class="bg-gold hover:bg-goldbright text-void font-display text-xs font-bold uppercase tracking-[0.15em] px-5 rounded-sm cursor-pointer">Apply</button>
+                            </div>
+                            <p id="promoMsg" role="status" aria-live="polite" class="text-xs mt-2"></p>
+                            <p class="text-xs text-ash mt-2">A valid code makes your first month free, Club Captain included. Monthly plans. We add it to your checkout for you.</p>
+                        </details>
                         <div id="captainFaq" class="bg-card border border-edge p-4 rounded-sm space-y-3">
                             <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">FAQ: Captains and scheduling events</p>
                             <details class="border-t border-edge pt-3">
@@ -366,31 +375,18 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                 <p class="mt-2 text-xs text-ash leading-relaxed">Check the Club Captain box above when you enroll. It is +$7 a month, $14.99 a month in total. We email you a link to create your Captain account. Already a member? Open your account and tap Become a Captain.</p>
                             </details>
                         </div>
-                        <div class="bg-card border border-gold/35 p-4 rounded-sm">
-                            <p class="font-display text-gold uppercase">THE STARTING LINEUP</p>
-                            <p class="text-sm">Twenty guys. The original roster. Where Mansfield Athletic Club began.</p>
-                            <p class="text-xs text-ash">First month of base monthly membership free, limited to twenty total redemptions. Club Captain is extra. Annual plans excluded.</p>
+                        <div class="p-4 rounded-sm" style="background:rgba(16,185,129,.10);border:1px solid rgba(52,211,153,.55)">
+                            <p class="font-display uppercase" style="color:#6EE7B7">THE STARTING LINEUP · FOUNDING ROSTER</p>
+                            <p class="text-sm text-bone">We are building Mansfield's roster from the ground up. It is early and it is new, and you are signing up to be one of the first twenty to start this club.</p>
+                            <p class="text-xs text-ash">First month free, Club Captain included, limited to twenty redemptions. Monthly plans only.</p>
                         </div>
 
-                        <!-- Terms and Conditions (version: lib/signup-handler.mjs TERMS_VERSION) -->
-                        <div class="bg-card border border-gold/35 p-4 sm:p-5 space-y-3 rounded-sm">
-                            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
-                                Terms and Conditions
-                            </p>
-                            <ol class="space-y-2 text-xs sm:text-sm text-bone">
-                                <li><strong class="text-gold uppercase font-display tracking-wider mr-1">01.</strong> This subscription renews at $7.99 USD monthly or $79.99 USD annually. Optional Club Captain adds $7 monthly or $84 annually ($14.99/month or $163.99/year total).</li>
-                                <li><strong class="text-gold uppercase font-display tracking-wider mr-1">02.</strong> You have 14 days from your initial purchase to try us. If it's not for you, email us within those 14 days for a full refund of your initial purchase.</li>
-                                <li><strong class="text-gold uppercase font-display tracking-wider mr-1">03.</strong> Your subscription continues until canceled. After the first 14 days, you can cancel anytime from your member portal (Membership &amp; billing, then Cancel membership), at least 7 days before your next billing date, and your subscription will not renew. If you cannot use the portal, <a id="termsCancelEmail" class="text-gold underline" href="mailto:pickupgames@agentmail.to?subject=Cancel%20my%20membership">email us</a> at least 7 days before your next billing date. Cancellations made less than 7 days before a renewal may be charged for that renewal. You keep access through the end of your paid time with us. Payments made after the first 14 days aren't refundable, including annual memberships.</li>
-                                <li><strong class="text-gold uppercase font-display tracking-wider mr-1">04.</strong> SMS / Text Messages: By providing your phone number and opting in, you agree to receive text messages from Mansfield Athletic Club, including marketing and account-related messages. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of membership.</li>
-                            </ol>
-                            <p class="text-[11px] text-ash"><a href="/terms" target="_blank" rel="noopener" class="text-gold underline">Read the full Terms and Conditions</a></p>
-                            <label class="flex items-start gap-3 text-xs sm:text-sm text-bone cursor-pointer pt-1">
-                                <input type="checkbox" id="termsCheck" required="" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
-                                <span>I agree to the Terms and Conditions.</span>
-                            </label>
-                        </div>
+                        <!-- Terms acceptance (version: lib/signup-handler.mjs TERMS_VERSION). Time, IP and browser details are logged server-side. -->
+                        <label class="flex items-start gap-3 text-xs sm:text-sm text-bone cursor-pointer">
+                            <input type="checkbox" id="termsCheck" required="" class="accent-[#D9A441] w-4 h-4 mt-0.5 shrink-0">
+                            <span id="termsLabel">I agree to the full <a href="/terms" target="_blank" rel="noopener" class="text-gold underline">Terms and Conditions</a>.</span>
+                        </label>
 
-                        <p class="text-[11px] text-ash text-center">Monthly members can enter eligible promo codes at checkout when no automatic founding discount applies.</p>
                         <button type="submit" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base py-4 rounded-sm transition cursor-pointer">
                             CLAIM YOUR SPOT ON THE ROSTER →
                         </button>
@@ -978,6 +974,58 @@ fbq('init','1146083675004600');fbq('track','PageView');
         }
 
 
+        // Evidence kept with the Terms acceptance (the server adds its own time, IP and browser details).
+        function termsMeta() {
+            try {
+                const label = document.getElementById('termsLabel');
+                return { label: label ? label.textContent : '', acceptedAt: new Date().toISOString(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+                    tzOffsetMin: new Date().getTimezoneOffset(), screen: window.screen ? window.screen.width + 'x' + window.screen.height : '', lang: navigator.language || '' };
+            } catch (e) { return {}; }
+        }
+
+        // ---- Promo code box, first-month preview and Starting Lineup offer ----
+        const promoState = { applied: false, code: '', free: false, percentOff: null };
+        function updatePricing() {
+            const period = (document.querySelector('input[name="billingPeriod"]:checked') || {}).value || 'monthly';
+            const captain = document.getElementById('clubCaptain').checked;
+            const tag = document.getElementById('firstMonthTag'), sum = document.getElementById('priceSummary');
+            const monthly = period === 'monthly';
+            tag.hidden = !(promoState.applied && promoState.free && monthly);
+            if (!promoState.applied) { sum.hidden = true; return; }
+            sum.hidden = false;
+            if (!monthly) { sum.textContent = 'Promo codes apply to monthly plans. Switch to monthly to use ' + promoState.code + '.'; return; }
+            if (promoState.free) sum.textContent = 'Code ' + promoState.code + ' applied. Due today: $0.00' + (captain ? ' (Club Captain free this month too)' : '') + '. Then ' + (captain ? '$14.99' : '$7.99') + '/month starting next month.';
+            else sum.textContent = 'Code ' + promoState.code + ' applied. Your discount shows at checkout.';
+        }
+        async function applyPromo(raw, quiet) {
+            const code = String(raw || '').trim();
+            const msg = document.getElementById('promoMsg'), btn = document.getElementById('promoApply');
+            const say = (t, ok) => { if (quiet) return; msg.textContent = t; msg.style.color = ok ? '#6EE7B7' : '#fca5a5'; };
+            if (!code) { say('Enter a code first.', false); return; }
+            btn.disabled = true;
+            try {
+                const r = await fetch('/api/account?action=promo-check&code=' + encodeURIComponent(code), { credentials: 'same-origin' });
+                const j = await r.json();
+                if (r.ok && j.valid) {
+                    promoState.applied = true; promoState.code = j.code || code.toUpperCase(); promoState.free = j.free === true; promoState.percentOff = j.percentOff || null;
+                    document.getElementById('promoInput').value = promoState.code;
+                    say(j.free ? 'Applied: first month free, Club Captain included.' : 'Applied. Your discount shows at checkout.', true);
+                    trackEvent('promo_applied', { kind: j.kind || '' });
+                } else {
+                    promoState.applied = false; promoState.code = ''; promoState.free = false;
+                    say(r.status === 429 || r.status === 503 ? (j.message || 'Could not check that code. You can still continue.') : 'That code is not valid or has been used up.', false);
+                }
+            } catch (e) { say('Could not check that code. You can still continue.', false); }
+            btn.disabled = false; updatePricing();
+        }
+        if (typeof document === 'object' && document && document.addEventListener) document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('promoApply').onclick = () => applyPromo(document.getElementById('promoInput').value, false);
+            document.getElementById('promoInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyPromo(e.target.value, false); } });
+            document.querySelectorAll('input[name="billingPeriod"]').forEach(el => el.addEventListener('change', updatePricing));
+            document.getElementById('clubCaptain').addEventListener('change', updatePricing);
+            if (typeof refCode === 'string' && refCode) { document.getElementById('promoInput').value = refCode; applyPromo(refCode, true); }
+        });
+
         // ---- Waitlist for visitors who do not qualify (coed, women's, other zip codes) ----
         function prefillWaitlist() {
             const get = id => { const el = document.getElementById('quiz_' + id); return el ? el.value : ''; };
@@ -1187,6 +1235,8 @@ fbq('init','1146083675004600');fbq('track','PageView');
                         utmSource: utmSource || 'direct',
                         utmCampaign: (typeof utmCampaign === 'string' ? utmCampaign : (urlParams.get('utm_campaign') || '')),
                         refCode: typeof refCode === 'string' ? refCode : '',
+                        promoCode: (typeof promoState !== 'undefined' && promoState.applied) ? promoState.code : '',
+                        termsMeta: (typeof termsMeta === 'function' ? termsMeta() : {}),
                         pageUrl: window.location.origin + window.location.pathname
                     })
                 });
