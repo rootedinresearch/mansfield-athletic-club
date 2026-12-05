@@ -12,6 +12,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Join | Mansfield Athletic Club 76063 — See If You Qualify</title>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Mansfield Athletic Club">
+    <meta property="og:title" content="Mansfield Athletic Club: the roster is back">
+    <meta property="og:description" content="Former athletes, ages 30-49, competing every weekend in Mansfield, TX. The athlete is still inside. The roster is gone.">
+    <meta property="og:url" content="https://mansfield-athletic-club.vercel.app/join">
+    <meta property="og:image" content="https://mansfield-athletic-club.vercel.app/assets/3v3%20basketball.jpg">
+    <meta name="twitter:card" content="summary_large_image">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -157,6 +164,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
 
                     <p id="rosterError" role="alert" hidden style="color:#fca5a5; margin-bottom:16px;"></p>
                     <form id="rosterForm" onsubmit="submitRosterForm(event)" class="space-y-5">
+                        <p id="refBanner" hidden class="border border-gold text-gold px-4 py-3 text-sm font-semibold"></p>
                         <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;"><label>Leave this field empty<input type="text" id="hp_website" name="website" tabindex="-1" autocomplete="off"></label></div>
                         <!-- Qualifying Quiz (criteria live in lib/qualify.mjs; questions mirrored in data-question below) -->
                         <style>
@@ -757,6 +765,15 @@ fbq('init','1146083675004600');fbq('track','PageView');
         const utmSource = urlParams.get('utm_source') || storedUtm('mac_utm_source');
         const utmCampaign = urlParams.get('utm_campaign') || storedUtm('mac_utm_campaign');
         if (utmSource) { try { sessionStorage.setItem('mac_utm_source', utmSource); } catch (e) {} }
+        const refCode = (function () {
+            const raw = (urlParams.get('ref') || '').toUpperCase();
+            if (/^MAC-[A-HJ-NP-Z2-9]{6}$/.test(raw)) { try { sessionStorage.setItem('mac_ref', raw); } catch (e) {} return raw; }
+            try { return sessionStorage.getItem('mac_ref') || ''; } catch (e) { return ''; }
+        })();
+        document.addEventListener('DOMContentLoaded', function () {
+            const b = document.getElementById('refBanner');
+            if (b && refCode) { b.textContent = 'A member invited you. Code ' + refCode + ' will be applied at checkout: your first month of membership is free.'; b.hidden = false; }
+        });
         if (utmCampaign) { try { sessionStorage.setItem('mac_utm_campaign', utmCampaign); } catch (e) {} }
         const isFacebookTraffic = utmSource.toLowerCase() === 'facebook' || utmSource.toLowerCase() === 'fb';
 
@@ -1085,6 +1102,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                         smsConsent: Boolean(document.getElementById('smsConsent') && document.getElementById('smsConsent').checked),
                         utmSource: utmSource || 'direct',
                         utmCampaign: (typeof utmCampaign === 'string' ? utmCampaign : (urlParams.get('utm_campaign') || '')),
+                        refCode: typeof refCode === 'string' ? refCode : '',
                         pageUrl: window.location.origin + window.location.pathname
                     })
                 });

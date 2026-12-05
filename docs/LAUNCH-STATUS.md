@@ -201,3 +201,23 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Routes: `waitlist-join` (POST, public) and `admin-waitlist` (GET, owner session).
 - Not built yet: emailing the waitlist when a club opens; zip-code map search (see docs/PLATFORM-IDEAS.md).
 
+
+## Referral program (PR pending)
+- Every paying member gets ONE code (format MAC-XXXXXX), created the first time they open the Invite tab in the portal. It is a Stripe promotion code that 10 friends can use (max 10 redemptions, first-time customers only).
+- Free-month rules (per city): the first 20 on the roster get the first month free (the Starting Lineup coupon). Referral friends use that coupon while it lasts, so referrals count toward the 20. Every member's 10 referral free months are honored even after the 20 are gone: each member's code has a second Stripe code on a separate uncapped referral coupon ($7.99 off once, base membership only), created automatically on first use. Checkout tries the Starting Lineup code first, then the fallback. For a new city, give that city its own Starting Lineup coupon (see docs/PLATFORM-IDEAS.md).
+- A friend arrives on `/join?ref=CODE`. The code is saved on their signup and auto-applied at checkout on the MONTHLY plan (first month free, Captain add-on still charged). Annual plans get no referral discount. It replaces the founding auto-discount, it does not stack.
+- A use counts when the friend's payment completes (`recordCheckout`), once per friend, never the member's own code, never an 11th. At 10 uses the member gets a $23.97 (3 x $7.99) credit on their Stripe customer balance, once (database claim plus Stripe idempotency key). Failures show in /admin with a Retry credit button.
+- Member view: portal Invite tab (code, progress bar, Copy link, Share on Facebook, ready-to-post message, "I just joined" share). Owner view: /admin Referrals tab (members, code, uses, credits, recent redemptions with friend name and email).
+- Facebook: apps cannot post to groups or pages for a member, so the buttons open Facebook's share dialog with the member's link and copy the post text to paste. Open Graph tags added to `/` and `/join`.
+- Limits: a friend who types the code into Stripe's own promo box instead of using the link gets the discount but is not counted.
+- Before going live: sandbox test of a full 10-friend run.
+
+## Admin: Events and Emails tabs (PR #78)
+- Events tab: every game on the schedule in any status (approved, pending, cancelled...), with captain, RSVP count and notes; filter by status, search by sport, place or captain. Read-only: approving or declining still happens from the emailed review link.
+- Emails tab: edit the subject and text of the lead follow-up (Leads tab Email button) and the welcome email sent after payment. Placeholders: {{first}}, {{link}} (lead follow-up), {{deadline}} (welcome). Live preview, Send a test to my email (owner address only), Reset to the original. A saved version replaces the built-in copy; edited emails are plain text with an on-brand wrapper, so the fancy built-in welcome layout returns on Reset.
+- Fixed: a stray apostrophe in the admin script from the first referral commit stopped the whole admin page from loading on the preview.
+
+## Referral invite email (admin Emails tab)
+- Two templates for sending a member their code by hand: "Referral invite" (10 ready wordings in a dropdown, pick one and Save to make it the default) and "Referral social post" (the text for Facebook and Instagram). Pick a member under "Fill in for a member" to fill in their name, code and link.
+- Buttons: Copy message (gold), Copy subject, Open in my email app (addressed to the member), Share on Facebook (opens the share window with their link and copies the post text), Share on Instagram (copies the text and opens Instagram; no website can pre-fill Instagram).
+- "Create codes for members who do not have one" makes codes for paying members who have not opened their Invite tab yet.

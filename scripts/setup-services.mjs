@@ -160,6 +160,35 @@ async function setup() {
     status TEXT NOT NULL,
     error TEXT)`;
   await sql`CREATE INDEX IF NOT EXISTS lead_emails_signup_idx ON lead_emails (roster_signup_id, sent_at DESC)`;
+  await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS referred_by_code TEXT`;
+  await sql`CREATE TABLE IF NOT EXISTS referral_codes (
+    id SERIAL PRIMARY KEY,
+    member_id INTEGER NOT NULL REFERENCES roster_signups(id) ON DELETE CASCADE,
+    code TEXT NOT NULL UNIQUE,
+    stripe_promotion_code_id TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`ALTER TABLE referral_codes ADD COLUMN IF NOT EXISTS stripe_fallback_promotion_id TEXT`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS referral_codes_member_unique ON referral_codes (member_id)`;
+  await sql`CREATE TABLE IF NOT EXISTS referral_redemptions (
+    id SERIAL PRIMARY KEY,
+    code_id INTEGER NOT NULL REFERENCES referral_codes(id) ON DELETE CASCADE,
+    signup_id INTEGER NOT NULL UNIQUE REFERENCES roster_signups(id) ON DELETE CASCADE,
+    session_id TEXT,
+    redeemed_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`CREATE TABLE IF NOT EXISTS referral_rewards (
+    id SERIAL PRIMARY KEY,
+    member_id INTEGER NOT NULL UNIQUE REFERENCES roster_signups(id) ON DELETE CASCADE,
+    amount_cents INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    credited_at TIMESTAMPTZ,
+    stripe_txn_id TEXT,
+    error TEXT)`;
+  await sql`CREATE TABLE IF NOT EXISTS email_templates (
+    key TEXT PRIMARY KEY,
+    subject TEXT NOT NULL,
+    body_text TEXT NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
   await sql`CREATE TABLE IF NOT EXISTS waitlist_signups (
     id BIGSERIAL PRIMARY KEY,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),

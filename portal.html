@@ -155,10 +155,19 @@
     <div id="mine"></div>
   </div>
 
+  <div class="card" id="inviteCard" data-tab="invite">
+    <h2>Invite your crew</h2>
+    <p class="sub" id="inviteSub">Loading your codes...</p>
+    <div id="inviteBar" style="height:8px;background:var(--edge);margin:10px 0"><div id="inviteFill" style="height:8px;width:0;background:var(--gold)"></div></div>
+    <div id="inviteStatus" class="sub"></div>
+    <div id="inviteShare" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"></div>
+    <div id="inviteList"></div>
+    <div id="inviteMsg" class="msg" role="status" aria-live="polite"></div>
+  </div>
   <div class="card" data-tab="account"><button class="ghost" id="logout" type="button">Log out</button></div>
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Member sections" hidden>
-  <button type="button" data-go="home">Home</button><button type="button" data-go="schedule">Schedule</button><button type="button" data-go="captain" id="captainTab" hidden>Captain</button><button type="button" data-go="account">Account</button>
+  <button type="button" data-go="home">Home</button><button type="button" data-go="schedule">Schedule</button><button type="button" data-go="captain" id="captainTab" hidden>Captain</button><button type="button" data-go="invite">Invite</button><button type="button" data-go="account">Account</button>
 </nav>
 </main>
 <script src="/assets/map-places.js"></script>
@@ -681,16 +690,44 @@
 
   // ---- Bottom tabs and Home ----
   let curTab = 'home';
+  // Referral program: 10 single-use codes, progress toward the 3-month credit, Facebook sharing.
+  const fbShare = url => window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url), '_blank', 'noopener,width=640,height=560');
+  async function copyText(text, done) {
+    try { await navigator.clipboard.writeText(text); toast(done); } catch (e) { toast('Copy failed. Select the text and copy it.'); }
+  }
+  async function loadInvite() {
+    const r = await api('/api/account?action=referrals');
+    if (!r.ok) { $('inviteSub').textContent = 'Could not load your invite code. Try again in a minute.'; return; }
+    const d = r.body, origin = d.origin || location.origin, dollars = (d.rewardCents / 100).toFixed(2);
+    const link = d.code ? origin + '/join?ref=' + encodeURIComponent(d.code) + '&utm_source=referral' : '';
+    const post = 'I just joined Mansfield Athletic Club in Mansfield, TX: competitive pickup and fitness for former athletes, ages 30 to 49. Weekend afternoon games, 75 minutes, no beginners. Use my code ' + d.code + ' and your first month is free: ' + link;
+    $('inviteSub').textContent = 'You have one code. Up to ' + d.perMember + ' friends can use it, and each gets their first month free. When ' + d.perMember + ' friends have joined and paid, you get 3 months free ($' + dollars + ' credit on your account).';
+    $('inviteFill').style.width = Math.round(100 * d.redeemed / d.perMember) + '%';
+    const rw = d.reward;
+    $('inviteStatus').textContent = rw && rw.status === 'credited' ? 'Done. ' + d.perMember + ' of ' + d.perMember + ' friends joined. Your $' + (rw.cents / 100).toFixed(2) + ' credit is on your account and applies to your next invoices.'
+      : rw ? d.perMember + ' of ' + d.perMember + ' friends joined. Your 3 months free credit is being applied. We will take care of it.'
+      : d.redeemed + ' of ' + d.perMember + ' friends have joined so far.';
+    const share = $('inviteShare'), list = $('inviteList'); share.textContent = ''; list.textContent = '';
+    if (!d.active) { list.appendChild(el('p', { class: 'sub', text: 'Your code appears here once your membership is active.' })); return; }
+    if (!d.code) { list.appendChild(el('p', { class: 'sub', text: 'Your code is being created. Check back in a minute.' })); return; }
+    share.appendChild(el('div', { text: d.code, style: 'flex-basis:100%;font-family:Oswald,sans-serif;font-size:30px;color:var(--gold);letter-spacing:.06em' }));
+    share.appendChild(el('button', { type: 'button', text: 'Share on Facebook', onclick: () => { copyText(post, 'Message copied. Paste it into your Facebook post.'); fbShare(link); } }));
+    share.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Copy link', onclick: () => copyText(link, 'Link copied.') }));
+    share.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Copy ready-to-post message', onclick: () => copyText(post, 'Message copied. Paste it into your group or page.') }));
+    share.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Share: I just joined', onclick: () => fbShare(origin + '/?utm_source=facebook&utm_medium=member_share') }));
+    d.uses.forEach((u, i) => list.appendChild(el('div', { style: 'padding:8px 0;border-top:1px solid var(--edge)', class: 'sub', text: 'Friend ' + (i + 1) + ' joined ' + new Date(u).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: TZ }) })));
+  }
   function showTab(t, keepScroll, noHash) {
     curTab = t;
     if (t !== 'schedule') openId = null;
     document.querySelectorAll('#portal [data-tab]').forEach(n => n.classList.toggle('tabhide', n.dataset.tab !== t));
     document.querySelectorAll('#tabbar button').forEach(b => { const on = b.dataset.go === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (!noHash) { try { history.replaceState(null, '', '#' + t); } catch (e) {} }
-    const names = { home: 'Home', schedule: 'Schedule', captain: 'Captain', account: 'Account' };
+    const names = { home: 'Home', schedule: 'Schedule', captain: 'Captain', invite: 'Invite', account: 'Account' };
     document.title = names[t] + ' | Mansfield Athletic Club';
     if (!keepScroll) { window.scrollTo(0, 0); const h = document.querySelector('#portal [data-tab="' + t + '"]:not(.tabhide) :is(h1,h2)'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
     if (t === 'home') loadHome();
+    if (t === 'invite') loadInvite();
   }
   document.querySelectorAll('#tabbar button').forEach(b => { b.onclick = () => {
     // Tapping Schedule while a game is open returns to the list.
@@ -703,7 +740,7 @@
     const hh = location.hash, m = /^#ev-(\d+)$/.exec(hh);
     const ev = m && (state.events || []).find(x => String(x.id) === m[1]);
     if (ev) { openId = ev.id; sel = dayKey(ev.starts_at); weekStart = weekStartOf(sel); showTab('schedule', true, true); refreshEvents(); window.scrollTo(0, 0); return; }
-    const t = hh === '#schedule' ? 'schedule' : hh === '#account' ? 'account' : hh === '#captain' && state.captain ? 'captain' : 'home';
+    const t = hh === '#schedule' ? 'schedule' : hh === '#account' ? 'account' : hh === '#invite' ? 'invite' : hh === '#captain' && state.captain ? 'captain' : 'home';
     openId = null; showTab(t, true, true); refreshEvents(); window.scrollTo(0, 0);
   });
   // Signed in: the club name returns to Home inside the account, never out to the public site and its quiz.
@@ -772,7 +809,7 @@
     if (state.captain) initCaptain();
     $('tabbar').hidden = false;
     const hh = location.hash;
-    showTab(/^#ev-\d+$/.test(hh) || hh === '#schedule' ? 'schedule' : hh === '#account' ? 'account' : hh === '#captain' && state.captain ? 'captain' : 'home', true);
+    showTab(/^#ev-\d+$/.test(hh) || hh === '#schedule' ? 'schedule' : hh === '#account' ? 'account' : hh === '#invite' ? 'invite' : hh === '#captain' && state.captain ? 'captain' : 'home', true);
   }
 
   // + and - steppers for roster and sub spots. Blank is allowed: no limit for roster spots, none for subs.
