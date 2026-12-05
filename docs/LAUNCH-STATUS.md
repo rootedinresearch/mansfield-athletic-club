@@ -221,3 +221,6 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Two templates for sending a member their code by hand: "Referral invite" (10 ready wordings in a dropdown, pick one and Save to make it the default) and "Referral social post" (the text for Facebook and Instagram). Pick a member under "Fill in for a member" to fill in their name, code and link.
 - Buttons: Copy message (gold), Copy subject, Open in my email app (addressed to the member), Share on Facebook (opens the share window with their link and copies the post text), Share on Instagram (copies the text and opens Instagram; no website can pre-fill Instagram).
 - "Create codes for members who do not have one" makes codes for paying members who have not opened their Invite tab yet.
+
+## Wording: "free 1-month trial"
+- Referral and email copy now calls the free first month a "free 1-month trial" (portal Invite tab, join page referral banner, the 10 invite wordings, the social post, the lead follow-up email). The founding-offer copy on the join page checkout notes still says "free month"; change it the same way when the landing page copy is next edited.
