@@ -12,6 +12,7 @@ test('event validation accepts a good event and rejects bad input', () => {
   assert.equal(bad({ sport: 'Curling' }).ok, false);
   assert.equal(bad({ startsAt: 'nope' }).ok, false);
   assert.equal(bad({ startsAt: '2026-12-01T15:05:00Z' }).ok, false);
+  assert.equal(bad({ startsAt: '2026-12-01T14:00:00Z' }).ok, false); // an hour ago
   assert.equal(bad({ startsAt: '2027-12-01T15:00:00Z' }).ok, false);
   assert.equal(bad({ locationName: ' ' }).ok, false);
   assert.equal(bad({ lat: 91 }).ok, false);
@@ -78,8 +79,9 @@ test('Real-time notify for a specific approved event is not limited by the 14-da
   let q = '';
   const sql = async (strings) => { q += strings.join('?'); return []; };
   await notifyRealtime(sql, 5, {});
-  assert.match(q, /e\.id = \?::bigint OR \(\?::bigint IS NULL AND e\.starts_at < now\(\) \+ interval '14 days'\)/);
-  assert.doesNotMatch(q, /e\.starts_at > now\(\) AND e\.starts_at < now\(\)/);
+  // A specific event is notified even right as it starts (Start now); only the digest sweep is limited to the next 14 days.
+  assert.match(q, /e\.id = \?::bigint AND e\.starts_at > now\(\) - interval '3 hours'/);
+  assert.match(q, /\?::bigint IS NULL AND e\.starts_at > now\(\) AND e\.starts_at < now\(\) \+ interval '14 days'/);
 });
 
 test('createEvent takes an advisory lock in the same transaction as the capped insert', async () => {

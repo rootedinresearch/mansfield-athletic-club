@@ -31,3 +31,10 @@ Portal access requires `payment_status = 'paid'`. Billing webhooks set past_due/
 - Vercel Hobby allows 12 serverless functions and one cron run per day; this project uses 11 functions and one daily cron.
 - Digest and real-time sends are batched (5 at a time) inside serverless time limits; unsent ones are retried by the next daily run.
 - Not built yet: an owner dashboard of RSVPs (data is in `event_rsvps`), editing an event after posting, text messages, CAPTCHA/MFA.
+
+
+## Host emails and Start now
+- Whenever a member says they are in or out of a game, the host gets an email: who changed, plus the whole roster (in, subs, waitlist), with a one-tap login link that opens that event in their portal (`/portal?token=...&mode=magic#ev-ID`; single use, 12 hours). Code: `lib/host-notify.mjs`.
+- 15 minutes before a game the host gets "Starts in 15 minutes" with the roster. `GET /api/cron-digest?job=reminders` (header `Authorization: Bearer $CRON_SECRET`) sends any due reminders. Vercel Hobby crons are daily only, so an external pinger must call it every 5 minutes. Table `event_host_reminders` makes each event send once. The daily cron also runs it as a backstop.
+- Hosts can tap "Email me this roster" on any of their games (`action=roster-email`).
+- "Start now" in Captain tools posts a game that starts this minute (`startNow: true`). Times up to 5 minutes in the past are accepted, and a time 15 minutes ahead is valid. Owner-created games post without review. Started games stay visible to members for 3 hours.
