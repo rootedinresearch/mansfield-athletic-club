@@ -103,7 +103,7 @@ test('a code whose coupon covers only the membership is refused with Captain (cl
   assert.equal(f.sessions[0].get('discounts[0][promotion_code]'), 'promo_1'); assert.equal(f.invoice(f.sessions[0]).discounts, 1);
 });
 
-test('referral code: without Captain uses the member code ($0 today, $7.99 then); with Captain uses its -C variant covering both ($0 today, $14.99 then)', async () => {
+test('referral code: without Captain uses the member code ($0 today, $7.99 then); with Captain uses a variant covering both ($0 today, $14.99 then)', async () => {
   let f = stripeFake();
   const plain = await createCheckout({ ...sign, referral }, env, f);
   assert.equal(plain.referral, true);
@@ -113,13 +113,25 @@ test('referral code: without Captain uses the member code ($0 today, $7.99 then)
   const both = await createCheckout({ ...sign, clubCaptain: true, referral }, env, f);
   assert.equal(both.referral, true); assert.equal(f.sessions.length, 1);
   const p = f.sessions[0];
-  assert.equal(p.get('discounts[0][promotion_code]'), 'promo_MAC-K7P2QX-C'); assert.equal(p.get('allow_promotion_codes'), null);
+  assert.equal(p.get('discounts[0][promotion_code]'), 'promo_MAC-K7P2QX-CF'); assert.equal(p.get('allow_promotion_codes'), null); // no Starting Lineup configured: uncapped referral coupon
   assert.deepEqual({ today: f.invoice(p).today, then: f.invoice(p).then, discounts: f.invoice(p).discounts }, { today: 0, then: 1499, discounts: 1 });
-  const variant = f.promos['MAC-K7P2QX-C'];
+  const variant = f.promos['MAC-K7P2QX-CF'];
   assert.equal(variant.max, '10'); assert.equal(variant.firstTime, 'true'); // same limits as the member's own code
   assert.deepEqual(f.coupons.mac_referral_free_month_both_v1.applies_to.products, ['prod_base', 'prod_cap']);
   await createCheckout({ ...sign, clubCaptain: true, referral }, env, f); // second friend reuses the same variant and coupon
   assert.equal(Object.keys(f.promos).length, 1); assert.equal(Object.keys(f.coupons).length, 1);
+  // Starting Lineup open: the Captain referral counts toward its 20 (-C on the founding coupon), still max 10 per member
+  f = stripeFake({ founding: { max: 20, used: 5 } });
+  await createCheckout({ ...sign, clubCaptain: true, referral }, FOUNDING_ENV, f);
+  const q = f.sessions[0];
+  assert.equal(q.get('discounts[0][promotion_code]'), 'promo_MAC-K7P2QX-C');
+  assert.deepEqual({ today: f.invoice(q).today, then: f.invoice(q).then }, { today: 0, then: 1499 });
+  assert.equal(f.promos['MAC-K7P2QX-C'].max, '10'); assert.equal(f.coupons.mac_founding_free_month_both_v1.max_redemptions, 20);
+  // Starting Lineup full: the member's 10 are still honored through the uncapped referral coupon
+  f = stripeFake({ founding: { max: 20, used: 20 } });
+  await createCheckout({ ...sign, clubCaptain: true, referral }, FOUNDING_ENV, f);
+  assert.equal(f.sessions[0].get('discounts[0][promotion_code]'), 'promo_MAC-K7P2QX-CF');
+  assert.equal(f.invoice(f.sessions[0]).today, 0);
 });
 
 test('a promised discount Stripe will not apply is an error, never a silent full-price (or founding) checkout', async () => {
