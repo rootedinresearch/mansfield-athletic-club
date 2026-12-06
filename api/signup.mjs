@@ -3,8 +3,9 @@ import { neon } from '@neondatabase/serverless';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 import { sendWelcomeEmail } from '../lib/welcome-email.mjs';
 import { sendOwnerMessage } from '../lib/owner-alert.mjs';
-import { checkoutConfigured, createCheckout, lookupPromotion } from '../lib/stripe-checkout.mjs';
-import { cleanRef, referralFor } from '../lib/referrals.mjs';
+import { checkoutConfigured, createCheckout } from '../lib/stripe-checkout.mjs';
+import { resolveOffer } from '../lib/promo-api.mjs';
+import { cleanRef } from '../lib/referrals.mjs';
 
 const MAX_ATTEMPTS_PER_HOUR = 8;
 // Per-IP limit using a hashed IP (never stored raw). Throws if the table is missing; the handler fails open.
@@ -40,7 +41,12 @@ export default {
         ${entry.termsAccepted}, now(), ${entry.termsVersion}, ${entry.paymentStatus},
         ${entry.smsConsent}, ${entry.smsConsent ? new Date().toISOString() : null}, ${entry.billingPeriod}, ${entry.clubCaptain}, ${cleanRef(entry.refCode) || null},
         ${entry.termsIp || null}, ${JSON.stringify(entry.termsEvidence || {})}::jsonb, ${entry.promoCode || null})
-      ON CONFLICT (request_id) DO UPDATE SET request_id = EXCLUDED.request_id
+      ON CONFLICT (request_id) DO UPDATE SET request_id = EXCLUDED.request_id,
+        -- A retry after a checkout error may change plan, Captain or the code: keep the latest choice (never after payment).
+        billing_period = CASE WHEN roster_signups.payment_status = 'paid' THEN roster_signups.billing_period ELSE EXCLUDED.billing_period END,
+        club_captain = CASE WHEN roster_signups.payment_status = 'paid' THEN roster_signups.club_captain ELSE EXCLUDED.club_captain END,
+        referred_by_code = CASE WHEN roster_signups.payment_status = 'paid' THEN roster_signups.referred_by_code ELSE EXCLUDED.referred_by_code END,
+        promo_code = CASE WHEN roster_signups.payment_status = 'paid' THEN roster_signups.promo_code ELSE EXCLUDED.promo_code END
       RETURNING id, (xmax = 0) AS inserted`;
     if (!rows[0]) return null;
     if (rows[0].inserted) {
@@ -65,8 +71,7 @@ export default {
     checkoutEnabled: checkoutConfigured,
     startCheckout: async (entry, id, origin) => {
       const sql = neon(process.env.DATABASE_URL);
-      const referral = await referralFor(sql, id).catch(() => null);
-      const promo = entry.billingPeriod === 'monthly' && entry.promoCode && !cleanRef(entry.promoCode) ? await lookupPromotion(entry.promoCode).catch(() => null) : null;
+      const { referral, promo } = await resolveOffer(sql, id, entry.promoCode, entry.billingPeriod);
       const session = await createCheckout({ signup: { id, email: entry.email }, origin, billingPeriod: entry.billingPeriod, clubCaptain: entry.clubCaptain, referral, promo });
       await sql`UPDATE roster_signups SET stripe_checkout_session_id = ${session.id}, checkout_started_at = now(),
         club_captain = ${entry.clubCaptain}, billing_period = ${entry.billingPeriod}, founding_free_month_offered = ${session.foundingFreeMonth} WHERE id = ${id}`;

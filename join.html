@@ -199,7 +199,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             <input type="hidden" id="quiz_athlete" data-quiz="athlete" data-question="Did you play competitive sports (high school, college, club, or military)?" value="">
                             <input type="hidden" id="quiz_mile" data-quiz="mile" data-question="Can you run one mile in under 13 minutes? Send proof after you join and we verify it with a Badass Badge on your profile." value="">
                             <input type="hidden" id="quiz_commit" data-quiz="commit" data-question="Can you get out and be active twice a week? (A pickup game counts.)" value="">
-                            <input type="hidden" id="quiz_afford" data-quiz="afford" data-question="Can you afford $7.99 per month to be a part of this community? (Your first month is free if you are one of the first 20 founding members.)" value="">
+                            <input type="hidden" id="quiz_afford" data-quiz="afford" data-question="Can you afford $7.99 per month to be a part of this community? (Your first month is free, automatically, if you are one of the first 20 founding members.)" value="">
                             <div class="flex items-center justify-between gap-3 mb-5">
                                 <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
                                     Quick Qualifier // Do You Fit The Roster?
@@ -269,11 +269,13 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             #contactStep details.mac-more > summary { cursor:pointer; font-size:13px; font-weight:700; color:#D9A441; list-style:none; }
                             #contactStep details.mac-more > summary::before { content:'+ '; }
                             #contactStep details.mac-more[open] > summary::before { content:'− '; }
+                            #contactStep details#promoBox.promo-on { border:1px solid rgba(52,211,153,.7); background:rgba(16,185,129,.12); padding:10px 12px; border-radius:2px; }
+                            #contactStep details#promoBox.promo-on > summary { color:#6EE7B7; }
                             #contactStep .mac-note { font-size:12px; color:#B4B4C0; }
                         </style>
                         <div class="rounded-sm px-4 py-3" style="background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.6)">
                             <p class="font-display uppercase text-sm tracking-[0.12em]" style="color:#6EE7B7">The Starting Lineup · Founding Roster</p>
-                            <p class="text-sm text-bone mt-1">We are building Mansfield's roster from the ground up. The first twenty members get their first month free (Club Captain too). It is early, and you would be one of the guys who starts this club.</p>
+                            <p class="text-sm text-bone mt-1">We are building Mansfield's roster from the ground up. The first twenty members get their first month free (Club Captain too), applied automatically at checkout while spots last. No code needed. It is early, and you would be one of the guys who starts this club.</p>
                         </div>
 
                         <section class="mac-panel" aria-labelledby="stepDetails">
@@ -376,10 +378,11 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                         <button type="button" id="promoApply" class="bg-gold hover:bg-goldbright text-void font-display text-xs font-bold uppercase tracking-[0.15em] px-5 rounded-sm cursor-pointer">Apply</button>
                                     </div>
                                     <p id="promoMsg" role="status" aria-live="polite" class="text-xs mt-2"></p>
-                                    <p class="mac-note mt-2">A valid code makes your first month free, Club Captain included. Monthly plans. We add it to your checkout for you.</p>
+                                    <button type="button" id="promoClear" hidden class="text-xs underline mt-1 cursor-pointer" style="color:#F4F4F6;background:none;border:0;padding:4px 0">Remove code</button>
+                                    <p class="mac-note mt-2">A valid code makes your first month free, Club Captain included, and we add it to your checkout for you. It replaces the automatic founding offer (one free month per checkout). Monthly plans only.</p>
                                 </details>
                                 <p id="priceSummary" hidden class="text-sm font-semibold" style="color:#6EE7B7" role="status" aria-live="polite"></p>
-                                <p class="mac-note">Renews automatically until canceled. Free-month offers and promo codes apply to monthly plans.</p>
+                                <p class="mac-note">Renews automatically until canceled. The founding offer and promo codes apply to monthly plans only.</p>
                             </div>
                         </section>
 
@@ -1008,18 +1011,47 @@ fbq('init','1146083675004600');fbq('track','PageView');
         }
 
         // ---- Promo code box, first-month preview and Starting Lineup offer ----
-        const promoState = { applied: false, code: '', free: false, percentOff: null };
+        const promoState = { applied: false, code: '', free: false, coversCaptain: true, percentOff: null, auto: false };
+        var refDismissed = false;
         function updatePricing() {
             const period = (document.querySelector('input[name="billingPeriod"]:checked') || {}).value || 'monthly';
             const captain = document.getElementById('clubCaptain').checked;
             const tag = document.getElementById('firstMonthTag'), sum = document.getElementById('priceSummary');
-            const monthly = period === 'monthly';
-            tag.hidden = !(promoState.applied && promoState.free && monthly);
-            if (!promoState.applied) { sum.hidden = true; return; }
+            const msg = document.getElementById('promoMsg'), box = document.getElementById('promoBox'), clear = document.getElementById('promoClear');
+            const monthly = period === 'monthly', on = promoState.applied, code = promoState.code;
+            const paint = (el, text, color) => { el.textContent = text; el.style.color = color; };
+            const GREEN = '#6EE7B7', AMBER = '#fcd34d', RED = '#fca5a5';
+            if (box) box.classList.toggle('promo-on', on);
+            if (clear) clear.hidden = !on;
+            tag.hidden = !(on && promoState.free && monthly);
+            if (!on) { sum.hidden = true; return; }
+            if (box) box.open = true; // a code in use keeps its box open
             sum.hidden = false;
-            if (!monthly) { sum.textContent = 'Promo codes apply to monthly plans. Switch to monthly to use ' + promoState.code + '.'; return; }
-            if (promoState.free) sum.textContent = 'Code ' + promoState.code + ' applied. Due today: $0.00' + (captain ? ' (Club Captain free this month too)' : '') + '. Then ' + (captain ? '$14.99' : '$7.99') + '/month starting next month.';
-            else sum.textContent = 'Code ' + promoState.code + ' applied. Your discount shows at checkout.';
+            if (!monthly) { // Annual: only the monthly-only warning, nothing that says the code is applied
+                paint(msg, '', GREEN);
+                paint(sum, 'Promo codes apply to monthly plans. Switch to monthly to use ' + code + '.', AMBER);
+                return;
+            }
+            if (promoState.free && captain && promoState.coversCaptain === false) {
+                paint(msg, code + ' covers the membership only, not Club Captain.', RED);
+                paint(sum, 'Remove Club Captain to use ' + code + ', or use a different code.', RED);
+                return;
+            }
+            if (promoState.free) {
+                paint(msg, (promoState.auto ? 'Applied from your invite link: ' : 'Applied: ') + 'first month free' + (captain ? ', Club Captain included.' : '.'), GREEN);
+                paint(sum, 'Code ' + code + ' applied. Due today: $0.00' + (captain ? ' (Club Captain free this month too)' : '') + '. Then ' + (captain ? '$14.99' : '$7.99') + '/month starting next month.', GREEN);
+            } else {
+                paint(msg, 'Applied. Your discount shows at checkout.', GREEN);
+                paint(sum, 'Code ' + code + ' applied. Your discount shows at checkout.', GREEN);
+            }
+        }
+        function clearPromo() {
+            promoState.applied = false; promoState.code = ''; promoState.free = false; promoState.coversCaptain = true; promoState.auto = false;
+            refDismissed = true; // an invite link's code is dropped too, not just the box
+            try { sessionStorage.removeItem('mac_ref'); } catch (e) {}
+            const input = document.getElementById('promoInput'), msg = document.getElementById('promoMsg'), box = document.getElementById('promoBox'), banner = document.getElementById('refBanner');
+            input.value = ''; msg.textContent = ''; if (box) box.open = false; if (banner) banner.hidden = true;
+            updatePricing();
         }
         async function applyPromo(raw, quiet) {
             const code = String(raw || '').trim();
@@ -1031,12 +1063,12 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 const r = await fetch('/api/account?action=promo-check&code=' + encodeURIComponent(code), { credentials: 'same-origin' });
                 const j = await r.json();
                 if (r.ok && j.valid) {
-                    promoState.applied = true; promoState.code = j.code || code.toUpperCase(); promoState.free = j.free === true; promoState.percentOff = j.percentOff || null;
+                    refDismissed = false;
+                    promoState.applied = true; promoState.code = j.code || code.toUpperCase(); promoState.free = j.free === true; promoState.coversCaptain = j.coversCaptain !== false; promoState.percentOff = j.percentOff || null; promoState.auto = Boolean(quiet);
                     document.getElementById('promoInput').value = promoState.code;
-                    say(j.free ? 'Applied: first month free, Club Captain included.' : 'Applied. Your discount shows at checkout.', true);
                     trackEvent('promo_applied', { kind: j.kind || '' });
                 } else {
-                    promoState.applied = false; promoState.code = ''; promoState.free = false;
+                    promoState.applied = false; promoState.code = ''; promoState.free = false; promoState.auto = false;
                     say(r.status === 429 || r.status === 503 ? (j.message || 'Could not check that code. You can still continue.') : 'That code is not valid or has been used up.', false);
                 }
             } catch (e) { say('Could not check that code. You can still continue.', false); }
@@ -1044,10 +1076,11 @@ fbq('init','1146083675004600');fbq('track','PageView');
         }
         if (typeof document === 'object' && document && document.addEventListener) document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('promoApply').onclick = () => applyPromo(document.getElementById('promoInput').value, false);
+            document.getElementById('promoClear').onclick = clearPromo;
             document.getElementById('promoInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyPromo(e.target.value, false); } });
             document.querySelectorAll('input[name="billingPeriod"]').forEach(el => el.addEventListener('change', updatePricing));
             document.getElementById('clubCaptain').addEventListener('change', updatePricing);
-            if (typeof refCode === 'string' && refCode) { document.getElementById('promoInput').value = refCode; applyPromo(refCode, true); }
+            if (typeof refCode === 'string' && refCode) { document.getElementById('promoBox').open = true; document.getElementById('promoInput').value = refCode; applyPromo(refCode, true); }
         });
 
         // ---- Waitlist for visitors who do not qualify (coed, women's, other zip codes) ----
@@ -1258,7 +1291,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                         smsConsent: Boolean(document.getElementById('smsConsent') && document.getElementById('smsConsent').checked),
                         utmSource: utmSource || 'direct',
                         utmCampaign: (typeof utmCampaign === 'string' ? utmCampaign : (urlParams.get('utm_campaign') || '')),
-                        refCode: typeof refCode === 'string' ? refCode : '',
+                        refCode: (typeof refDismissed !== 'undefined' && refDismissed) ? '' : (typeof refCode === 'string' ? refCode : ''),
                         promoCode: (typeof promoState !== 'undefined' && promoState.applied) ? promoState.code : '',
                         termsMeta: (typeof termsMeta === 'function' ? termsMeta() : {}),
                         pageUrl: window.location.origin + window.location.pathname
@@ -1366,10 +1399,10 @@ fbq('init','1146083675004600');fbq('track','PageView');
             try { pending = JSON.parse(sessionStorage.getItem('mac_pending_signup') || '{}'); } catch (e) {}
             if (pending.requestId) confirmedRequestId = pending.requestId;
             try { history.replaceState(null, '', window.location.pathname + '#roster'); } catch (e) {}
-            if (state === 'cancel') {
+            if (state === 'cancel' || state === 'offer') {
                 // Back to the form; reusing the saved request ID means resubmitting won't create a duplicate row.
                 if (pending.requestId) rosterRequestId = pending.requestId;
-                const msg = 'Payment not completed. Your info is saved, but your spot isn\'t active until checkout is finished. Submit again to return to secure payment.';
+                const msg = state === 'offer' ? 'We could not apply your promo code, so we did not send you to a full-price payment page. Remove the code (or Club Captain if the code does not cover it) and submit again.' : 'Payment not completed. Your info is saved, but your spot isn\'t active until checkout is finished. Submit again to return to secure payment.';
                 for (const id of ['rosterError', 'rosterSubmitError']) {
                     const el = document.getElementById(id);
                     if (el) { el.textContent = msg; el.hidden = false; }

@@ -250,3 +250,9 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Dashboard shows counts, the join-form-to-paid funnel, leads still to email, members without a login, and waitlist zips.
 - Portal admins can now make or remove other admins (before, only the emailed owner link could, so the button failed for portal logins).
 - No API routes changed apart from `admin-set-admin` auth.
+
+## Promo + Club Captain checkout fix (Dec 5, awaiting approval to deploy)
+- Root cause: Stripe Checkout accepts ONE discount per session. The old code sent two (the code plus a Captain coupon); Stripe rejected the request, the code ignored the failure and fell through to a plain full-price session.
+- Fix: one discount always. With Captain, referral codes use a per-member `MAC-XXXXXX-C` variant (same limits) on a coupon covering membership and Captain; the automatic founding offer uses a combined coupon capped at the same 20 spots; typed Stripe codes are used as-is only if their coupon covers Captain, otherwise /join shows a clear error.
+- A validated offer Stripe will not honor now returns an error to /join (422) instead of a full-price checkout. The retry endpoints (/api/checkout, /api/pay) now carry the saved code, and a resubmission keeps the latest plan, Captain and code choices.
+- /join: Annual shows only the monthly-only warning; Monthly restores code, tag and total. A code in use opens its box in green, with a Remove code link. Founding copy now says it is automatic (first 20, no code) and that a code replaces it.
