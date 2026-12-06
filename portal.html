@@ -738,7 +738,7 @@
     const msgOnly = 'I have a promo code for 10 friends to use to get 1 month free at Mansfield Athletic Club. Use my code ' + d.code + '.';
     if (navigator.share) share.appendChild(el('button', { type: 'button', text: 'Share with friends', onclick: () => navigator.share({ title: 'Mansfield Athletic Club', text: msgOnly, url: link }).catch(() => {}) }));
     share.appendChild(el('button', { type: 'button', text: 'Text a friend', onclick: () => { location.href = 'sms:?&body=' + encodeURIComponent(ta.value); } }));
-    share.appendChild(el('button', { type: 'button', text: 'Share on Facebook', onclick: () => { copyText(ta.value, 'Message copied. Paste it into your Facebook post if it does not appear.'); fbShare(link, msgOnly); } }));
+    share.appendChild(el('button', { type: 'button', text: 'Share on Facebook', onclick: () => { copyText(ta.value, 'Message copied. When Facebook opens, tap the post box and paste (Facebook cannot fill it in for you).'); fbShare(link); } }));
     share.appendChild(el('button', { type: 'button', text: 'Post to Instagram', onclick: () => { copyText(ta.value, 'Message copied. Paste it into your Instagram post or story.'); window.open('https://www.instagram.com/', '_blank', 'noopener'); } }));
     share.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Email a friend', onclick: () => { location.href = 'mailto:?subject=' + encodeURIComponent('A free month at Mansfield Athletic Club') + '&body=' + encodeURIComponent(ta.value); } }));
     share.appendChild(el('button', { type: 'button', class: 'ghost', text: 'WhatsApp', onclick: () => window.open('https://wa.me/?text=' + encodeURIComponent(ta.value), '_blank', 'noopener') }));
