@@ -58,11 +58,13 @@
 
   var ov = document.createElement('div'); ov.className = 'mac-ask-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'macAskTitle');
   ov.innerHTML = '<div class="mac-ask-card"><button type="button" class="close" aria-label="Close">&times;</button>\
-<h2 id="macAskTitle">Questions? Ask Greg</h2><p class="sub">Tell us a little about you and what you would like to know. We reply by email.</p>\
+<h2 id="macAskTitle">Questions? Ask us</h2><p class="sub">Tell us a little about you and what you would like to know. We reply by email.</p>\
+<div id="macAskDone" hidden></div>\
 <form id="macAskForm" novalidate>\
 <label for="macAskName">Your name</label><input id="macAskName" type="text" autocomplete="given-name" maxlength="80" required>\
 <label for="macAskEmail">Email</label><input id="macAskEmail" type="email" autocomplete="email" maxlength="160" required>\
-<label for="macAskPhone">Phone (optional)</label><input id="macAskPhone" type="tel" autocomplete="tel" maxlength="25">\
+<label for="macAskPhone">Mobile phone (optional)</label><input id="macAskPhone" type="tel" autocomplete="tel" maxlength="25">\
+<fieldset><legend>Can we text you?</legend><div class="pills"><label><input type="radio" name="macAskText" value="yes"> Yes</label><label><input type="radio" name="macAskText" value="no"> No</label></div></fieldset>\
 <fieldset><legend>Gender</legend><div class="pills"><label><input type="radio" name="macAskGender" value="male"> Male</label><label><input type="radio" name="macAskGender" value="female"> Female</label></div></fieldset>\
 <label for="macAskAge">Age</label><select id="macAskAge"><option value="">Choose</option><option>20s</option><option>30s</option><option>40s</option><option>50s</option><option>60s</option></select>\
 <fieldset><legend>Live or work in or near Mansfield?</legend><div class="pills"><label><input type="radio" name="macAskLocal" value="yes"> Yes</label><label><input type="radio" name="macAskLocal" value="no"> No</label></div></fieldset>\
@@ -76,7 +78,28 @@
   var $ = function (id) { return document.getElementById(id); };
   var last = null;
   function pick(name) { var el = ov.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
-  function open() { last = document.activeElement; ov.classList.add('on'); setTimeout(function () { $('macAskName').focus(); }, 30); }
+  function open() { last = document.activeElement; showForm(); ov.classList.add('on'); setTimeout(function () { $('macAskName').focus(); }, 30); }
+  var redirectTimer = null;
+  function showForm() { clearInterval(redirectTimer); $('macAskDone').hidden = true; $('macAskForm').hidden = false; ov.querySelector('.sub').hidden = false; }
+  // Replaces the form with a clear "sent" screen, then forwards to the enroll page (first month free).
+  var ENROLL = '/join?utm_source=website_question&utm_campaign=ask-form&welcome=ask';
+  function showDone(name, email) {
+    var done = $('macAskDone'), first = String(name || '').trim().split(/\s+/)[0] || 'there', secs = 8;
+    try { sessionStorage.setItem('mac_ask_name', String(name || '')); sessionStorage.setItem('mac_ask_email', String(email || '')); } catch (x) {}
+    $('macAskForm').hidden = true; ov.querySelector('.sub').hidden = true;
+    done.innerHTML = '<div style="text-align:center"><div style="width:52px;height:52px;margin:6px auto 10px;border-radius:50%;background:#D9A441;color:#08080A;font:700 30px/52px Oswald,Arial,sans-serif">&#10003;</div>\
+<h2 style="margin:0 0 6px">Message sent</h2><p style="margin:0 0 4px;font-size:14px;color:#F4F4F6">Thanks, <span id="macDoneName"></span>. Greg will reply to <strong id="macDoneEmail"></strong>.</p>\
+<p style="margin:0 0 14px;font-size:13px;color:#9A9AA3">Check your spam folder if you do not see it. It often lands there.</p></div>\
+<div style="border:1px solid rgba(217,164,65,.5);background:rgba(217,164,65,.08);padding:14px;text-align:center"><div style="font:700 11px Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#D9A441">Try it free</div>\
+<p style="margin:6px 0 12px;font-size:14px;color:#F4F4F6"><strong>Your first month is free</strong> while the founding spots last. No code needed.</p>\
+<a class="mac-ask-btn" id="macDoneGo" href="' + ENROLL + '" style="display:block;text-decoration:none;box-sizing:border-box">Enroll: first month free</a>\
+<p style="margin:10px 0 0;font-size:12px;color:#9A9AA3" id="macDoneTimer"></p><button type="button" id="macDoneStay" style="background:none;border:0;color:#D9A441;text-decoration:underline;font:600 12px Inter,Arial,sans-serif;cursor:pointer;margin-top:4px">Stay on this page</button></div>';
+    $('macDoneName').textContent = first; $('macDoneEmail').textContent = email;
+    done.hidden = false;
+    var t = $('macDoneTimer'); t.textContent = 'Taking you there in ' + secs + '...';
+    redirectTimer = setInterval(function () { secs--; if (secs <= 0) { clearInterval(redirectTimer); location.href = ENROLL; } else t.textContent = 'Taking you there in ' + secs + '...'; }, 1000);
+    $('macDoneStay').addEventListener('click', function () { clearInterval(redirectTimer); t.textContent = ''; this.hidden = true; });
+  }
   function close() { ov.classList.remove('on'); if (last && last.focus) last.focus(); }
   fab.addEventListener('click', open);
   ov.querySelector('.close').addEventListener('click', close);
@@ -88,17 +111,18 @@
     e.preventDefault();
     var note = $('macAskNote'), go = $('macAskGo');
     var say = function (t, ok) { note.textContent = t; note.style.color = ok ? '#D9A441' : '#fca5a5'; };
-    var body = { name: $('macAskName').value, email: $('macAskEmail').value, phone: $('macAskPhone').value, gender: pick('macAskGender'), age: $('macAskAge').value,
+    var body = { name: $('macAskName').value, email: $('macAskEmail').value, phone: $('macAskPhone').value, textOk: pick('macAskText'), gender: pick('macAskGender'), age: $('macAskAge').value,
       local: pick('macAskLocal'), athlete: pick('macAskAthlete'), message: $('macAskMsg').value, website: $('macAskHp').value, page: page };
     if (!body.name.trim()) { say('Add your name.', false); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email.trim())) { say('Enter a valid email so we can reply.', false); return; }
     if (!body.message.trim()) { say('Tell us what you would like to know.', false); return; }
+    if (body.textOk === 'yes' && body.phone.replace(/\D/g, '').length < 10) { say('Add your mobile number so we can text you, or choose No.', false); return; }
     go.disabled = true; go.textContent = 'Sending...';
     fetch('/api/account?action=contact-inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (r) {
         go.disabled = false; go.textContent = 'Send';
-        if (r.ok) { say('Thanks. Greg will reply by email. Check your spam folder if you do not see it, since it often lands there.', true); $('macAskForm').reset(); try { if (typeof gtag === 'function') gtag('event', 'contact_inquiry', { page: page }); } catch (x) {} }
+        if (r.ok) { say('', true); showDone(body.name, body.email.trim()); $('macAskForm').reset(); try { if (typeof gtag === 'function') gtag('event', 'contact_inquiry', { page: page }); } catch (x) {} }
         else say(r.j.message || 'Could not send. Try again.', false);
       })
       .catch(function () { go.disabled = false; go.textContent = 'Send'; say('Could not send. Try again.', false); });

@@ -2,10 +2,10 @@
 This is the ONLY source the website assistant may answer from.
 
 ## What is the club?
-Mansfield Athletic Club (zip 76063) is a pickup sports and fitness club in Mansfield, Texas for men ages 30 to 49 who played competitive sports (high school, college, club or military) and want a roster of people at their own level. It is brand new: it launched in early December 2026 and the owner, Greg, is building the roster. Tagline: Compete for fun, against former athletes, not beginners.
+Mansfield Athletic Club (zip 76063) is a pickup sports and fitness club in Mansfield, Texas mostly for men in their 30s and 40s (not exclusive) who played competitive sports (high school, college, club or military) and want a roster of people at their own level. It is brand new: it launched in early December 2026 and the owner, Greg, is building the roster. Tagline: Compete for fun, against former athletes, not beginners.
 
 ## Who can join?
-Men ages 30 to 49 who live or work in or near Mansfield, Texas (76063) and played competitive sports. A short qualifier on the Join page checks the basics. Coed clubs, women's clubs and men's clubs in other zip codes are planned; people interested can join the club waitlist at /waitlist.
+Men around their 30s and 40s (not exclusive) who live or work in or near Mansfield, Texas (76063) and played competitive sports. If you are home from college or still in high school, this is not your club: the club is for guys who can still play, just not as fast as a 21-year-old. A short qualifier on the Join page checks the basics. Coed clubs, women's clubs and men's clubs in other zip codes are planned; people interested can join the club waitlist at /waitlist.
 
 ## What do we actually play and where?
 Mostly outdoors, at local parks and trails. Examples: pickup basketball at the park court at Towne Parke, ultimate frisbee at Chandler Park, a weighted-vest ruck on the Cedar Hill trails, and a 75-minute trail run along Walnut Creek. Other sports in the lineup: 4v4 sand volleyball, softball, pickup flag football and Strava segment challenges. Members play around Mansfield, Arlington and Grand Prairie. Specific dates, times and places are set by each game's Captain and posted in the member portal; do not guess them.
@@ -28,7 +28,7 @@ Every member gets a personal code (looks like MAC-XXXXXX) to give friends a free
 
 ## What are the membership rules?
 1. Show you can run one mile in under 13:00. After joining, send a screenshot from Strava, Apple Fitness or Garmin within 14 days; the club verifies it with a Badge on your profile.
-2. Stay active about twice a week on your own time. A pickup game counts. You do not need a gym membership.
+2. Stay active about 2x per month on average, on your own time or at a club event. A pickup game counts. You do not need a gym membership.
 3. Be a good teammate: real camaraderie, egos left at home.
 
 ## How do I cancel? Refunds?
