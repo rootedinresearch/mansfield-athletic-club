@@ -19,5 +19,10 @@
       "source": "/googlee818e94c5fb0885a.html",
       "destination": "/assets/google-verify.txt"
     }
-  ]
+  ],
+  "functions": {
+    "api/account.mjs": {
+      "includeFiles": "lib/faq.md"
+    }
+  }
 }

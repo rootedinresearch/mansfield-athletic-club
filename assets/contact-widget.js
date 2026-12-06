@@ -1,5 +1,5 @@
 /* "Ask us a question" widget. Desktop: floating button bottom-right. Mobile: a block above the footer plus a footer link.
-   Posts to /api/account?action=contact-inquiry, which emails the club inbox. Plain CSS, no dependencies. */
+   Posts to /api/account?action=contact-inquiry, which emails the club inbox. The chat panel (action=chat) answers from the FAQ. Plain CSS, no dependencies. */
 (function () {
   if (window.__macContact) return; window.__macContact = true;
   var css = '\
@@ -29,6 +29,24 @@
 .mac-ask-card .go{margin-top:16px}\
 .mac-ask-card .close{float:right;background:none;border:0;color:#9A9AA3;font-size:26px;line-height:1;cursor:pointer}\
 .mac-ask-card .msg{margin:12px 0 0;min-height:1.2em;font-size:14px}\
+.mac-chat{position:fixed;right:20px;bottom:84px;z-index:100;width:380px;max-width:calc(100vw - 24px);height:520px;max-height:calc(100vh - 110px);display:none;flex-direction:column;background:#111114;color:#F4F4F6;border:1px solid rgba(217,164,65,.5);border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.55);font-family:Inter,Arial,sans-serif}\
+.mac-chat.on{display:flex}\
+@media(max-width:767px){.mac-chat{inset:0;right:0;bottom:0;width:auto;max-width:none;height:auto;max-height:none;border-radius:0}}\
+.mac-chat header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid #2a2a32}\
+.mac-chat header b{font:700 17px/1 Oswald,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}\
+.mac-chat header button{background:none;border:0;color:#9A9AA3;font-size:26px;line-height:1;cursor:pointer}\
+.mac-chat .log{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}\
+.mac-chat .b{max-width:88%;padding:9px 12px;border-radius:2px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}\
+.mac-chat .b.bot{align-self:flex-start;background:#1c1c22;border:1px solid #2a2a32}\
+.mac-chat .b.me{align-self:flex-end;background:#D9A441;color:#08080A}\
+.mac-chat .chips{display:flex;flex-wrap:wrap;gap:6px}\
+.mac-chat .chips button{background:#08080A;color:#D9A441;border:1px solid rgba(217,164,65,.5);border-radius:999px;padding:7px 11px;font:600 12px Inter,Arial,sans-serif;cursor:pointer}\
+.mac-chat form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a32}\
+.mac-chat form input{flex:1;min-width:0;background:#08080A;color:#F4F4F6;border:1px solid #3a3a44;border-radius:2px;padding:11px 12px;font:15px Inter,Arial,sans-serif}\
+.mac-chat form button{background:#D9A441;color:#08080A;border:0;border-radius:2px;padding:0 16px;font:700 12px Oswald,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}\
+.mac-chat form button:disabled{opacity:.5}\
+.mac-chat footer{display:flex;justify-content:space-between;gap:8px;padding:0 14px 10px;font-size:11px;color:#9A9AA3}\
+.mac-chat footer a,.mac-chat footer button{background:none;border:0;padding:0;color:#D9A441;font:600 12px Inter,Arial,sans-serif;text-decoration:underline;cursor:pointer}\
 .mac-ask-hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -40,11 +58,13 @@
 
   var ov = document.createElement('div'); ov.className = 'mac-ask-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'macAskTitle');
   ov.innerHTML = '<div class="mac-ask-card"><button type="button" class="close" aria-label="Close">&times;</button>\
-<h2 id="macAskTitle">Questions? Ask Greg</h2><p class="sub">Tell us a little about you and what you would like to know. We reply by email.</p>\
+<h2 id="macAskTitle">Questions? Ask us</h2><p class="sub">Tell us a little about you and what you would like to know. We reply by email.</p>\
+<div id="macAskDone" hidden></div>\
 <form id="macAskForm" novalidate>\
 <label for="macAskName">Your name</label><input id="macAskName" type="text" autocomplete="given-name" maxlength="80" required>\
 <label for="macAskEmail">Email</label><input id="macAskEmail" type="email" autocomplete="email" maxlength="160" required>\
-<label for="macAskPhone">Phone (optional)</label><input id="macAskPhone" type="tel" autocomplete="tel" maxlength="25">\
+<label for="macAskPhone">Mobile phone (optional)</label><input id="macAskPhone" type="tel" autocomplete="tel" maxlength="25">\
+<fieldset><legend>Can we text you?</legend><div class="pills"><label><input type="radio" name="macAskText" value="yes"> Yes</label><label><input type="radio" name="macAskText" value="no"> No</label></div></fieldset>\
 <fieldset><legend>Gender</legend><div class="pills"><label><input type="radio" name="macAskGender" value="male"> Male</label><label><input type="radio" name="macAskGender" value="female"> Female</label></div></fieldset>\
 <label for="macAskAge">Age</label><select id="macAskAge"><option value="">Choose</option><option>20s</option><option>30s</option><option>40s</option><option>50s</option><option>60s</option></select>\
 <fieldset><legend>Live or work in or near Mansfield?</legend><div class="pills"><label><input type="radio" name="macAskLocal" value="yes"> Yes</label><label><input type="radio" name="macAskLocal" value="no"> No</label></div></fieldset>\
@@ -58,39 +78,103 @@
   var $ = function (id) { return document.getElementById(id); };
   var last = null;
   function pick(name) { var el = ov.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
-  function open() { last = document.activeElement; ov.classList.add('on'); setTimeout(function () { $('macAskName').focus(); }, 30); }
+  function open() { last = document.activeElement; showForm(); ov.classList.add('on'); setTimeout(function () { $('macAskName').focus(); }, 30); }
+  var redirectTimer = null;
+  function showForm() { clearInterval(redirectTimer); $('macAskDone').hidden = true; $('macAskForm').hidden = false; ov.querySelector('.sub').hidden = false; }
+  // Replaces the form with a clear "sent" screen, then forwards to the enroll page (first month free).
+  var ENROLL = '/join?utm_source=website_question&utm_campaign=ask-form&welcome=ask';
+  function showDone(name, email) {
+    var done = $('macAskDone'), first = String(name || '').trim().split(/\s+/)[0] || 'there', secs = 8;
+    try { sessionStorage.setItem('mac_ask_name', String(name || '')); sessionStorage.setItem('mac_ask_email', String(email || '')); } catch (x) {}
+    $('macAskForm').hidden = true; ov.querySelector('.sub').hidden = true;
+    done.innerHTML = '<div style="text-align:center"><div style="width:52px;height:52px;margin:6px auto 10px;border-radius:50%;background:#D9A441;color:#08080A;font:700 30px/52px Oswald,Arial,sans-serif">&#10003;</div>\
+<h2 style="margin:0 0 6px">Message sent</h2><p style="margin:0 0 4px;font-size:14px;color:#F4F4F6">Thanks, <span id="macDoneName"></span>. Greg will reply to <strong id="macDoneEmail"></strong>.</p>\
+<p style="margin:0 0 14px;font-size:13px;color:#9A9AA3">Check your spam folder if you do not see it. It often lands there.</p></div>\
+<div style="border:1px solid rgba(217,164,65,.5);background:rgba(217,164,65,.08);padding:14px;text-align:center"><div style="font:700 11px Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#D9A441">Try it free</div>\
+<p style="margin:6px 0 12px;font-size:14px;color:#F4F4F6"><strong>Your first month is free</strong> while the founding spots last. No code needed.</p>\
+<a class="mac-ask-btn" id="macDoneGo" href="' + ENROLL + '" style="display:block;text-decoration:none;box-sizing:border-box">Enroll: first month free</a>\
+<p style="margin:10px 0 0;font-size:12px;color:#9A9AA3" id="macDoneTimer"></p><button type="button" id="macDoneStay" style="background:none;border:0;color:#D9A441;text-decoration:underline;font:600 12px Inter,Arial,sans-serif;cursor:pointer;margin-top:4px">Stay on this page</button></div>';
+    $('macDoneName').textContent = first; $('macDoneEmail').textContent = email;
+    done.hidden = false;
+    var t = $('macDoneTimer'); t.textContent = 'Taking you there in ' + secs + '...';
+    redirectTimer = setInterval(function () { secs--; if (secs <= 0) { clearInterval(redirectTimer); location.href = ENROLL; } else t.textContent = 'Taking you there in ' + secs + '...'; }, 1000);
+    $('macDoneStay').addEventListener('click', function () { clearInterval(redirectTimer); t.textContent = ''; this.hidden = true; });
+  }
   function close() { ov.classList.remove('on'); if (last && last.focus) last.focus(); }
   fab.addEventListener('click', open);
   ov.querySelector('.close').addEventListener('click', close);
   ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('on')) close(); });
-  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-mac-ask]'); if (t) { e.preventDefault(); open(); } });
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-mac-ask]'); if (t) { e.preventDefault(); if (typeof openChat === 'function') openChat(); else open(); } });
 
   $('macAskForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var note = $('macAskNote'), go = $('macAskGo');
     var say = function (t, ok) { note.textContent = t; note.style.color = ok ? '#D9A441' : '#fca5a5'; };
-    var body = { name: $('macAskName').value, email: $('macAskEmail').value, phone: $('macAskPhone').value, gender: pick('macAskGender'), age: $('macAskAge').value,
+    var body = { name: $('macAskName').value, email: $('macAskEmail').value, phone: $('macAskPhone').value, textOk: pick('macAskText'), gender: pick('macAskGender'), age: $('macAskAge').value,
       local: pick('macAskLocal'), athlete: pick('macAskAthlete'), message: $('macAskMsg').value, website: $('macAskHp').value, page: page };
     if (!body.name.trim()) { say('Add your name.', false); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(body.email.trim())) { say('Enter a valid email so we can reply.', false); return; }
     if (!body.message.trim()) { say('Tell us what you would like to know.', false); return; }
+    if (body.textOk === 'yes' && body.phone.replace(/\D/g, '').length < 10) { say('Add your mobile number so we can text you, or choose No.', false); return; }
     go.disabled = true; go.textContent = 'Sending...';
     fetch('/api/account?action=contact-inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (r) {
         go.disabled = false; go.textContent = 'Send';
-        if (r.ok) { say('Thanks. Greg will reply by email. Check your spam folder if you do not see it, since it often lands there.', true); $('macAskForm').reset(); try { if (typeof gtag === 'function') gtag('event', 'contact_inquiry', { page: page }); } catch (x) {} }
+        if (r.ok) { say('', true); showDone(body.name, body.email.trim()); $('macAskForm').reset(); try { if (typeof gtag === 'function') gtag('event', 'contact_inquiry', { page: page }); } catch (x) {} }
         else say(r.j.message || 'Could not send. Try again.', false);
       })
       .catch(function () { go.disabled = false; go.textContent = 'Send'; say('Could not send. Try again.', false); });
   });
 
+  // ---- FAQ chatbot: answers from the club FAQ through /api/account?action=chat; "Email Greg instead" opens the form above ----
+  var chat = document.createElement('div'); chat.className = 'mac-chat'; chat.setAttribute('role', 'dialog'); chat.setAttribute('aria-label', 'Ask about the club');
+  chat.innerHTML = '<header><b>Ask about the club</b><button type="button" class="x" aria-label="Close chat">&times;</button></header>\
+<div class="log" id="macChatLog" aria-live="polite"></div>\
+<form id="macChatForm" autocomplete="off"><input id="macChatIn" maxlength="1000" placeholder="Type your question" aria-label="Your question"><button type="submit" id="macChatGo">Send</button></form>\
+<footer><span>Automated answers from our FAQ.</span><button type="button" id="macChatMail">Email Greg instead</button></footer>';
+  document.body.appendChild(chat);
+  var log = chat.querySelector('#macChatLog'), history = [], busy = false, started = false;
+  function bubble(text, who) { var d = document.createElement('div'); d.className = 'b ' + who; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  function startChat() {
+    if (started) return; started = true;
+    bubble('Ask me how the club works: who it is for, what it costs, where we play, and how games get scheduled. For anything else, email Greg.', 'bot');
+    var chips = document.createElement('div'); chips.className = 'chips';
+    ['How does it work?', 'What does it cost?', 'Where do you play?', 'Who can join?'].forEach(function (q) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = function () { chips.remove(); send(q); }; chips.appendChild(b);
+    });
+    log.appendChild(chips);
+  }
+  function openChat() { last = document.activeElement; chat.classList.add('on'); startChat(); setTimeout(function () { chat.querySelector('#macChatIn').focus(); }, 30); try { if (typeof gtag === 'function') gtag('event', 'chat_open', { page: page }); } catch (x) {} }
+  function closeChat() { chat.classList.remove('on'); if (last && last.focus) last.focus(); }
+  function send(text) {
+    text = String(text || '').trim(); if (!text || busy) return;
+    if (text.length > 1000) { bubble('Keep it under 1000 characters, or use "Email Greg instead".', 'bot'); return; }
+    busy = true; chat.querySelector('#macChatGo').disabled = true;
+    bubble(text, 'me'); history.push({ role: 'user', content: text });
+    var wait = bubble('...', 'bot');
+    fetch('/api/account?action=chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-10) }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (r) {
+        var t = r.ok && r.j.reply ? r.j.reply : (r.j.message || 'I could not answer that just now. Please use "Email Greg instead".');
+        wait.textContent = t; if (r.ok) history.push({ role: 'assistant', content: t }); else history.pop();
+      })
+      .catch(function () { wait.textContent = 'I could not answer that just now. Please use "Email Greg instead".'; history.pop(); })
+      .then(function () { busy = false; chat.querySelector('#macChatGo').disabled = false; log.scrollTop = log.scrollHeight; });
+  }
+  chat.querySelector('#macChatForm').addEventListener('submit', function (e) { e.preventDefault(); var i = chat.querySelector('#macChatIn'); var v = i.value; i.value = ''; send(v); });
+  chat.querySelector('.x').addEventListener('click', closeChat);
+  chat.querySelector('#macChatMail').addEventListener('click', function () { chat.classList.remove('on'); open(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && chat.classList.contains('on')) closeChat(); });
+  fab.removeEventListener('click', open);
+  fab.addEventListener('click', function () { if (chat.classList.contains('on')) closeChat(); else openChat(); });
+
   // Mobile: a block just above the footer (the floating button is desktop only), plus a link inside the footer.
   var footer = document.querySelector('footer');
   if (footer && footer.parentNode) {
     var blk = document.createElement('section'); blk.className = 'mac-ask-block';
-    blk.innerHTML = '<h3>Questions?</h3><p>Ask Greg anything about how the club works. He replies by email.</p><button type="button" class="mac-ask-btn" data-mac-ask>Get more info</button>';
+    blk.innerHTML = '<h3>Questions?</h3><p>Ask about how the club works, or email Greg and he replies.</p><button type="button" class="mac-ask-btn" data-mac-ask>Ask a question</button>';
     footer.parentNode.insertBefore(blk, footer);
   }
 })();

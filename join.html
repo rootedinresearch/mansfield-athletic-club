@@ -839,6 +839,14 @@ fbq('init','1146083675004600');fbq('track','PageView');
         })();
         document.addEventListener('DOMContentLoaded', function () {
             const b = document.getElementById('refBanner');
+            if (b && !refCode && urlParams.get('welcome') === 'ask') { b.textContent = 'Thanks for your question. Your first month is free while the founding spots last. No code needed: it is applied automatically at checkout.'; b.hidden = false; }
+            try {
+                const fn = document.getElementById('fullName'), em = document.getElementById('emailAddress');
+                if (urlParams.get('welcome') === 'ask') {
+                    if (fn && !fn.value) fn.value = sessionStorage.getItem('mac_ask_name') || '';
+                    if (em && !em.value) em.value = sessionStorage.getItem('mac_ask_email') || '';
+                }
+            } catch (e) {}
             if (b && refCode) { b.textContent = 'A member invited you. Code ' + refCode + ' will be applied at checkout: you get a free 1-month trial of membership.'; b.hidden = false; }
         });
         if (utmCampaign) { try { sessionStorage.setItem('mac_utm_campaign', utmCampaign); } catch (e) {} }
