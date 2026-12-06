@@ -96,6 +96,9 @@
     <p class="sub">Members only. Please don't share times or locations outside the club.</p>
     <div id="events"></div>
     <div id="eventsMsg" class="msg" role="status" aria-live="polite"></div>
+    <h2 id="pastHead" hidden style="margin-top:22px">Past games</h2>
+    <p class="sub" id="pastSub" hidden>Games you joined or hosted. Rate them, and ask to run a good one again.</p>
+    <div id="pastGames"></div>
   </div>
 
   <div class="card" id="billingCard" data-tab="account">
@@ -158,6 +161,9 @@
       <label for="subSpots">How many subs do you want on the sideline?</label>
       <div class="stepper" data-step="subSpots"><button type="button" class="ghost" aria-label="Fewer sub spots">&minus;</button><input id="subSpots" type="number" inputmode="numeric" min="1" max="20" placeholder="None"><button type="button" class="ghost" aria-label="More sub spots">+</button></div>
       <p class="hint" id="subHint">Alternates who step in if someone does not show.</p>
+      <label for="repeat">Repeat</label>
+      <select id="repeat"><option value="1">Just this once</option><option value="4">Every week for 4 weeks</option><option value="8">Every week for 8 weeks</option><option value="12">Every week for 12 weeks</option></select>
+      <p class="hint">Same day and time each week. Members hear about the first game; the rest show up in their digests.</p>
       <label for="notes">Notes (optional)</label><textarea id="notes" maxlength="500" placeholder="e.g. Wear a red shirt so we can find you."></textarea>
       <button class="full" type="submit">Schedule pickup</button>
       <div id="createMsg" class="msg" role="status" aria-live="polite"></div>
@@ -464,7 +470,7 @@
   let state = null, hashHandled = false;
   function refreshEvents() {
     const box = $('events'); box.textContent = '';
-    renderSchedule();
+    renderSchedule(); renderPast();
     const mine = $('mine'); mine.textContent = '';
     const list = state.mine || [];
     const nowMs = Date.now();
@@ -491,6 +497,8 @@
       el('strong', { text: m.status === 'rejected' ? 'Why it was not approved' : 'Note from the club' }), el('div', { text: m.owner_comment })]));
     const row = el('div', { class: 'row' });
     const isPast = new Date(m.starts_at).getTime() < Date.now();
+    if (isPast && m.status === 'approved') kids.push(el('div', { class: 'count', text: resultsLine(m.attended, m.going, m.avg_stars, m.rating_count, m.again_count) }));
+    if (m.status === 'approved' || isPast) row.appendChild(el('button', { type: 'button', class: 'ghost', text: 'Duplicate', onclick: () => duplicate(m) }));
     if (m.status === 'rejected') row.appendChild(el('button', { type: 'button', text: 'Edit & resubmit', onclick: () => resubmit(m) }));
     if (m.status === 'approved') {
       const panel = el('div', { class: 'rosterpanel', hidden: '' });
@@ -539,6 +547,51 @@
       grid.appendChild(lab);
     });
     refreshSummary(); panel.append(summary, grid);
+  }
+
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  function resultsLine(attended, going, avg, count, again) {
+    const bits = [attended > 0 ? attended + ' checked in' : going + ' signed up'];
+    bits.push(count ? avg.toFixed(1) + ' stars from ' + plural(count, 'rating') : 'No ratings yet');
+    if (again) bits.push(plural(again, 'person') + ' want' + (again === 1 ? 's' : '') + ' to do this again');
+    return bits.join(' · ');
+  }
+  // Copies a game into the form so the Captain only has to pick a new date (and optionally a weekly repeat).
+  function duplicate(m) {
+    $('sport').value = m.sport; $('locName').value = m.location_name; $('notes').value = m.notes || '';
+    $('spots').value = m.capacity || ''; $('subSpots').value = m.sub_spots || '';
+    if (map) setPin(L.latLng(m.lat, m.lng), null, 16);
+    say('createMsg', 'Copied. Pick the new date and time, and choose a weekly repeat if you want one, then schedule it.', true);
+    $('eventForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // Past games for everyone: rate what you joined and ask to do it again. Hosts see how it landed.
+  function renderPast() {
+    const box = $('pastGames'); box.textContent = '';
+    const list = state.past || [];
+    $('pastHead').hidden = $('pastSub').hidden = !list.length;
+    list.forEach(p => {
+      const card = el('div', { class: 'event' }, [el('div', { class: 'sport', text: p.sport }), el('div', { class: 'when', text: fmt(p.starts_at) }), el('div', { class: 'where', text: p.location_name })]);
+      if (p.hosted) {
+        card.appendChild(el('div', { class: 'count', text: resultsLine(p.attended, p.going, p.avgStars, p.ratingCount, p.againCount) }));
+        card.appendChild(el('div', { class: 'row' }, [el('button', { type: 'button', class: 'ghost', text: 'Run it again', onclick: () => { duplicate(p); showTab('captain'); } })]));
+      } else {
+        const note = el('div', { class: 'count', text: p.myStars ? 'You rated this ' + p.myStars + ' of 5.' : 'How was it?' });
+        const stars = el('div', { class: 'row', role: 'group', 'aria-label': 'Rate this game' });
+        const paint = () => [...stars.children].forEach((b, i) => { b.textContent = i < (p.myStars || 0) ? '\u2605' : '\u2606'; b.setAttribute('aria-pressed', String(i + 1 === p.myStars)); });
+        for (let n = 1; n <= 5; n++) stars.appendChild(el('button', { type: 'button', class: 'ghost', 'aria-label': n + (n === 1 ? ' star' : ' stars'), style: 'font-size:22px;padding:6px 10px', onclick: async () => {
+          const r = await api('/api/events?action=rate', { id: p.id, stars: n });
+          if (r.ok) { p.myStars = n; note.textContent = 'You rated this ' + n + ' of 5.'; paint(); } else note.textContent = r.body.message || 'Could not save your rating.';
+        } }));
+        paint();
+        const again = el('button', { type: 'button', class: 'ghost', onclick: async () => {
+          const want = !p.myAgain; const r = await api('/api/events?action=rate', { id: p.id, again: want });
+          if (r.ok) { p.myAgain = want; again.textContent = want ? 'You asked to do this again' : 'Do this again'; again.setAttribute('aria-pressed', String(want)); }
+        } });
+        again.textContent = p.myAgain ? 'You asked to do this again' : 'Do this again'; again.setAttribute('aria-pressed', String(Boolean(p.myAgain)));
+        card.append(note, stars, el('div', { class: 'row' }, [again]));
+      }
+      box.appendChild(card);
+    });
   }
 
   function resubmit(m) {
@@ -980,10 +1033,10 @@
     const when = cal.value();
     if (!when) return say('createMsg', 'Pick a date and a start time.');
     const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
-    const r = await api('/api/events?action=create', { sport: $('sport').value, startsAt: when.toISOString(), startNow: cal.isNow(), locationName: $('locName').value, lat: pin.lat, lng: pin.lng, notes: $('notes').value, capacity: $('spots').value, subSpots: $('subSpots').value });
+    const r = await api('/api/events?action=create', { sport: $('sport').value, startsAt: when.toISOString(), startNow: cal.isNow(), repeatWeeks: Number($('repeat').value) || 1, locationName: $('locName').value, lat: pin.lat, lng: pin.lng, notes: $('notes').value, capacity: $('spots').value, subSpots: $('subSpots').value });
     b.disabled = false;
     if (r.ok) {
-      say('createMsg', r.body.eventStatus === 'approved' ? 'Posted! Members are being notified.' : 'Submitted for review. Members are notified once it\'s approved.', true);
+      say('createMsg', r.body.eventStatus === 'approved' ? (r.body.posted > 1 ? 'Posted ' + r.body.posted + ' weekly games' + (r.body.posted < r.body.requested ? ' (stopped there: a limit was reached)' : '') + '. Members are being notified about the first one.' : 'Posted! Members are being notified.') : 'Submitted for review. Members are notified once it\'s approved.', true);
       e.target.reset(); cal.reset(); $('pinNote').textContent = 'No pin yet.'; pin = null; if (marker) { marker.remove(); marker = null; }
       loadPortal();
     } else say('createMsg', r.body.message || 'Could not schedule.');

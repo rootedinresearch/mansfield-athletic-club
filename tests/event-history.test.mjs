@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { weeklyStart, presentPast } from '../lib/events-core.mjs';
+import { rateEvent } from '../lib/events-store.mjs';
+
+const clock = d => new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: 'numeric', hour12: false }).format(d);
+
+test('weekly repeat keeps 2:30 PM Chicago across the daylight-saving change', () => {
+  const sun = new Date('2027-03-07T20:30:00Z'); // 2:30 PM CST
+  for (let w = 1; w <= 12; w++) assert.equal(clock(weeklyStart(sun, w)), '14:30');
+  assert.equal(weeklyStart(sun, 1).getTime() - sun.getTime(), 7 * 86400000 - 3600000);
+});
+
+test('only the host sees how a past game was rated', () => {
+  const row = { id: 1, sport: 'ultimate frisbee', starts_at: 'x', location_name: 'p', going: 4, attended: 3, my_stars: 5, my_again: true, avg_stars: 4.5, rating_count: 2, again_count: 2 };
+  const member = presentPast({ ...row, hosted: false });
+  assert.equal(member.myStars, 5);
+  assert.equal('avgStars' in member, false);
+  assert.equal('againCount' in member, false);
+  const host = presentPast({ ...row, hosted: true });
+  assert.equal(host.avgStars, 4.5);
+  assert.equal(host.againCount, 2);
+});
+
+test('rating is refused unless the member RSVPd to a finished game', async () => {
+  const calls = [];
+  const none = async (s, ...v) => { calls.push(s.join('?')); return []; };
+  assert.equal(await rateEvent(none, 7, 1, 9, { stars: 5 }), false);
+  assert.equal(calls.length, 1);
+  const yes = async (s) => { calls.push(s.join('?')); return [{}]; };
+  assert.equal(await rateEvent(yes, 7, 1, 9, { stars: 4, again: true }), true);
+});
+
+test('portal wires past games, rating, duplicate and weekly repeat', () => {
+  const h = readFileSync(new URL('../portal.html', import.meta.url), 'utf8');
+  for (const needle of ['id="pastGames"', 'function renderPast', 'action=rate', 'function duplicate', 'id="repeat"', 'repeatWeeks']) assert.ok(h.includes(needle), needle);
+});
