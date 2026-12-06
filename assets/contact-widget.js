@@ -1,5 +1,5 @@
 /* "Ask us a question" widget. Desktop: floating button bottom-right. Mobile: a block above the footer plus a footer link.
-   Posts to /api/account?action=contact-inquiry, which emails the club inbox. Plain CSS, no dependencies. */
+   Posts to /api/account?action=contact-inquiry, which emails the club inbox. The chat panel (action=chat) answers from the FAQ. Plain CSS, no dependencies. */
 (function () {
   if (window.__macContact) return; window.__macContact = true;
   var css = '\
@@ -29,6 +29,24 @@
 .mac-ask-card .go{margin-top:16px}\
 .mac-ask-card .close{float:right;background:none;border:0;color:#9A9AA3;font-size:26px;line-height:1;cursor:pointer}\
 .mac-ask-card .msg{margin:12px 0 0;min-height:1.2em;font-size:14px}\
+.mac-chat{position:fixed;right:20px;bottom:84px;z-index:100;width:380px;max-width:calc(100vw - 24px);height:520px;max-height:calc(100vh - 110px);display:none;flex-direction:column;background:#111114;color:#F4F4F6;border:1px solid rgba(217,164,65,.5);border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.55);font-family:Inter,Arial,sans-serif}\
+.mac-chat.on{display:flex}\
+@media(max-width:767px){.mac-chat{inset:0;right:0;bottom:0;width:auto;max-width:none;height:auto;max-height:none;border-radius:0}}\
+.mac-chat header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid #2a2a32}\
+.mac-chat header b{font:700 17px/1 Oswald,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}\
+.mac-chat header button{background:none;border:0;color:#9A9AA3;font-size:26px;line-height:1;cursor:pointer}\
+.mac-chat .log{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}\
+.mac-chat .b{max-width:88%;padding:9px 12px;border-radius:2px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}\
+.mac-chat .b.bot{align-self:flex-start;background:#1c1c22;border:1px solid #2a2a32}\
+.mac-chat .b.me{align-self:flex-end;background:#D9A441;color:#08080A}\
+.mac-chat .chips{display:flex;flex-wrap:wrap;gap:6px}\
+.mac-chat .chips button{background:#08080A;color:#D9A441;border:1px solid rgba(217,164,65,.5);border-radius:999px;padding:7px 11px;font:600 12px Inter,Arial,sans-serif;cursor:pointer}\
+.mac-chat form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a32}\
+.mac-chat form input{flex:1;min-width:0;background:#08080A;color:#F4F4F6;border:1px solid #3a3a44;border-radius:2px;padding:11px 12px;font:15px Inter,Arial,sans-serif}\
+.mac-chat form button{background:#D9A441;color:#08080A;border:0;border-radius:2px;padding:0 16px;font:700 12px Oswald,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}\
+.mac-chat form button:disabled{opacity:.5}\
+.mac-chat footer{display:flex;justify-content:space-between;gap:8px;padding:0 14px 10px;font-size:11px;color:#9A9AA3}\
+.mac-chat footer a,.mac-chat footer button{background:none;border:0;padding:0;color:#D9A441;font:600 12px Inter,Arial,sans-serif;text-decoration:underline;cursor:pointer}\
 .mac-ask-hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -64,7 +82,7 @@
   ov.querySelector('.close').addEventListener('click', close);
   ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('on')) close(); });
-  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-mac-ask]'); if (t) { e.preventDefault(); open(); } });
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-mac-ask]'); if (t) { e.preventDefault(); if (typeof openChat === 'function') openChat(); else open(); } });
 
   $('macAskForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -86,11 +104,53 @@
       .catch(function () { go.disabled = false; go.textContent = 'Send'; say('Could not send. Try again.', false); });
   });
 
+  // ---- FAQ chatbot: answers from the club FAQ through /api/account?action=chat; "Email Greg instead" opens the form above ----
+  var chat = document.createElement('div'); chat.className = 'mac-chat'; chat.setAttribute('role', 'dialog'); chat.setAttribute('aria-label', 'Ask about the club');
+  chat.innerHTML = '<header><b>Ask about the club</b><button type="button" class="x" aria-label="Close chat">&times;</button></header>\
+<div class="log" id="macChatLog" aria-live="polite"></div>\
+<form id="macChatForm" autocomplete="off"><input id="macChatIn" maxlength="1000" placeholder="Type your question" aria-label="Your question"><button type="submit" id="macChatGo">Send</button></form>\
+<footer><span>Automated answers from our FAQ.</span><button type="button" id="macChatMail">Email Greg instead</button></footer>';
+  document.body.appendChild(chat);
+  var log = chat.querySelector('#macChatLog'), history = [], busy = false, started = false;
+  function bubble(text, who) { var d = document.createElement('div'); d.className = 'b ' + who; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  function startChat() {
+    if (started) return; started = true;
+    bubble('Ask me how the club works: who it is for, what it costs, where we play, and how games get scheduled. For anything else, email Greg.', 'bot');
+    var chips = document.createElement('div'); chips.className = 'chips';
+    ['How does it work?', 'What does it cost?', 'Where do you play?', 'Who can join?'].forEach(function (q) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = function () { chips.remove(); send(q); }; chips.appendChild(b);
+    });
+    log.appendChild(chips);
+  }
+  function openChat() { last = document.activeElement; chat.classList.add('on'); startChat(); setTimeout(function () { chat.querySelector('#macChatIn').focus(); }, 30); try { if (typeof gtag === 'function') gtag('event', 'chat_open', { page: page }); } catch (x) {} }
+  function closeChat() { chat.classList.remove('on'); if (last && last.focus) last.focus(); }
+  function send(text) {
+    text = String(text || '').trim(); if (!text || busy) return;
+    if (text.length > 1000) { bubble('Keep it under 1000 characters, or use "Email Greg instead".', 'bot'); return; }
+    busy = true; chat.querySelector('#macChatGo').disabled = true;
+    bubble(text, 'me'); history.push({ role: 'user', content: text });
+    var wait = bubble('...', 'bot');
+    fetch('/api/account?action=chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-10) }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (r) {
+        var t = r.ok && r.j.reply ? r.j.reply : (r.j.message || 'I could not answer that just now. Please use "Email Greg instead".');
+        wait.textContent = t; if (r.ok) history.push({ role: 'assistant', content: t }); else history.pop();
+      })
+      .catch(function () { wait.textContent = 'I could not answer that just now. Please use "Email Greg instead".'; history.pop(); })
+      .then(function () { busy = false; chat.querySelector('#macChatGo').disabled = false; log.scrollTop = log.scrollHeight; });
+  }
+  chat.querySelector('#macChatForm').addEventListener('submit', function (e) { e.preventDefault(); var i = chat.querySelector('#macChatIn'); var v = i.value; i.value = ''; send(v); });
+  chat.querySelector('.x').addEventListener('click', closeChat);
+  chat.querySelector('#macChatMail').addEventListener('click', function () { chat.classList.remove('on'); open(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && chat.classList.contains('on')) closeChat(); });
+  fab.removeEventListener('click', open);
+  fab.addEventListener('click', function () { if (chat.classList.contains('on')) closeChat(); else openChat(); });
+
   // Mobile: a block just above the footer (the floating button is desktop only), plus a link inside the footer.
   var footer = document.querySelector('footer');
   if (footer && footer.parentNode) {
     var blk = document.createElement('section'); blk.className = 'mac-ask-block';
-    blk.innerHTML = '<h3>Questions?</h3><p>Ask Greg anything about how the club works. He replies by email.</p><button type="button" class="mac-ask-btn" data-mac-ask>Get more info</button>';
+    blk.innerHTML = '<h3>Questions?</h3><p>Ask about how the club works, or email Greg and he replies.</p><button type="button" class="mac-ask-btn" data-mac-ask>Ask a question</button>';
     footer.parentNode.insertBefore(blk, footer);
   }
 })();
