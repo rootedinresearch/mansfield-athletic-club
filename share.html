@@ -51,7 +51,7 @@
         var ok = /^MAC-[A-Z2-9]{6}$/.test(code);
         if (!ok) { document.getElementById('noCode').hidden = false; return; }
         var link = location.origin + '/join?ref=' + encodeURIComponent(code) + '&utm_source=referral';
-        var post = 'I just joined Mansfield Athletic Club in Mansfield, TX: competitive pickup and fitness for former athletes, ages 30 to 49. Weekend afternoon games, 75 minutes, no beginners. I have 10 free 1-month trials to give to friends. Use my code ' + code + ' and yours is on me: ' + link;
+        var post = 'I just joined Mansfield Athletic Club in Mansfield, TX: competitive pickup and fitness for former athletes, ages 30 to 49. Weekend afternoon games, 75 minutes, no beginners. I have 10 free 1-month trials to give to friends. Use my code ' + code + ' and yours is on me: ' + link;
         var $ = function (id) { return document.getElementById(id); };
         $('codeText').textContent = code; $('msg').value = post; $('sharer').hidden = false;
         function say(t) { $('status').textContent = t; }

@@ -722,7 +722,7 @@
     if (!r.ok) { $('inviteSub').textContent = 'Could not load your invite code. Try again in a minute.'; return; }
     const d = r.body, origin = d.origin || location.origin, dollars = (d.rewardCents / 100).toFixed(2);
     const link = d.code ? origin + '/join?ref=' + encodeURIComponent(d.code) + '&utm_source=referral' : '';
-    const post = 'I have a promo code for 10 friends to use to get 1 month free at Mansfield Athletic Club, competitive pickup for former athletes in Mansfield, TX. Use my code ' + d.code + ': ' + link;
+    const post = 'I have a promo code for 10 friends to use to get 1 month free at Mansfield Athletic Club, competitive pickup for former athletes in Mansfield, TX. Use my code ' + d.code + ': ' + link;
     $('inviteSub').textContent = 'You have ' + d.perMember + ' free 1-month trials to share with friends and build the roster. One code, up to ' + d.perMember + ' friends. When ' + d.perMember + ' friends have joined and paid, you get 3 months free ($' + dollars + ' credit on your account).';
     $('inviteFill').style.width = Math.round(100 * d.redeemed / d.perMember) + '%';
     const rw = d.reward;
