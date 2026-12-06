@@ -5,189 +5,428 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/portal.css">
-<style>.arow{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--edge)}.arow .who{flex:1 1 260px;min-width:0}.arow .who strong{white-space:nowrap}.arow .who strong+span{white-space:nowrap}.arow>button{flex:0 0 auto}@media(max-width:820px){.arow .who{flex-basis:calc(100% - 60px)}.arow>button{margin-left:0}}.arow .who small{display:block;color:var(--ash);font-size:12px;overflow:hidden;text-overflow:ellipsis}.arow button{padding:8px 12px;font-size:12px}.lead{padding:12px 0;border-top:1px solid var(--edge)}.sentlist{margin-top:10px}.sentmail{border:1px solid var(--edge);padding:10px;margin-top:8px}.sentmail small{display:block;color:var(--ash);font-size:12px}.sentmail pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:8px 0 0}.smsyes{color:var(--gold)!important}</style></head><body>
-<header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" id="out" href="#" hidden>Log out</a></header>
-<main><div class="wrap">
-<div id="tabs" hidden style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="full" id="tabMembers">Members</button><button type="button" class="full ghost" id="tabLeads">Leads</button><button type="button" class="full ghost" id="tabWait">Waitlist</button><button type="button" class="full ghost" id="tabRef">Referrals</button><button type="button" class="full ghost" id="tabEvents">Events</button><button type="button" class="full ghost" id="tabEmails">Emails</button></div>
-<div class="card" id="signin" hidden>
+<style>
+body.adm{display:block}
+.adm header{position:sticky;top:0;z-index:30;background:var(--void)}
+.adm header .who2{display:flex;gap:16px;align-items:center}
+.adm button{padding:9px 14px;font-size:13px;letter-spacing:.06em;text-transform:none;font-family:Inter,Helvetica,Arial,sans-serif;font-weight:600;background:transparent;color:var(--bone);border:1px solid var(--edge)}
+.adm button:hover{border-color:var(--gold)}
+.adm button.pri{background:var(--gold);color:var(--void);border-color:var(--gold)}
+.adm button.danger{color:var(--errc);border-color:var(--edge)}
+.adm button.sm{padding:6px 10px;font-size:12px}
+.adm input,.adm select,.adm textarea{font-size:14px;padding:10px 12px}
+.adm label{margin:12px 0 5px}
+.shell{display:flex;min-height:calc(100vh - 62px)}
+.side{width:196px;flex:none;border-right:1px solid var(--edge);padding:14px 10px;position:sticky;top:62px;align-self:flex-start;height:calc(100vh - 62px)}
+.side a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;color:var(--ash);text-decoration:none;font-size:14px;font-weight:600;border-left:3px solid transparent}
+.side a:hover{color:var(--bone)}
+.side a.on{color:var(--bone);background:var(--card);border-left-color:var(--gold)}
+.side a em{font-style:normal;font-size:11px;color:var(--ash);font-weight:400}
+.content{flex:1;min-width:0;padding:22px 26px 60px;max-width:1120px}
+.content h1{font-size:26px;margin-bottom:4px}
+.content .lede{color:var(--ash);font-size:14px;margin:0 0 18px;line-height:1.5}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--card);border:1px solid var(--edge);padding:14px;cursor:pointer;text-align:left}
+.tile b{display:block;font-family:Oswald,'Arial Narrow',sans-serif;font-size:32px;line-height:1.1;color:var(--bone)}
+.tile span{color:var(--ash);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.panel{background:var(--card);border:1px solid var(--edge);padding:16px;margin-bottom:16px}
+.panel h2{font-size:16px;margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:900px){.two,.cols{grid-template-columns:1fr}}
+.fun{margin:8px 0}.fun .bar{height:10px;background:var(--edge)}.fun .bar i{display:block;height:10px;background:var(--gold)}.fun small{display:flex;justify-content:space-between;color:var(--ash);font-size:13px;margin-bottom:4px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input{flex:1 1 240px;max-width:380px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{border-radius:0}
+.filters button.on{background:var(--gold);color:var(--void);border-color:var(--gold)}
+.filters button em{font-style:normal;opacity:.7;margin-left:4px;font-weight:400}
+.plist{border:1px solid var(--edge);background:var(--card)}
+.prow{display:grid;grid-template-columns:40px minmax(0,1.5fr) 96px minmax(0,1.2fr) 74px;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid var(--edge);cursor:pointer}
+.prow:first-child{border-top:0}
+.prow:hover,.prow:focus-visible{background:var(--note)}
+.prow.head{cursor:default;color:var(--ash);font-size:11px;text-transform:uppercase;letter-spacing:.12em;background:var(--void)}
+.prow.head:hover{background:var(--void)}
+.prow .nm{min-width:0}.prow .nm strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.prow .nm small{display:block;color:var(--ash);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .sig{color:var(--ash);font-size:12px;line-height:1.4}.prow .dt{color:var(--ash);font-size:12px;text-align:right}
+@media(max-width:820px){.prow{grid-template-columns:40px minmax(0,1fr) 84px}.prow .sig,.prow .dt{display:none}.prow.head .sig,.prow.head .dt{display:none}}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 8px;border:1px solid var(--edge);color:var(--ash);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.pill.lead{border-color:var(--blue);color:var(--blue)}.pill.member{border-color:var(--gold);color:var(--gold)}.pill.captain{background:var(--gold);border-color:var(--gold);color:var(--void)}.pill.admin{border-color:var(--bone);color:var(--bone)}.pill.waitlist{color:var(--ash)}
+.more{display:block;width:100%;margin-top:10px}
+.empty{padding:26px;text-align:center;color:var(--ash);font-size:14px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:39}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);background:var(--card);border-left:1px solid var(--edge);z-index:40;overflow:auto;padding:20px;transform:translateX(100%);transition:transform .16s ease;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.dhead{display:flex;gap:14px;align-items:center;margin-bottom:14px}.dhead h2{margin:0;font-size:22px}.dhead small{color:var(--ash);word-break:break-all}
+.dclose{position:absolute;top:12px;right:12px}
+.facts{margin:14px 0}.facts .kv{font-size:13px}.facts .kv span:last-child{text-align:right;word-break:break-word}
+.drawer h3{font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--ash);margin:20px 0 6px}
+.act{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--edge)}
+.act div strong{display:block;font-size:14px}.act div small{color:var(--ash);font-size:12px}
+.act button{flex:none}
+.arow{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--edge)}.arow .who{flex:1 1 260px;min-width:0}.arow .who small{display:block;color:var(--ash);font-size:12px}
+.sentmail{border:1px solid var(--edge);padding:10px;margin-top:8px}.sentmail small{display:block;color:var(--ash);font-size:12px}.sentmail pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:8px 0 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--card);border:1px solid var(--edge);padding:12px 18px;z-index:60;max-width:92vw;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.signcard{max-width:420px;margin:60px auto;padding:0 16px}
+@media(max-width:820px){.shell{display:block}.side{width:auto;height:auto;position:sticky;top:62px;z-index:25;background:var(--void);display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--edge);padding:4px 8px}.side a{white-space:nowrap;border-left:0;border-bottom:3px solid transparent;padding:10px 12px}.side a.on{border-bottom-color:var(--gold)}.content{padding:16px 14px 60px}.tiles{grid-template-columns:repeat(2,1fr)}.adm header .who2 .nav:first-child{display:none}}
+</style></head><body class="adm">
+<header><a class="brand" href="/"><i></i>MAC Admin</a><div class="who2"><a class="nav" href="/portal">Member portal</a><a class="nav" id="out" href="#" hidden>Log out</a></div></header>
+
+<div class="signcard" id="signin" hidden><div class="card">
   <h1>Owner Admin</h1>
   <p class="sub">We email a one-time login link to the club owner address. It works for 30 minutes.</p>
-  <button class="full" id="sendLink" type="button">Email me a login link</button>
+  <button class="pri" id="sendLink" type="button" style="width:100%">Email me a login link</button>
   <p class="sub" style="margin-top:14px">Admin members: <a href="/portal">log in to the member portal</a>, then tap Open admin.</p>
   <div id="msg" class="msg" role="status" aria-live="polite"></div>
-</div>
-<div class="card" id="panel" hidden>
-  <h1>Badass Badge</h1>
-  <p class="sub">After a member sends a 1-mile run under 13:00 (Strava, Apple Fitness or Garmin screenshot), find them here and award the badge. It shows on their profile photo.</p>
-  <input id="q" placeholder="Search by name or email" aria-label="Search members">
-  <div class="count" id="count" style="margin-top:8px"></div>
-  <div id="list"></div>
-  <div id="pmsg" class="msg" role="status" aria-live="polite"></div>
-</div>
-<div class="card" id="leadsPanel" hidden>
-  <h1>Leads (not paid yet)</h1>
-  <p class="sub">Everyone who filled out the join form and has not paid. Email goes out from the club AgentMail inbox with the founding offer: first 20 on the roster get a free 1-month trial.</p>
-  <input id="lq" placeholder="Search by name, email or phone" aria-label="Search leads">
-  <div class="count" id="lcount" style="margin-top:8px"></div>
-  <div id="llist"></div>
-  <div id="lmsg" class="msg" role="status" aria-live="polite"></div>
-</div>
-<div class="card" id="waitPanel" hidden>
-  <h1>Waitlist (future clubs)</h1>
-  <p class="sub">People who want a coed club, a women's club, or a men's club in a zip code we do not serve yet. Use the zip counts to decide where to open next.</p>
-  <div class="count" id="wsum"></div>
-  <input id="wq" placeholder="Search by name, email or zip" aria-label="Search waitlist" style="margin-top:8px">
-  <div class="count" id="wcount" style="margin-top:8px"></div>
-  <div id="wlist"></div>
-  <div id="wmsg" class="msg" role="status" aria-live="polite"></div>
-</div>
-<div class="card" id="emailsPanel" hidden>
-  <h1>Email templates</h1>
-  <p class="sub">Edit the emails the site sends. Tap a placeholder to drop it into the message. Changes apply to the next email sent.</p>
-  <select id="tplPick" aria-label="Choose an email"></select>
-  <div class="count" id="tplState" style="margin-top:8px"></div>
-  <label for="tplSubject" style="display:block;margin-top:12px">Subject</label>
-  <input id="tplSubject" maxlength="200">
-  <label for="tplText" style="display:block;margin-top:12px">Message</label>
-  <textarea id="tplText" rows="14" maxlength="5000" style="width:100%"></textarea>
-  <div id="tplChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
-  <div id="tplExtras" hidden style="margin-top:12px">
-    <label for="tplOptions" style="display:block" id="tplOptionsLbl">Start from one of 10 wordings</label>
-    <select id="tplOptions" aria-label="Wording options"></select>
-    <label for="tplMember" style="display:block;margin-top:12px">Fill in for a member</label>
-    <select id="tplMember" aria-label="Member"></select>
-    <button class="full ghost" id="tplMakeCodes" type="button" style="margin-top:8px">Create codes for members who do not have one</button>
+</div></div>
+
+<div class="shell" id="shell" hidden>
+<nav class="side" id="side" aria-label="Admin sections">
+  <a href="#dashboard" data-v="dashboard">Dashboard</a>
+  <a href="#people" data-v="people">People <em id="navCount"></em></a>
+  <a href="#emails" data-v="emails">Emails</a>
+  <a href="#referrals" data-v="referrals">Referrals</a>
+  <a href="#events" data-v="events">Events</a>
+  <a href="#tools" data-v="tools">Tools</a>
+</nav>
+<div class="content">
+
+<section id="v-dashboard" hidden>
+  <h1>Dashboard</h1><p class="lede">Where the club stands today. Tap any number to open that list.</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="two">
+    <div class="panel"><h2>Funnel</h2><div id="funnel"></div></div>
+    <div class="panel"><h2>Follow up now</h2><div id="todo"></div></div>
   </div>
-  <h2 style="margin-top:16px">Preview</h2>
-  <div class="sentmail"><small id="tplPrevSubject"></small><div id="tplPrevText" style="white-space:pre-wrap;word-break:break-word"></div></div>
-  <div id="tplSendRow" hidden style="margin-top:12px">
-    <button class="full" id="tplCopyRich" type="button">Copy email with clickable links</button>
-    <button class="full ghost" id="tplCopy" type="button" style="margin-top:8px">Copy as plain text</button>
-    <button class="full ghost" id="tplCopySubject" type="button" style="margin-top:8px">Copy subject</button>
-    <button class="full" id="tplSendMember" type="button" style="margin-top:8px">Email it to this member (with link button)</button>
-    <button class="full ghost" id="tplMailto" type="button" style="margin-top:8px">Open in my email app (plain text)</button>
-    <button class="full ghost" id="tplFb" type="button" style="margin-top:8px">Share on Facebook</button>
-    <button class="full ghost" id="tplIg" type="button" style="margin-top:8px">Share on Instagram</button>
-    <p class="sub" id="tplShareNote" style="margin-top:8px">Facebook opens its share window with the link, and the post text is copied so you can paste it. Instagram cannot be pre-filled by any website, so the text is copied and Instagram opens: paste it into your story, post or message.</p>
+  <div class="two">
+    <div class="panel"><h2>Members still to set up</h2><div id="setup"></div></div>
+    <div class="panel"><h2>Demand and fit</h2><div id="demand" class="count"></div></div>
   </div>
-  <button class="full" id="tplSave" type="button" style="margin-top:12px">Save</button>
-  <button class="full ghost" id="tplTest" type="button" style="margin-top:8px">Send a test to my email</button>
-  <button class="full ghost" id="tplReset" type="button" style="margin-top:8px">Reset to the original</button>
-  <div id="tplMsg" class="msg" role="status" aria-live="polite"></div>
-</div>
-<div class="card" id="eventsPanel" hidden>
-  <h1>All events</h1>
-  <p class="sub">Every game on the schedule, any status. Captains' new games also reach you by email to approve or decline.</p>
+</section>
+
+<section id="v-people" hidden>
+  <h1>People</h1><p class="lede">Everyone in one place: waitlist, leads and members. Tap a person to see their details and take action.</p>
+  <div class="toolbar"><input id="pq" placeholder="Search name, email, phone or zip" aria-label="Search people"></div>
+  <div class="filters" id="pfilters"></div>
+  <div class="plist" id="plist"></div>
+  <button class="more" id="pmore" type="button" hidden>Show more</button>
+</section>
+
+<section id="v-emails" hidden>
+  <h1>Emails</h1><p class="lede">Edit the emails the site sends. Changes apply to the next email sent.</p>
+  <div class="cols">
+    <div class="panel">
+      <label for="tplPick" style="margin-top:0">Email</label>
+      <select id="tplPick" aria-label="Choose an email"></select>
+      <div class="count" id="tplState" style="margin-top:8px"></div>
+      <label for="tplSubject" id="tplSubjectLbl">Subject</label>
+      <input id="tplSubject" maxlength="200">
+      <label for="tplText">Message</label>
+      <textarea id="tplText" rows="14" maxlength="5000" style="width:100%"></textarea>
+      <div class="chips" id="tplChips"></div>
+      <div id="tplExtras" hidden>
+        <label for="tplOptions" id="tplOptionsLbl">Start from one of 10 wordings</label>
+        <select id="tplOptions" aria-label="Wording options"></select>
+      </div>
+      <div class="btnrow">
+        <button class="pri" id="tplSave" type="button">Save</button>
+        <button id="tplTest" type="button">Send test to me</button>
+        <button id="tplReset" type="button">Reset to original</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Preview</h2>
+      <div class="sentmail" style="margin-top:0"><small id="tplPrevSubject"></small><div id="tplPrevText" style="white-space:pre-wrap;word-break:break-word"></div></div>
+      <div id="tplSendRow" hidden>
+        <label for="tplMember">Fill in for a member</label>
+        <select id="tplMember" aria-label="Member"></select>
+        <div class="btnrow">
+          <button class="pri" id="tplSendMember" type="button">Email this member</button>
+          <button id="tplCopyRich" type="button">Copy with links</button>
+          <button id="tplCopy" type="button">Copy plain text</button>
+          <button id="tplCopySubject" type="button">Copy subject</button>
+          <button id="tplMailto" type="button">Open in email app</button>
+          <button id="tplFb" type="button">Share on Facebook</button>
+          <button id="tplIg" type="button">Share on Instagram</button>
+        </div>
+        <button id="tplMakeCodes" type="button" style="margin-top:12px">Create codes for members who do not have one</button>
+        <p class="sub" style="margin-top:10px;font-size:12px">Facebook and Instagram copy the post text for you to paste. Instagram cannot be pre-filled by any website.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-referrals" hidden>
+  <h1>Referrals</h1><p class="lede">Every paying member gets one code that 10 friends can use. At 10 paid uses the member gets a $23.97 credit (3 months) on their Stripe account.</p>
+  <div class="count" id="rsum" style="margin-bottom:12px"></div>
+  <div class="panel"><h2>Members</h2><div id="rmembers"></div></div>
+  <div class="panel"><h2>Recent redemptions</h2><div id="rrecent"></div></div>
+</section>
+
+<section id="v-events" hidden>
+  <h1>Events</h1><p class="lede">Every game on the schedule, any status. New Captain games also reach you by email to approve or decline.</p>
   <div class="count" id="esum"></div>
-  <select id="estatus" aria-label="Filter by status" style="margin-top:8px"><option value="">All statuses</option></select>
-  <input id="eq" placeholder="Search sport, place or captain" aria-label="Search events" style="margin-top:8px">
-  <div class="count" id="ecount" style="margin-top:8px"></div>
-  <div id="elist"></div>
-  <div id="emsg" class="msg" role="status" aria-live="polite"></div>
-</div>
-<div class="card" id="refPanel" hidden>
-  <h1>Referrals</h1>
-  <p class="sub">Every paying member gets one code that 10 friends can use. A use counts when the friend's payment completes. Free months count toward the city's first 20 while those last; after that every member's 10 are still honored. At 10 uses, the member gets a $23.97 credit (3 months) on their Stripe account.</p>
-  <div class="count" id="rsum"></div>
-  <h2 style="margin-top:16px">Members</h2>
-  <div id="rmembers"></div>
-  <h2 style="margin-top:16px">Recent redemptions</h2>
-  <div id="rrecent"></div>
-  <div id="rmsg" class="msg" role="status" aria-live="polite"></div>
-</div>
-<div class="card" id="demoPanel" hidden>
-  <h1>Demo events</h1>
-  <p class="sub">Adds six sample games over the coming week, hosted by the Captain you name. Each is marked [DEMO] in its notes. No emails are sent. Remove them when the demo is over.</p>
-  <label for="demoEmail">Captain's email</label>
-  <input id="demoEmail" type="email" autocomplete="off" placeholder="captain@example.com">
-  <button class="full" id="demoLoad" type="button">Load demo events</button>
-  <button class="full ghost" id="demoRemove" type="button" style="margin-top:8px">Remove demo events</button>
-  <div id="demoMsg" class="msg" role="status" aria-live="polite"></div>
-</div>
-</div>
-</div></main>
+  <div class="toolbar" style="margin-top:10px"><select id="estatus" aria-label="Filter by status" style="max-width:220px"><option value="">All statuses</option></select><input id="eq" placeholder="Search sport, place or captain" aria-label="Search events"></div>
+  <div class="count" id="ecount"></div>
+  <div class="panel" style="margin-top:8px"><div id="elist"></div></div>
+</section>
+
+<section id="v-tools" hidden>
+  <h1>Tools</h1><p class="lede">Occasional utilities.</p>
+  <div class="panel">
+    <h2>Demo events</h2>
+    <p class="sub">Adds six sample games over the coming week, hosted by the Captain you name. Each is marked [DEMO]. No emails are sent. Remove them when the demo is over.</p>
+    <label for="demoEmail" style="margin-top:0">Captain's email</label>
+    <input id="demoEmail" type="email" autocomplete="off" placeholder="captain@example.com" style="max-width:360px">
+    <div class="btnrow"><button class="pri" id="demoLoad" type="button">Load demo events</button><button id="demoRemove" type="button">Remove demo events</button></div>
+  </div>
+</section>
+
+</div></div>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Person details"><button class="dclose sm" id="dclose" type="button">Close</button><div id="dbody"></div></aside>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
 <script src="/assets/avatar.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var all = [];
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+  function btn(label, cls, fn) { var b = el('button', cls || '', label); b.type = 'button'; if (fn) b.onclick = fn; return b; }
   function api(action, data) {
     var opts = data === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) };
     return fetch('/api/account?action=' + action, Object.assign({ credentials: 'same-origin' }, opts)).then(function (r) { return r.json().then(function (b) { return { ok: r.ok, status: r.status, body: b }; }); });
   }
-  function say(id, t, ok) { var m = $(id); m.textContent = t || ''; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
-  function render() {
-    var q = $('q').value.trim().toLowerCase(), list = $('list'); list.textContent = '';
-    var rows = all.filter(function (m) { return !q || (m.name + ' ' + m.email).toLowerCase().indexOf(q) >= 0; });
-    $('count').textContent = rows.length + ' of ' + all.length + ' paid members. ' + all.filter(function (m) { return m.account; }).length + ' with an account. ' + all.filter(function (m) { return m.badass; }).length + ' with the badge.' + fitSummary(rows);
-    rows.forEach(function (m) {
-      var row = document.createElement('div'); row.className = 'arow';
-      row.appendChild(MacAvatar.make({ src: '', name: m.name, captain: m.captain, badass: m.badass, size: 44 }));
-      var who = document.createElement('div'); who.className = 'who';
-      var nm = document.createElement('strong'); nm.textContent = m.name; who.appendChild(nm);
-      var ac = document.createElement('span'); ac.textContent = (m.account ? ' \u2713 Account created' : ' \u25CB No account yet') + (m.admin ? ' \u00B7 Admin' : ''); ac.title = m.account ? 'Has set a password and can log in' : 'Has not created their account yet. Resend the setup link if needed.'; ac.style.cssText = 'font-size:12px;margin-left:8px;color:' + (m.account ? 'var(--gold)' : 'var(--ash)'); nm.appendChild(ac);
-      var sm = document.createElement('small'); sm.textContent = '#' + m.id + ' · ' + m.email + ' · joined ' + new Date(m.joined).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); who.appendChild(sm);
-      if (fitLine(m)) { var fl = document.createElement('small'); fl.textContent = fitLine(m); who.appendChild(fl); }
-      row.appendChild(who);
-      var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = m.badass ? 'Remove badge' : 'Award badge'; if (m.badass) btn.className = 'ghost';
-      btn.onclick = function () {
-        if (m.badass && !confirm('Remove the Badass Badge from ' + m.name + '?')) return;
-        btn.disabled = true;
-        api('admin-badge', { id: m.id, on: !m.badass }).then(function (r) {
-          if (r.ok) { m.badass = r.body.badass; say('pmsg', (m.badass ? 'Badge awarded to ' : 'Badge removed from ') + m.name + '.', true); render(); }
-          else { btn.disabled = false; say('pmsg', r.body.message || 'Could not save.'); }
+  var toastT;
+  function say(_id, t, ok) {
+    var m = $('toast'); clearTimeout(toastT);
+    if (!t) { m.hidden = true; return; }
+    m.textContent = t; m.className = 'toast ' + (ok ? 'ok' : 'err'); m.hidden = false;
+    toastT = setTimeout(function () { m.hidden = true; }, ok ? 3500 : 7000);
+  }
+  function fmtWhen(d) { return new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  function fmtDay(d) { return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  function fmtShort(d) { return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+
+  /* ---------- data ---------- */
+  var members = [], leads = [], waitAll = [], wsum = null, leadFrom = '', people = [];
+  var WLABEL = { coed: 'Coed club', womens: "Women's club", 'mens-other-area': "Men's club, other zip" };
+  var REASON = { man: 'not a man', age: 'age outside 30-49', local: 'not local', athlete: 'no athletic background', mile: 'mile no', commit: 'cannot commit 2x/week', afford: 'cannot afford' };
+  function fitLine(m) { return m.meets === true ? 'Meets the full profile' : m.meets === false ? 'Outside profile (' + (m.reasons || '').split(',').filter(Boolean).map(function (r) { return REASON[r] || r; }).join(', ') + ')' : ''; }
+  function fitSummary(rows) {
+    var known = rows.filter(function (m) { return m.meets === true || m.meets === false; }), out = known.filter(function (m) { return m.meets === false; }), tally = {};
+    out.forEach(function (m) { (m.reasons || '').split(',').filter(Boolean).forEach(function (r) { tally[r] = (tally[r] || 0) + 1; }); });
+    if (!known.length) return 'No quiz answers yet.';
+    return (known.length - out.length) + ' of ' + known.length + ' quiz takers meet the full profile.' + (out.length ? ' Outside: ' + Object.keys(tally).map(function (r) { return (REASON[r] || r) + ' ' + tally[r]; }).join(', ') + '.' : '');
+  }
+  function sentLine(l) { return l.sentCount ? 'Emailed ' + l.sentCount + (l.sentCount > 1 ? ' times' : ' time') + ', last ' + fmtWhen(l.lastSent) : 'Not emailed yet'; }
+  function build() {
+    people = [];
+    members.forEach(function (m) { people.push({ key: 'm' + m.id, kind: 'member', id: m.id, name: m.name, email: m.email, phone: '', zip: '', created: m.joined, raw: m }); });
+    leads.forEach(function (l) { people.push({ key: 'l' + l.id, kind: 'lead', id: l.id, name: l.name, email: l.email, phone: l.phone || '', zip: '', created: l.created, raw: l }); });
+    waitAll.forEach(function (w) { people.push({ key: 'w' + w.id, kind: 'waitlist', id: w.id, name: w.name, email: w.email, phone: '', zip: w.zip || '', created: w.created, raw: w }); });
+    people.sort(function (a, b) { return new Date(b.created) - new Date(a.created); });
+    $('navCount').textContent = people.length ? String(people.length) : '';
+  }
+  function matches(p, f) {
+    return f === 'all' || (f === 'lead' && p.kind === 'lead') || (f === 'member' && p.kind === 'member') || (f === 'waitlist' && p.kind === 'waitlist') ||
+      (f === 'captain' && p.kind === 'member' && p.raw.captain) || (f === 'admin' && p.kind === 'member' && p.raw.admin);
+  }
+  function stageLabel(p) { return p.kind === 'member' ? (p.raw.captain ? 'Captain' : 'Member') : p.kind === 'lead' ? 'Lead' : 'Waitlist'; }
+  function stageClass(p) { return p.kind === 'member' ? (p.raw.captain ? 'captain' : 'member') : p.kind; }
+  function signal(p) {
+    var r = p.raw;
+    if (p.kind === 'lead') return (r.checkout ? 'Reached checkout' : 'Form only') + ' · ' + (r.sentCount ? 'emailed ' + r.sentCount + 'x' : 'not emailed') + (r.source ? ' · ' + r.source : '');
+    if (p.kind === 'member') return (r.account ? 'Account set up' : 'No account yet') + (r.badass ? ' · Badge' : '') + (r.admin ? ' · Admin' : '');
+    return (WLABEL[r.interest] || r.interest) + ' · ' + r.zip;
+  }
+
+  /* ---------- navigation ---------- */
+  var VIEWS = ['dashboard', 'people', 'emails', 'referrals', 'events', 'tools'], view = 'dashboard', stage = 'all', limit = 100, loadedViews = {};
+  function route() {
+    var v = (location.hash || '').replace('#', '').split('/')[0];
+    view = VIEWS.indexOf(v) >= 0 ? v : 'dashboard';
+    VIEWS.forEach(function (x) { $('v-' + x).hidden = x !== view; });
+    Array.prototype.forEach.call($('side').querySelectorAll('a'), function (a) { a.className = a.getAttribute('data-v') === view ? 'on' : ''; });
+    if (view === 'dashboard') renderDash();
+    if (view === 'people') renderPeople();
+    if (view === 'emails') loadTemplates();
+    if (view === 'referrals') loadRef();
+    if (view === 'events') loadEvents();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', function () { closeDrawer(); route(); });
+  function goPeople(f) { stage = f; limit = 100; if (location.hash === '#people') route(); else location.hash = '#people'; }
+
+  /* ---------- dashboard ---------- */
+  function renderDash() {
+    var day = 7 * 864e5, now = Date.now();
+    var recent = people.filter(function (p) { return now - new Date(p.created) < day; }).length;
+    var captains = members.filter(function (m) { return m.captain; }).length;
+    var tiles = $('tiles'); tiles.textContent = '';
+    [['Members', members.length, 'member'], ['Captains', captains, 'captain'], ['Leads', leads.length, 'lead'], ['Waitlist', waitAll.length, 'waitlist'], ['New this week', recent, 'all']].forEach(function (t) {
+      var d = el('button', 'tile'); d.type = 'button'; d.appendChild(el('b', '', String(t[1]))); d.appendChild(el('span', '', t[0])); d.onclick = function () { goPeople(t[2]); }; tiles.appendChild(d);
+    });
+    var form = leads.length + members.length, chk = leads.filter(function (l) { return l.checkout; }).length + members.length;
+    var fun = $('funnel'); fun.textContent = '';
+    [['Filled out the join form', form], ['Reached checkout', chk], ['Paid members', members.length]].forEach(function (s) {
+      var w = el('div', 'fun'), pct = form ? Math.round(s[1] / form * 100) : 0;
+      var h = el('small'); h.appendChild(el('span', '', s[0])); h.appendChild(el('span', '', s[1] + ' (' + pct + '%)')); w.appendChild(h);
+      var bar = el('div', 'bar'), i = el('i'); i.style.width = pct + '%'; bar.appendChild(i); w.appendChild(bar); fun.appendChild(w);
+    });
+    var todo = $('todo'); todo.textContent = '';
+    var hot = leads.filter(function (l) { return !l.sentCount; }).sort(function (a, b) { return (b.checkout ? 1 : 0) - (a.checkout ? 1 : 0) || new Date(b.created) - new Date(a.created); });
+    todo.appendChild(el('p', 'count', hot.length + ' lead' + (hot.length === 1 ? '' : 's') + ' not emailed yet. Reached-checkout leads first.'));
+    hot.slice(0, 5).forEach(function (l) { todo.appendChild(miniRow('l' + l.id, l.name, (l.checkout ? 'Reached checkout' : 'Form only') + ' · ' + fmtShort(l.created))); });
+    if (!hot.length) todo.appendChild(el('p', 'count', 'Everyone has been emailed.'));
+    var su = $('setup'); su.textContent = '';
+    var noacct = members.filter(function (m) { return !m.account; });
+    su.appendChild(el('p', 'count', noacct.length + ' paid member' + (noacct.length === 1 ? '' : 's') + ' without a login yet.'));
+    noacct.slice(0, 5).forEach(function (m) { su.appendChild(miniRow('m' + m.id, m.name, 'Joined ' + fmtShort(m.joined))); });
+    var dm = $('demand'); dm.textContent = '';
+    dm.appendChild(el('p', '', fitSummary(members.concat(leads))));
+    if (wsum) dm.appendChild(el('p', '', 'Waitlist: ' + wsum.total + ' total' + (wsum.topZips && wsum.topZips.length ? '. Top zips: ' + wsum.topZips.map(function (z) { return z.zip + ' (' + z.n + ')'; }).join(', ') : '') + '.'));
+  }
+  function miniRow(key, name, sub) {
+    var r = el('div', 'arow'); r.style.cursor = 'pointer'; r.tabIndex = 0;
+    var w = el('div', 'who'); w.appendChild(el('strong', '', name)); w.appendChild(el('small', '', sub)); r.appendChild(w);
+    var open = function () { var p = people.filter(function (x) { return x.key === key; })[0]; if (p) openDrawer(p); };
+    r.onclick = open; r.onkeydown = function (e) { if (e.key === 'Enter') open(); }; return r;
+  }
+
+  /* ---------- people list ---------- */
+  function renderPeople() {
+    var q = $('pq').value.trim().toLowerCase();
+    var fl = $('pfilters'); fl.textContent = '';
+    [['all', 'All'], ['lead', 'Leads'], ['member', 'Members'], ['captain', 'Captains'], ['admin', 'Admins'], ['waitlist', 'Waitlist']].forEach(function (f) {
+      var n = people.filter(function (p) { return matches(p, f[0]); }).length;
+      var b = btn(f[1], stage === f[0] ? 'on' : '', function () { stage = f[0]; limit = 100; renderPeople(); });
+      b.appendChild(el('em', '', String(n))); fl.appendChild(b);
+    });
+    var rows = people.filter(function (p) { return matches(p, stage) && (!q || (p.name + ' ' + p.email + ' ' + p.phone + ' ' + p.zip + ' #' + p.id).toLowerCase().indexOf(q) >= 0); });
+    var box = $('plist'); box.textContent = '';
+    var head = el('div', 'prow head'); ['', 'Person', 'Stage', 'Status', 'Date'].forEach(function (h, i) { head.appendChild(el('div', i === 3 ? 'sig' : i === 4 ? 'dt' : '', h)); }); box.appendChild(head);
+    if (!rows.length) box.appendChild(el('div', 'empty', people.length ? 'No one matches.' : 'No one yet.'));
+    rows.slice(0, limit).forEach(function (p) {
+      var row = el('div', 'prow'); row.tabIndex = 0; row.setAttribute('role', 'button');
+      row.appendChild(MacAvatar.make({ src: '', name: p.name, captain: p.kind === 'member' && p.raw.captain, badass: p.kind === 'member' && p.raw.badass, size: 36 }));
+      var nm = el('div', 'nm'); nm.appendChild(el('strong', '', p.name)); nm.appendChild(el('small', '', p.email)); row.appendChild(nm);
+      var st = el('div'); st.appendChild(el('span', 'pill ' + stageClass(p), stageLabel(p))); row.appendChild(st);
+      row.appendChild(el('div', 'sig', signal(p))); row.appendChild(el('div', 'dt', fmtShort(p.created)));
+      row.onclick = function () { openDrawer(p); }; row.onkeydown = function (e) { if (e.key === 'Enter') openDrawer(p); };
+      box.appendChild(row);
+    });
+    var more = $('pmore'); more.hidden = rows.length <= limit; more.textContent = 'Show more (' + (rows.length - limit) + ' left)';
+  }
+  $('pq').oninput = function () { limit = 100; renderPeople(); };
+  $('pmore').onclick = function () { limit += 200; renderPeople(); };
+
+  /* ---------- detail drawer ---------- */
+  var cur = null;
+  function openDrawer(p) { cur = p; renderDrawer(); $('drawer').classList.add('open'); $('scrim').hidden = false; }
+  function closeDrawer() { cur = null; $('drawer').classList.remove('open'); $('scrim').hidden = true; }
+  $('dclose').onclick = closeDrawer; $('scrim').onclick = closeDrawer;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cur) closeDrawer(); });
+  function refresh() { build(); if (cur) renderDrawer(); if (view === 'people') renderPeople(); if (view === 'dashboard') renderDash(); }
+  function fact(box, k, v) { if (v === '' || v == null) return; var r = el('div', 'kv'); r.appendChild(el('span', '', k)); var s = el('span', '', v); r.appendChild(s); box.appendChild(r); }
+  function action(box, title, hint, button) { var a = el('div', 'act'), d = el('div'); d.appendChild(el('strong', '', title)); d.appendChild(el('small', '', hint)); a.appendChild(d); a.appendChild(button); box.appendChild(a); }
+  function toggle(label, ghost, fn) { var b = btn(label, ghost ? '' : 'pri'); b.onclick = function () { b.disabled = true; fn(function () { b.disabled = false; }); }; return b; }
+  function renderDrawer() {
+    var p = cur, r = p.raw, body = $('dbody'); body.textContent = '';
+    var head = el('div', 'dhead');
+    head.appendChild(MacAvatar.make({ src: '', name: p.name, captain: p.kind === 'member' && r.captain, badass: p.kind === 'member' && r.badass, size: 56 }));
+    var hd = el('div'); hd.appendChild(el('h2', '', p.name));
+    var pills = el('div'); pills.style.marginTop = '4px'; pills.appendChild(el('span', 'pill ' + stageClass(p), stageLabel(p)));
+    if (p.kind === 'member' && r.admin) { pills.appendChild(document.createTextNode(' ')); pills.appendChild(el('span', 'pill admin', 'Admin')); }
+    hd.appendChild(pills); head.appendChild(hd); body.appendChild(head);
+    var mail = el('a', '', p.email); mail.href = 'mailto:' + p.email; var ml = el('div'); ml.appendChild(mail);
+    if (p.phone) { ml.appendChild(document.createTextNode(' · ')); var ph = el('a', '', p.phone); ph.href = 'tel:' + p.phone; ml.appendChild(ph); }
+    body.appendChild(ml);
+    var f = el('div', 'facts'); body.appendChild(f);
+    fact(f, 'ID', '#' + p.id);
+    if (p.kind === 'member') {
+      fact(f, 'Joined', fmtDay(r.joined)); fact(f, 'Login', r.account ? 'Account created' : 'Not set up yet');
+      fact(f, 'Captain', r.captain ? (r.granted ? 'Yes (granted)' : 'Yes (paid)') : 'No'); fact(f, 'Badge', r.badass ? 'Awarded' : 'Not awarded');
+      fact(f, 'Profile photo', r.photo ? 'Yes' : 'No'); fact(f, 'Public profile', r.public ? 'Shown' : 'Hidden'); fact(f, 'Quiz', fitLine(r));
+    } else if (p.kind === 'lead') {
+      fact(f, 'Signed up', fmtWhen(r.created)); fact(f, 'Source', r.source || 'direct'); fact(f, 'Plan', r.plan); fact(f, 'Checkout', r.checkout ? 'Reached' : 'Not reached');
+      fact(f, 'Qualified', r.qualified ? 'Yes' : 'No'); fact(f, 'SMS', r.sms ? 'Opted in' + (r.smsAt ? ' ' + fmtWhen(r.smsAt) : '') : 'Not opted in (email only)'); fact(f, 'Quiz', fitLine(r)); fact(f, 'Emails', sentLine(r));
+    } else {
+      fact(f, 'Joined', fmtWhen(r.created)); fact(f, 'Zip', r.zip); fact(f, 'Wants', WLABEL[r.interest] || r.interest); fact(f, 'Source', r.source || 'direct'); fact(f, 'Note', r.note);
+    }
+    var ac = el('div'); ac.appendChild(el('h3', '', 'Actions')); body.appendChild(ac);
+    if (p.kind === 'member') {
+      action(ac, 'Badass Badge', 'Award after they send mile proof. Shows on their photo.', toggle(r.badass ? 'Remove badge' : 'Award badge', r.badass, function (done) {
+        if (r.badass && !confirm('Remove the Badass Badge from ' + p.name + '?')) return done();
+        api('admin-badge', { id: p.id, on: !r.badass }).then(function (x) { if (x.ok) { r.badass = x.body.badass; say('', (r.badass ? 'Badge awarded to ' : 'Badge removed from ') + p.name + '.', true); refresh(); } else { done(); say('', x.body.message || 'Could not save.'); } });
+      }));
+      action(ac, 'Captain', r.granted ? 'You gave Captain. Removing it keeps any paid Captain.' : r.captain ? 'Has Captain through their own subscription.' : 'Lets them host games.', (function () {
+        var b = toggle(r.granted ? 'Remove Captain' : r.captain ? 'Captain (paid)' : 'Make Captain', r.granted || r.captain, function (done) {
+          if (r.granted && !confirm('Remove the Captain role you gave ' + p.name + '?' + (r.paidCaptain ? '' : ' Their games will show as needing a Captain.'))) return done();
+          api('admin-captain', { id: p.id, on: !r.granted }).then(function (x) { if (x.ok) { r.granted = x.body.granted; r.captain = x.body.captain; say('', p.name + (r.granted ? ' is now a Captain.' : r.captain ? ' keeps Captain through their own subscription.' : ' is no longer a Captain.'), true); refresh(); } else { done(); say('', x.body.message || 'Could not save.'); } });
+        }); b.disabled = r.captain && !r.granted; return b;
+      })());
+      action(ac, 'Admin access', r.admin ? 'Can open this admin from the member portal.' : 'Lets them open this admin from the member portal.', toggle(r.admin ? 'Remove admin' : 'Make admin', r.admin, function (done) {
+        if (!confirm(r.admin ? 'Remove admin access from ' + p.name + '?' : 'Make ' + p.name + ' an admin? They will be able to see and manage every member, lead and email.')) return done();
+        api('admin-set-admin', { id: p.id, on: !r.admin }).then(function (x) { if (x.ok) { r.admin = x.body.admin; say('', p.name + (r.admin ? ' is now an admin. They log in at the member portal and tap Open admin.' : ' is no longer an admin.'), true); refresh(); } else { done(); say('', x.body.message || 'Could not save.'); } });
+      }));
+      if (!r.account) action(ac, 'Login', 'They have not created their login yet.', toggle('Resend setup link', false, function (done) {
+        api('admin-resend-setup', { id: p.id }).then(function (x) { done(); say('', x.ok ? 'Setup link sent to ' + p.email + '. It works for 7 days.' : (x.body.message || 'Could not send.'), x.ok); });
+      }));
+    } else if (p.kind === 'lead') {
+      var eb = toggle('Email', false, function (done) {
+        if (r.sentCount && !confirm('You already emailed ' + p.name + ' (' + sentLine(r).toLowerCase() + '). Send again?')) return done();
+        eb.textContent = 'Sending...';
+        api('admin-email-lead', { id: p.id }).then(function (x) {
+          done(); eb.textContent = 'Email';
+          if (x.ok) { r.sentCount = (r.sentCount || 0) + 1; r.lastSent = x.body.sentAt; say('', 'Sent to ' + p.email + ' from ' + x.body.from + '.', true); refresh(); } else say('', x.body.message || 'Could not send.');
+          loadSent();
         });
-      };
-      var rs = null;
-      if (!m.account) {
-        rs = document.createElement('button'); rs.type = 'button'; rs.className = 'ghost'; rs.textContent = 'Resend setup link';
-        rs.onclick = function () {
-          rs.disabled = true;
-          api('admin-resend-setup', { id: m.id }).then(function (r) { rs.disabled = false; say('pmsg', r.ok ? 'Setup link sent to ' + m.email + '. It works for 7 days.' : (r.body.message || 'Could not send.'), r.ok); });
-        };
-      }
-      var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'ghost';
-      cb.textContent = m.granted ? 'Remove Captain' : (m.captain ? 'Captain (paid)' : 'Make Captain'); cb.disabled = m.captain && !m.granted;
-      cb.onclick = function () {
-        if (m.granted && !confirm('Remove the Captain role you gave ' + m.name + '?' + (m.paidCaptain ? '' : ' Their games will show as needing a Captain.'))) return;
-        cb.disabled = true;
-        api('admin-captain', { id: m.id, on: !m.granted }).then(function (r) {
-          if (r.ok) { m.granted = r.body.granted; m.captain = r.body.captain; say('pmsg', m.name + (m.granted ? ' is now a Captain.' : m.captain ? ' keeps Captain through their own subscription.' : ' is no longer a Captain.'), true); render(); }
-          else { cb.disabled = false; say('pmsg', r.body.message || 'Could not save.'); }
-        });
-      };
-      var ab = document.createElement('button'); ab.type = 'button'; ab.className = 'ghost'; ab.textContent = m.admin ? 'Remove admin' : 'Make admin';
-      ab.title = m.admin ? 'Can open this admin page after logging in at the member portal' : 'Lets this member open the admin page from the member portal';
-      ab.onclick = function () {
-        if (!confirm(m.admin ? 'Remove admin access from ' + m.name + '?' : 'Make ' + m.name + ' an admin? They will be able to see and manage every member, lead and email.')) return;
-        ab.disabled = true;
-        api('admin-set-admin', { id: m.id, on: !m.admin }).then(function (r) {
-          if (r.ok) { m.admin = r.body.admin; say('pmsg', m.name + (m.admin ? ' is now an admin. They log in at the member portal and tap Open admin.' : ' is no longer an admin.'), true); render(); }
-          else { ab.disabled = false; say('pmsg', r.body.message || 'Could not save.'); }
-        });
-      };
-      if (rs) row.appendChild(rs); row.appendChild(btn); row.appendChild(cb); row.appendChild(ab);
-      row.appendChild(delBtn('member', m, 'pmsg', function (x) { all = all.filter(function (y) { return y.id !== x.id; }); render(); }));
-      list.appendChild(row);
+      });
+      action(ac, 'Follow-up email', 'Sends the finish-signup offer from ' + (leadFrom || 'the club inbox') + '.', eb);
+      var hist = el('div'); hist.appendChild(el('h3', '', 'Email history')); var sent = el('div'); hist.appendChild(sent); body.appendChild(hist);
+      var loadSent = function () { return api('admin-lead-emails&id=' + p.id).then(function (x) { renderSent(sent, x.ok ? x.body.emails : []); if (!x.ok) say('', x.body.message || 'Could not load sent emails.'); }); };
+      loadSent();
+    } else {
+      ac.appendChild(el('p', 'count', 'No actions. Use the zip counts on the dashboard to decide where to open next.'));
+    }
+    var dz = el('div'); dz.appendChild(el('h3', '', 'Danger zone')); body.appendChild(dz);
+    action(dz, 'Delete', 'Permanently removes this record.', delBtn(p.kind, p, function (x) {
+      if (p.kind === 'member') members = members.filter(function (y) { return y.id !== x.id; });
+      else if (p.kind === 'lead') leads = leads.filter(function (y) { return y.id !== x.id; });
+      else waitAll = waitAll.filter(function (y) { return y.id !== x.id; });
+      closeDrawer(); refresh();
+    }));
+  }
+  function renderSent(box, emails) {
+    box.textContent = '';
+    if (!emails.length) { box.appendChild(el('small', '', 'Nothing sent to this lead yet.')); return; }
+    emails.forEach(function (m) {
+      var d = el('div', 'sentmail');
+      d.appendChild(el('strong', '', (m.result === 'sent' ? 'Sent ' : m.result === 'failed' ? 'Failed ' : 'Not sent ') + fmtWhen(m.sentAt)));
+      d.appendChild(el('small', '', 'To ' + m.to + ' · ' + m.subject));
+      d.appendChild(el('pre', '', m.text));
+      if (m.error) d.appendChild(el('small', 'err', m.error));
+      box.appendChild(d);
     });
   }
-  function delBtn(kind, item, msgId, after) {
-    var b = el('button', 'ghost danger', 'Delete'); b.type = 'button';
+  function delBtn(kind, p, after) {
+    var b = btn('Delete', 'danger');
     b.onclick = function () {
       b.disabled = true;
-      api('admin-delete', { kind: kind, id: item.id }).then(function (r) {
-        if (!r.ok) { b.disabled = false; say(msgId, r.body.message || 'Could not check.'); return; }
-        var p = r.body.preview, extra = '';
-        if (kind !== 'waitlist') extra = (p.hostedGames ? '\n' + p.hostedGames + ' game(s) they host will be deleted.' : '') + (p.rsvps ? '\n' + p.rsvps + ' RSVP(s) will be deleted.' : '');
-        if (!confirm('Permanently delete ' + p.name + ' (' + p.email + ')?' + extra + '\nThis cannot be undone.')) { b.disabled = false; return; }
-        var ok = function (r2) {
-          if (r2.ok) { say(msgId, 'Deleted ' + p.name + '.', true); after(item); return; }
-          b.disabled = false; say(msgId, r2.body.message || 'Could not delete.');
-        };
-        api('admin-delete', { kind: kind, id: item.id, confirm: true }).then(function (r2) {
+      api('admin-delete', { kind: kind, id: p.id }).then(function (r) {
+        if (!r.ok) { b.disabled = false; say('', r.body.message || 'Could not check.'); return; }
+        var pv = r.body.preview, extra = '';
+        if (kind !== 'waitlist') extra = (pv.hostedGames ? '\n' + pv.hostedGames + ' game(s) they host will be deleted.' : '') + (pv.rsvps ? '\n' + pv.rsvps + ' RSVP(s) will be deleted.' : '');
+        if (!confirm('Permanently delete ' + pv.name + ' (' + pv.email + ')?' + extra + '\nThis cannot be undone.')) { b.disabled = false; return; }
+        var ok = function (r2) { if (r2.ok) { say('', 'Deleted ' + pv.name + '.', true); after(p); return; } b.disabled = false; say('', r2.body.message || 'Could not delete.'); };
+        api('admin-delete', { kind: kind, id: p.id, confirm: true }).then(function (r2) {
           if (r2.status === 409 && r2.body.needsSubscriptionOk) {
-            if (!confirm(p.name + ' still has an ACTIVE Stripe subscription. Deleting here does NOT cancel billing, so they would keep being charged until you cancel it in Stripe. Delete anyway?')) { b.disabled = false; return; }
-            api('admin-delete', { kind: kind, id: item.id, confirm: true, ignoreSubscription: true }).then(ok); return;
+            if (!confirm(pv.name + ' still has an ACTIVE Stripe subscription. Deleting here does NOT cancel billing, so they would keep being charged until you cancel it in Stripe. Delete anyway?')) { b.disabled = false; return; }
+            api('admin-delete', { kind: kind, id: p.id, confirm: true, ignoreSubscription: true }).then(ok); return;
           }
           ok(r2);
         });
@@ -195,107 +434,23 @@
     };
     return b;
   }
-  var leadsAll = [], tab = 'members';
-  function showTab(t) {
-    tab = t; var m = t === 'members';
-    $('panel').hidden = !m; $('demoPanel').hidden = !m; $('leadsPanel').hidden = t !== 'leads'; $('waitPanel').hidden = t !== 'wait'; $('refPanel').hidden = t !== 'ref'; $('eventsPanel').hidden = t !== 'events'; $('emailsPanel').hidden = t !== 'emails';
-    $('tabMembers').className = 'full' + (m ? '' : ' ghost'); $('tabLeads').className = 'full' + (t === 'leads' ? '' : ' ghost'); $('tabWait').className = 'full' + (t === 'wait' ? '' : ' ghost'); $('tabRef').className = 'full' + (t === 'ref' ? '' : ' ghost'); $('tabEvents').className = 'full' + (t === 'events' ? '' : ' ghost'); $('tabEmails').className = 'full' + (t === 'emails' ? '' : ' ghost');
-    if (t === 'leads') loadLeads(); if (t === 'wait') loadWait(); if (t === 'ref') loadRef(); if (t === 'events') loadEvents(); if (t === 'emails') loadTemplates();
-  }
-  var leadFrom = '';
-  function fmtWhen(d) { return new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
-  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
-  function renderSent(box, emails) {
-    box.textContent = '';
-    if (!emails.length) { box.appendChild(el('small', '', 'Nothing sent to this lead yet.')); return; }
-    emails.forEach(function (m) {
-      var d = el('div', 'sentmail');
-      d.appendChild(el('strong', '', (m.result === 'sent' ? 'Sent ' : m.result === 'failed' ? 'Failed ' : 'Not sent ') + fmtWhen(m.sentAt)));
-      d.appendChild(el('small', '', 'From ' + m.from + ' to ' + m.to));
-      d.appendChild(el('small', '', 'Subject: ' + m.subject));
-      d.appendChild(el('pre', '', m.text));
-      if (m.error) d.appendChild(el('small', 'err', m.error));
-      box.appendChild(d);
-    });
-  }
-  var REASON = { man: 'not a man', age: 'age outside 30-49', local: 'not local', athlete: 'no athletic background', mile: 'mile no', commit: 'cannot commit 2x/week', afford: 'cannot afford' };
-  function fitLine(m) { return m.meets === true ? 'Quiz: meets the full profile' : m.meets === false ? 'Quiz: outside profile (' + (m.reasons || '').split(',').filter(Boolean).map(function (r) { return REASON[r] || r; }).join(', ') + ')' : ''; }
-  function fitSummary(rows) {
-    var known = rows.filter(function (m) { return m.meets === true || m.meets === false; }), out = known.filter(function (m) { return m.meets === false; }), tally = {};
-    out.forEach(function (m) { (m.reasons || '').split(',').filter(Boolean).forEach(function (r) { tally[r] = (tally[r] || 0) + 1; }); });
-    if (!known.length) return '';
-    return ' Quiz: ' + (known.length - out.length) + ' of ' + known.length + ' meet the full profile.' + (out.length ? ' Outside: ' + Object.keys(tally).map(function (r) { return (REASON[r] || r) + ' ' + tally[r]; }).join(', ') + '.' : '');
-  }
-  function sentLine(l) { return l.sentCount ? 'Emailed ' + l.sentCount + (l.sentCount > 1 ? ' times' : ' time') + ', last ' + fmtWhen(l.lastSent) : 'Not emailed yet'; }
-  function renderLeads() {
-    var q = $('lq').value.trim().toLowerCase(), list = $('llist'); list.textContent = '';
-    var rows = leadsAll.filter(function (l) { return !q || (l.name + ' ' + l.email + ' ' + l.phone).toLowerCase().indexOf(q) >= 0; });
-    $('lcount').textContent = rows.length + ' of ' + leadsAll.length + ' leads.' + fitSummary(rows) + (leadFrom ? ' Emails go out from ' + leadFrom + '; replies land in that inbox.' : '');
-    rows.forEach(function (l) {
-      var wrap = el('div', 'lead'), row = el('div', 'arow'); row.style.borderTop = '0'; row.style.padding = '0';
-      var who = el('div', 'who'); who.appendChild(el('strong', '', l.name));
-      who.appendChild(el('small', '', '#' + l.id + ' · ' + l.email + ' · ' + l.phone + ' · ' + new Date(l.created).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + (l.qualified ? 'qualified' : 'not qualified') + (l.checkout ? ' · reached checkout' : '') + ' · ' + (l.source || 'direct')));
-      if (fitLine(l)) who.appendChild(el('small', '', fitLine(l)));
-      who.appendChild(el('small', l.sms ? 'smsyes' : '', l.sms ? 'SMS: opted in' + (l.smsAt ? ' ' + fmtWhen(l.smsAt) : '') : 'SMS: not opted in (email only)'));
-      var status = el('small', '', sentLine(l)); who.appendChild(status); row.appendChild(who);
-      var sent = el('div', 'sentlist'); sent.hidden = true;
-      function loadSent() { return api('admin-lead-emails&id=' + l.id).then(function (r) { renderSent(sent, r.ok ? r.body.emails : []); if (!r.ok) say('lmsg', r.body.message || 'Could not load sent emails.'); }); }
-      var viewBtn = el('button', 'ghost', 'Sent'); viewBtn.type = 'button';
-      viewBtn.onclick = function () { sent.hidden = !sent.hidden; if (!sent.hidden) loadSent(); };
-      var a = el('button', 'nav', 'Email'); a.type = 'button';
-      a.onclick = function () {
-        if (l.sentCount && !confirm('You already emailed ' + l.name + ' (' + sentLine(l).toLowerCase() + '). Send again?')) return;
-        a.disabled = true; a.textContent = 'Sending...';
-        api('admin-email-lead', { id: l.id }).then(function (r) {
-          a.disabled = false; a.textContent = 'Email';
-          if (r.ok) {
-            l.sentCount = (l.sentCount || 0) + 1; l.lastSent = r.body.sentAt; status.textContent = sentLine(l);
-            say('lmsg', 'Sent to ' + l.email + ' from ' + r.body.from + ' at ' + fmtWhen(r.body.sentAt) + '.', true);
-          } else say('lmsg', r.body.message || 'Could not send.');
-          sent.hidden = false; loadSent();
-        });
-      };
-      row.appendChild(viewBtn); row.appendChild(a);
-      row.appendChild(delBtn('lead', l, 'lmsg', function (x) { leadsAll = leadsAll.filter(function (y) { return y.id !== x.id; }); renderLeads(); }));
-      wrap.appendChild(row); wrap.appendChild(sent); list.appendChild(wrap);
-    });
-  }
-  var waitAll = [], WLABEL = { coed: 'Coed club', womens: "Women's club", 'mens-other-area': "Men's club, other zip" };
-  function renderWait() {
-    var q = $('wq').value.trim().toLowerCase(), list = $('wlist'); list.textContent = '';
-    var rows = waitAll.filter(function (w) { return !q || (w.name + ' ' + w.email + ' ' + w.zip).toLowerCase().indexOf(q) >= 0; });
-    $('wcount').textContent = rows.length + ' of ' + waitAll.length + ' on the waitlist.';
-    rows.forEach(function (w) {
-      var row = el('div', 'arow'), who = el('div', 'who'); who.appendChild(el('strong', '', w.name));
-      who.appendChild(el('small', '', w.email + ' · ' + w.zip + ' · ' + (WLABEL[w.interest] || w.interest) + ' · ' + fmtWhen(w.created) + ' · ' + (w.source || 'direct') + (w.note ? ' · ' + w.note : '')));
-      row.appendChild(who);
-      row.appendChild(delBtn('waitlist', w, 'wmsg', function (x) { waitAll = waitAll.filter(function (y) { return y.id !== x.id; }); renderWait(); }));
-      list.appendChild(row);
-    });
-  }
-  function loadWait() {
-    return api('admin-waitlist').then(function (r) {
-      if (!r.ok) { say('wmsg', r.body.message || 'Could not load the waitlist.'); return; }
-      waitAll = r.body.entries; var sm = r.body.summary;
-      $('wsum').textContent = sm.total + ' total. ' + Object.keys(WLABEL).map(function (k) { return (WLABEL[k]) + ': ' + (sm.byInterest[k] || 0); }).join(' · ') + (sm.topZips.length ? '. Top zips: ' + sm.topZips.map(function (z) { return z.zip + ' (' + z.n + ')'; }).join(', ') : '.');
-      say('wmsg', ''); renderWait();
-    });
-  }
+
+  /* ---------- referrals ---------- */
   function loadRef() {
     return api('admin-referrals').then(function (r) {
-      if (!r.ok) { say('rmsg', r.body.message || 'Could not load referrals.'); return; }
+      if (!r.ok) { say('', r.body.message || 'Could not load referrals.'); return; }
       var s = r.body.summary, dollars = function (c) { return '$' + (c / 100).toFixed(2); };
       $('rsum').textContent = s.members + ' members with a code. ' + s.arrivals + ' friends arrived on a referral link. ' + s.redeemed + ' code uses (paid). ' + s.credited + ' rewards credited (' + dollars(s.creditedCents) + ')' + (s.failed ? '. ' + s.failed + ' credit(s) failed, see below.' : '.');
       var box = $('rmembers'); box.textContent = '';
-      if (!r.body.members.length) box.appendChild(el('p', 'sub', 'No codes yet. A code is created when a member opens the Invite tab.'));
+      if (!r.body.members.length) box.appendChild(el('p', 'sub', 'No codes yet. A code is created when a member opens the Invite tab, or use Create codes in Emails.'));
       r.body.members.forEach(function (m) {
         var row = el('div', 'arow'), who = el('div', 'who'); who.appendChild(el('strong', '', m.name));
         var status = m.reward === 'credited' ? 'Reward credited ' + fmtWhen(m.creditedAt) : m.reward === 'failed' ? 'Credit FAILED: ' + (m.error || 'unknown') : m.reward === 'pending' ? 'Credit pending' : '';
         who.appendChild(el('small', '', m.email + ' · code ' + m.code + ' · ' + m.redeemed + ' of ' + r.body.perMember + ' used' + (status ? ' · ' + status : '')));
         row.appendChild(who);
         if (m.reward === 'failed' || m.reward === 'pending') {
-          var b = el('button', '', 'Retry credit');
-          b.onclick = function () { b.disabled = true; api('admin-referral-retry', { memberId: m.id }).then(function (x) { say('rmsg', x.ok ? 'Credit issued to ' + m.name + '.' : (x.body.message || 'Could not credit.'), x.ok); loadRef(); }); };
+          var b = btn('Retry credit', 'pri sm');
+          b.onclick = function () { b.disabled = true; api('admin-referral-retry', { memberId: m.id }).then(function (x) { say('', x.ok ? 'Credit issued to ' + m.name + '.' : (x.body.message || 'Could not credit.'), x.ok); loadRef(); }); };
           row.appendChild(b);
         }
         box.appendChild(row);
@@ -307,13 +462,13 @@
         who.appendChild(el('small', '', 'Invited by ' + x.referrer + ' (' + x.referrerEmail + ')' + (x.friendEmail ? ' · ' + x.friendEmail : '') + ' · ' + fmtWhen(x.at)));
         row.appendChild(who); rec.appendChild(row);
       });
-      say('rmsg', '');
     });
   }
-  var tplAll = [];
+
+  /* ---------- email templates ---------- */
+  var tplAll = [], refMembers = [];
   function tplCur() { return tplAll.filter(function (t) { return t.key === $('tplPick').value; })[0]; }
   function fill(s, vars) { return s.replace(/\{\{(\w+)\}\}/g, function (_, k) { return vars[k] != null ? vars[k] : ''; }); }
-  var refMembers = [];
   function tplVars(t) {
     var id = $('tplMember').value, m = refMembers.filter(function (x) { return String(x.id) === id; })[0];
     if (!t.manual || !m) return t.sample;
@@ -333,30 +488,29 @@
   }
   function plainOf(text) { return text.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1: $2'); }
   function curText() { var t = tplCur(); return fill($('tplText').value, tplVars(t)); }
-  function copyNow(text, btn, label) {
-    var done = function () { var old = btn.textContent; btn.textContent = label || 'Copied'; setTimeout(function () { btn.textContent = old; }, 1500); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { say('tplMsg', 'Copy failed. Select the text and copy it.'); });
-    else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { say('tplMsg', 'Copy failed.'); } ta.remove(); }
+  function copyNow(text, b, label) {
+    var done = function () { var old = b.textContent; b.textContent = label || 'Copied'; setTimeout(function () { b.textContent = old; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { say('', 'Copy failed. Select the text and copy it.'); });
+    else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { say('', 'Copy failed.'); } ta.remove(); }
   }
   function shareParts() {
     var inv = tplAll.filter(function (x) { return x.key === 'referral-share'; })[0], t = tplCur(), v = tplVars(t);
-    var link = v.link, post = fill(t.key === 'referral-share' ? $('tplText').value : (inv ? inv.text : ''), v);
-    return { link: link, post: post };
+    return { link: v.link, post: fill(t.key === 'referral-share' ? $('tplText').value : (inv ? inv.text : ''), v) };
   }
   function tplShow() {
     var t = tplCur(); if (!t) return;
     $('tplSubject').value = t.subject; $('tplText').value = t.text;
     var share = t.key === 'referral-share';
-    $('tplSubject').previousElementSibling.hidden = share; $('tplSubject').hidden = share;
-    $('tplExtras').hidden = !t.manual; $('tplSendRow').hidden = !t.manual;
-    $('tplCopySubject').hidden = share; $('tplMailto').hidden = share; $('tplSendMember').hidden = share; $('tplOptionsLbl').hidden = !(t.options && t.options.length); $('tplOptions').hidden = !(t.options && t.options.length);
+    $('tplSubjectLbl').hidden = share; $('tplSubject').hidden = share;
+    $('tplExtras').hidden = !(t.options && t.options.length); $('tplSendRow').hidden = !t.manual;
+    $('tplCopySubject').hidden = share; $('tplMailto').hidden = share; $('tplSendMember').hidden = share;
     var op = $('tplOptions'); op.textContent = '';
     var first = el('option', '', 'Choose a wording...'); first.value = ''; op.appendChild(first);
     (t.options || []).forEach(function (o, i) { var x = el('option', '', o.label); x.value = String(i); op.appendChild(x); });
     $('tplState').textContent = t.custom ? 'Custom version, saved ' + fmtWhen(t.updatedAt) + '.' : 'Original version (not edited yet).';
     var chips = $('tplChips'); chips.textContent = '';
     Object.keys(t.placeholders).forEach(function (k) {
-      var b = el('button', 'ghost', '{{' + k + '}}'); b.type = 'button'; b.title = t.placeholders[k];
+      var b = btn('{{' + k + '}}', 'sm'); b.title = t.placeholders[k];
       b.onclick = function () { var ta = $('tplText'), s = ta.selectionStart || ta.value.length; ta.value = ta.value.slice(0, s) + '{{' + k + '}}' + ta.value.slice(ta.selectionEnd || s); ta.focus(); tplPreview(); };
       chips.appendChild(b);
     });
@@ -364,44 +518,44 @@
   }
   function loadTemplates(keep) {
     return api('admin-templates').then(function (r) {
-      if (!r.ok) { say('tplMsg', r.body.message || 'Could not load emails.'); return; }
-      tplAll = r.body.templates; var sel = $('tplPick'), cur = keep || sel.value; sel.textContent = '';
+      if (!r.ok) { say('', r.body.message || 'Could not load emails.'); return; }
+      tplAll = r.body.templates; var sel = $('tplPick'), cur2 = keep || sel.value; sel.textContent = '';
       tplAll.forEach(function (t) { var o = el('option', '', t.name); o.value = t.key; sel.appendChild(o); });
-      if (cur) sel.value = cur;
+      if (cur2) sel.value = cur2;
       return api('admin-referrals').then(function (m) {
         refMembers = m.ok ? m.body.members : []; var ms = $('tplMember'); ms.textContent = '';
         var none = el('option', '', refMembers.length ? 'Sample only (MAC-K7P2QX is NOT a real code)' : 'No members with a code yet. Tap Create codes.'); none.value = ''; ms.appendChild(none);
         refMembers.forEach(function (x) { var o = el('option', '', x.name + ' (' + x.code + ')'); o.value = String(x.id); ms.appendChild(o); });
-        if (refMembers.length) ms.value = String(refMembers[0].id); // preview a real, working code by default
+        if (refMembers.length) ms.value = String(refMembers[0].id);
         tplShow();
       });
     });
   }
-  $('tplPick').onchange = function () { say('tplMsg', ''); tplShow(); };
-  $('tplOptions').onchange = function () { var t = tplCur(), o = (t.options || [])[Number($('tplOptions').value)]; if (!o) return; $('tplSubject').value = o.subject; $('tplText').value = o.text; tplPreview(); say('tplMsg', 'Wording loaded. Save it to make it the default.', true); };
+  $('tplPick').onchange = function () { tplShow(); };
+  $('tplOptions').onchange = function () { var t = tplCur(), o = (t.options || [])[Number($('tplOptions').value)]; if (!o) return; $('tplSubject').value = o.subject; $('tplText').value = o.text; tplPreview(); say('', 'Wording loaded. Save it to make it the default.', true); };
   $('tplMember').onchange = tplPreview;
   $('tplMakeCodes').onclick = function () {
     $('tplMakeCodes').disabled = true;
-    api('admin-referral-codes', {}).then(function (r) { $('tplMakeCodes').disabled = false; say('tplMsg', r.ok ? r.body.made + ' code(s) created' + (r.body.more ? '. More members are waiting: tap again.' : '.') : (r.body.message || 'Could not create codes.'), r.ok); if (r.ok) loadTemplates($('tplPick').value); });
+    api('admin-referral-codes', {}).then(function (r) { $('tplMakeCodes').disabled = false; say('', r.ok ? r.body.made + ' code(s) created' + (r.body.more ? '. More members are waiting: tap again.' : '.') : (r.body.message || 'Could not create codes.'), r.ok); if (r.ok) loadTemplates($('tplPick').value); });
   };
   $('tplCopy').onclick = function () { copyNow(plainOf(curText()), $('tplCopy'), 'Copied'); };
   $('tplCopyRich').onclick = function () {
-    var html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6">' + mdHtml(curText()).replace(/\n/g, '<br>') + '</div>', plain = plainOf(curText()), btn = $('tplCopyRich');
-    var done = function () { var old = btn.textContent; btn.textContent = 'Copied with links'; setTimeout(function () { btn.textContent = old; }, 1800); };
-    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]).then(done, function () { copyNow(plain, btn, 'Copied as text'); });
-    else copyNow(plain, btn, 'Copied as text');
+    var html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6">' + mdHtml(curText()).replace(/\n/g, '<br>') + '</div>', plain = plainOf(curText()), b = $('tplCopyRich');
+    var done = function () { var old = b.textContent; b.textContent = 'Copied with links'; setTimeout(function () { b.textContent = old; }, 1800); };
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]).then(done, function () { copyNow(plain, b, 'Copied as text'); });
+    else copyNow(plain, b, 'Copied as text');
   };
   $('tplCopySubject').onclick = function () { copyNow($('tplPrevSubject').textContent.replace(/^Subject: /, ''), $('tplCopySubject'), 'Copied'); };
   $('tplSendMember').onclick = function () {
     var m = refMembers.filter(function (x) { return String(x.id) === $('tplMember').value; })[0];
-    if (!m) { say('tplMsg', 'Pick a member first.'); return; }
+    if (!m) { say('', 'Pick a member first.'); return; }
     if (!confirm('Email ' + m.name + ' (' + m.email + ') now?')) return;
     $('tplSendMember').disabled = true;
-    api('admin-referral-send', { memberId: m.id, subject: $('tplSubject').value, text: $('tplText').value }).then(function (r) { $('tplSendMember').disabled = false; say('tplMsg', r.ok ? 'Sent to ' + m.email + '.' : (r.body.message || 'Could not send.'), r.ok); });
+    api('admin-referral-send', { memberId: m.id, subject: $('tplSubject').value, text: $('tplText').value }).then(function (r) { $('tplSendMember').disabled = false; say('', r.ok ? 'Sent to ' + m.email + '.' : (r.body.message || 'Could not send.'), r.ok); });
   };
   $('tplMailto').onclick = function () {
     var m = refMembers.filter(function (x) { return String(x.id) === $('tplMember').value; })[0];
-    if (!m) { say('tplMsg', 'Pick a member first.'); return; }
+    if (!m) { say('', 'Pick a member first.'); return; }
     location.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent($('tplPrevSubject').textContent.replace(/^Subject: /, '')) + '&body=' + encodeURIComponent(plainOf(curText()));
   };
   $('tplFb').onclick = function () { var s = shareParts(); copyNow(s.post, $('tplFb'), 'Text copied'); window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(s.link), '_blank', 'noopener,width=640,height=560'); };
@@ -409,22 +563,24 @@
   $('tplSubject').oninput = tplPreview; $('tplText').oninput = tplPreview;
   $('tplSave').onclick = function () {
     var t = tplCur(); $('tplSave').disabled = true;
-    api('admin-template-save', { key: t.key, subject: $('tplSubject').value, text: $('tplText').value }).then(function (r) { $('tplSave').disabled = false; say('tplMsg', r.ok ? 'Saved. The next email uses this version.' : (r.body.message || 'Could not save.'), r.ok); if (r.ok) loadTemplates(t.key); });
+    api('admin-template-save', { key: t.key, subject: $('tplSubject').value, text: $('tplText').value }).then(function (r) { $('tplSave').disabled = false; say('', r.ok ? 'Saved. The next email uses this version.' : (r.body.message || 'Could not save.'), r.ok); if (r.ok) loadTemplates(t.key); });
   };
   $('tplTest').onclick = function () {
     var t = tplCur(); $('tplTest').disabled = true;
-    api('admin-template-test', { key: t.key, subject: $('tplSubject').value, text: $('tplText').value }).then(function (r) { $('tplTest').disabled = false; say('tplMsg', r.ok ? 'Test sent to the club owner email.' : (r.body.message || 'Could not send.'), r.ok); });
+    api('admin-template-test', { key: t.key, subject: $('tplSubject').value, text: $('tplText').value }).then(function (r) { $('tplTest').disabled = false; say('', r.ok ? 'Test sent to the club owner email.' : (r.body.message || 'Could not send.'), r.ok); });
   };
   $('tplReset').onclick = function () {
     var t = tplCur(); if (!confirm('Go back to the original wording? Your edits to this email will be removed.')) return;
-    api('admin-template-reset', { key: t.key }).then(function (r) { say('tplMsg', r.ok ? 'Back to the original.' : (r.body.message || 'Could not reset.'), r.ok); if (r.ok) loadTemplates(t.key); });
+    api('admin-template-reset', { key: t.key }).then(function (r) { say('', r.ok ? 'Back to the original.' : (r.body.message || 'Could not reset.'), r.ok); if (r.ok) loadTemplates(t.key); });
   };
-  $('tabEmails').onclick = function () { showTab('emails'); };
+
+  /* ---------- events ---------- */
   var evAll = [];
   function renderEvents() {
     var q = $('eq').value.trim().toLowerCase(), st = $('estatus').value, list = $('elist'); list.textContent = '';
     var rows = evAll.filter(function (e) { return (!st || e.status === st) && (!q || (e.sport + ' ' + e.location + ' ' + e.creator).toLowerCase().indexOf(q) >= 0); });
     $('ecount').textContent = rows.length + ' of ' + evAll.length + ' events.';
+    if (!rows.length) list.appendChild(el('p', 'sub', 'No events.'));
     rows.forEach(function (e) {
       var row = el('div', 'arow'), who = el('div', 'who');
       who.appendChild(el('strong', '', e.sport + ' · ' + fmtWhen(e.startsAt) + ' · ' + e.status.toUpperCase()));
@@ -434,52 +590,46 @@
   }
   function loadEvents() {
     return api('admin-events').then(function (r) {
-      if (!r.ok) { say('emsg', r.body.message || 'Could not load events.'); return; }
-      evAll = r.body.events; var c = r.body.counts, keys = Object.keys(c), sel = $('estatus'), cur = sel.value;
-      sel.textContent = ''; var all = el('option', '', 'All statuses'); all.value = ''; sel.appendChild(all);
-      keys.forEach(function (k) { var o = el('option', '', k + ' (' + c[k] + ')'); o.value = k; sel.appendChild(o); }); sel.value = cur;
+      if (!r.ok) { say('', r.body.message || 'Could not load events.'); return; }
+      evAll = r.body.events; var c = r.body.counts, keys = Object.keys(c), sel = $('estatus'), cur2 = sel.value;
+      sel.textContent = ''; var allo = el('option', '', 'All statuses'); allo.value = ''; sel.appendChild(allo);
+      keys.forEach(function (k) { var o = el('option', '', k + ' (' + c[k] + ')'); o.value = k; sel.appendChild(o); }); sel.value = cur2;
       $('esum').textContent = evAll.length + ' events total. ' + keys.map(function (k) { return k + ': ' + c[k]; }).join(' · ');
-      say('emsg', ''); renderEvents();
+      renderEvents();
     });
   }
   $('eq').oninput = renderEvents; $('estatus').onchange = renderEvents;
-  $('tabEvents').onclick = function () { showTab('events'); };
-  $('tabRef').onclick = function () { showTab('ref'); };
-  $('wq').oninput = renderWait;
-  $('tabWait').onclick = function () { showTab('wait'); };
-  function loadLeads() {
-    return api('admin-leads').then(function (r) {
-      if (!r.ok) { say('lmsg', r.body.message || 'Could not load leads.'); return; }
-      leadsAll = r.body.leads; leadFrom = r.body.from || ''; say('lmsg', ''); renderLeads();
-    });
-  }
-  $('lq').oninput = renderLeads;
-  $('tabMembers').onclick = function () { showTab('members'); };
-  $('tabLeads').onclick = function () { showTab('leads'); };
-  function load() {
-    return api('admin-members').then(function (r) {
-      if (!r.ok) { $('panel').hidden = true; $('demoPanel').hidden = true; $('leadsPanel').hidden = true; $('waitPanel').hidden = true; $('refPanel').hidden = true; $('eventsPanel').hidden = true; $('emailsPanel').hidden = true; $('tabs').hidden = true; $('tabs').style.display = 'none'; $('signin').hidden = false; $('out').hidden = true; return; }
-      all = r.body.members; $('signin').hidden = true; $('tabs').hidden = false; $('tabs').style.display = 'flex'; $('out').hidden = false; render(); showTab(tab);
-    });
-  }
+
+  /* ---------- tools and sign-in ---------- */
   $('demoLoad').onclick = function () {
     $('demoLoad').disabled = true;
-    api('admin-demo-load', { email: $('demoEmail').value }).then(function (r) { $('demoLoad').disabled = false; say('demoMsg', r.ok ? r.body.added + ' demo events added.' : (r.body.message || 'Could not add.'), r.ok); });
+    api('admin-demo-load', { email: $('demoEmail').value }).then(function (r) { $('demoLoad').disabled = false; say('', r.ok ? r.body.added + ' demo events added.' : (r.body.message || 'Could not add.'), r.ok); });
   };
   $('demoRemove').onclick = function () {
     if (!confirm('Remove all demo events and their RSVPs?')) return;
-    api('admin-demo-remove', {}).then(function (r) { say('demoMsg', r.ok ? r.body.removed + ' demo events removed.' : (r.body.message || 'Could not remove.'), r.ok); });
+    api('admin-demo-remove', {}).then(function (r) { say('', r.ok ? r.body.removed + ' demo events removed.' : (r.body.message || 'Could not remove.'), r.ok); });
   };
-  $('q').oninput = render;
   $('sendLink').onclick = function () {
     $('sendLink').disabled = true;
-    api('admin-link', {}).then(function (r) { $('sendLink').disabled = false; say('msg', r.body.message || 'Done.', r.ok); });
+    api('admin-link', {}).then(function (r) { $('sendLink').disabled = false; var m = $('msg'); m.textContent = r.body.message || 'Done.'; m.className = 'msg ' + (r.ok ? 'ok' : 'err'); });
   };
   $('out').onclick = function (e) { e.preventDefault(); api('admin-logout', {}).then(load); };
+  function showSignin() { $('shell').hidden = true; $('out').hidden = true; $('signin').hidden = false; closeDrawer(); }
+  function load() {
+    return api('admin-members').then(function (r) {
+      if (!r.ok) { showSignin(); return; }
+      members = r.body.members; $('signin').hidden = true; $('shell').hidden = false; $('out').hidden = false;
+      return Promise.all([api('admin-leads'), api('admin-waitlist')]).then(function (x) {
+        if (x[0].ok) { leads = x[0].body.leads; leadFrom = x[0].body.from || ''; } else say('', x[0].body.message || 'Could not load leads.');
+        if (x[1].ok) { waitAll = x[1].body.entries; wsum = x[1].body.summary; } else say('', x[1].body.message || 'Could not load the waitlist.');
+        build(); route();
+      });
+    });
+  }
   var token = new URLSearchParams(location.search).get('token');
   if (token) {
     history.replaceState(null, '', '/admin');
-    api('admin-verify', { token: token }).then(function (r) { if (!r.ok) { $('signin').hidden = false; say('msg', r.body.message || 'Could not sign in.'); } else load(); });
+    api('admin-verify', { token: token }).then(function (r) { if (!r.ok) { $('signin').hidden = false; var m = $('msg'); m.textContent = r.body.message || 'Could not sign in.'; m.className = 'msg err'; } else load(); });
   } else load();
 })();
 </script></body></html>

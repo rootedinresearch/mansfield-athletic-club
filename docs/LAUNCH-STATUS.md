@@ -243,3 +243,10 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Terms on the form are now one checkbox linking to /terms (Terms v9). Server logs on `roster_signups`: `terms_accepted_at`, `terms_version`, `terms_ip`, and `terms_evidence` JSON (user agent, language, referer, page URL, timezone, screen, client and server timestamps). `promo_code` stores the typed code.
 - Starting Lineup card is green and framed as the founding Mansfield roster.
 - Admin: "Create codes for members who do not have one" now always includes admin accounts. One 10-use code per member (unique index); more codes per person would need a schema change.
+
+## Admin rebuilt as a CRM (Dec 5)
+- `/admin` now has a sidebar: Dashboard, People, Emails, Referrals, Events, Tools.
+- People merges waitlist, leads and members into one searchable list with stage filters (All, Leads, Members, Captains, Admins, Waitlist). Tapping a person opens a detail drawer with every action (badge, Captain, admin, resend setup link, follow-up email and history, delete).
+- Dashboard shows counts, the join-form-to-paid funnel, leads still to email, members without a login, and waitlist zips.
+- Portal admins can now make or remove other admins (before, only the emailed owner link could, so the button failed for portal logins).
+- No API routes changed apart from `admin-set-admin` auth.
