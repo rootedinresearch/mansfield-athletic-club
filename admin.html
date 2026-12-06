@@ -370,8 +370,9 @@
       if (cur) sel.value = cur;
       return api('admin-referrals').then(function (m) {
         refMembers = m.ok ? m.body.members : []; var ms = $('tplMember'); ms.textContent = '';
-        var none = el('option', '', refMembers.length ? 'Sample member' : 'No members with a code yet'); none.value = ''; ms.appendChild(none);
+        var none = el('option', '', refMembers.length ? 'Sample only (MAC-K7P2QX is NOT a real code)' : 'No members with a code yet. Tap Create codes.'); none.value = ''; ms.appendChild(none);
         refMembers.forEach(function (x) { var o = el('option', '', x.name + ' (' + x.code + ')'); o.value = String(x.id); ms.appendChild(o); });
+        if (refMembers.length) ms.value = String(refMembers[0].id); // preview a real, working code by default
         tplShow();
       });
     });
