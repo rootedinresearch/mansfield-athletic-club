@@ -200,11 +200,11 @@ test('signup: an offer Stripe will not honor returns an error to /join (422), no
   assert.equal(body.checkoutUrl, undefined); assert.equal(body.receipt, '9');
 });
 
-test('join page: Annual shows only the monthly-only warning; switching back to Monthly restores the code, tag and total without re-entry', async () => {
+test('join page: Annual says plainly the code is NOT applied, why, and how to fix it; switching back to Monthly restores the code, tag and total without re-entry', async () => {
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   const code = html.slice(html.indexOf('const promoState = {'), html.indexOf('async function applyPromo'));
-  const el = () => ({ textContent: '', hidden: false, open: false, style: {}, value: '', classList: { toggle(c, on) { this.on = on ? c : ''; } } });
-  const els = { firstMonthTag: el(), priceSummary: el(), promoMsg: el(), promoBox: el(), promoClear: el(), promoInput: el(), refBanner: el(), clubCaptain: { checked: false } };
+  const el = () => ({ textContent: '', hidden: false, open: false, style: {}, value: '', classList: { set: {}, get on() { return Object.keys(this.set).filter(k => this.set[k]).join(' '); }, toggle(c, on) { this.set[c] = Boolean(on); } } });
+  const els = { firstMonthTag: el(), priceSummary: el(), promoMsg: el(), promoBox: Object.assign(el(), { querySelector: () => els.promoSummary }), promoSummary: el(), promoFix: el(), promoNote: el(), promoClear: el(), promoInput: el(), refBanner: el(), clubCaptain: { checked: false } };
   let period = 'monthly';
   const ctx = vm.createContext({ document: { getElementById: id => els[id], querySelector: () => ({ value: period }) }, sessionStorage: { removeItem() {} } });
   vm.runInContext(code, ctx);
@@ -215,14 +215,17 @@ test('join page: Annual shows only the monthly-only warning; switching back to M
   assert.match(msg(), /Applied: first month free, Club Captain included/);
   assert.equal(sum(), 'Code MAC-5YZAHJ applied. Due today: $0.00 (Club Captain free this month too). Then $14.99/month starting next month.');
   period = 'annual'; vm.runInContext('updatePricing()', ctx);
-  assert.equal(els.firstMonthTag.hidden, true); assert.equal(msg(), ''); assert.doesNotMatch(sum() + msg(), /Applied|first month free|Club Captain included/);
-  assert.equal(sum(), 'Promo codes apply to monthly plans. Switch to monthly to use MAC-5YZAHJ.');
+  assert.equal(els.firstMonthTag.hidden, true); assert.doesNotMatch(sum() + msg(), /applied\.|first month free|Club Captain included/);
+  assert.equal(els.promoBox.classList.on, 'promo-off'); assert.equal(els.promoSummary.textContent, 'Promo code NOT applied');
+  assert.match(msg(), /^NOT APPLIED\. MAC-5YZAHJ is saved, but promo codes only work on the Monthly plan, and you have Annual selected\./);
+  assert.equal(sum(), 'As it stands, you pay $163.99 today with no discount. To use MAC-5YZAHJ, switch to Monthly.');
+  assert.equal(els.promoFix.hidden, false); assert.equal(els.promoNote.hidden, true); assert.match(els.promoFix.textContent, /Switch to Monthly/);
   period = 'monthly'; vm.runInContext('updatePricing()', ctx);
   assert.equal(els.firstMonthTag.hidden, false); assert.match(msg(), /first month free, Club Captain included/); assert.match(sum(), /Due today: \$0\.00/);
   els.clubCaptain.checked = false; vm.runInContext('updatePricing()', ctx);
   assert.equal(sum(), 'Code MAC-5YZAHJ applied. Due today: $0.00. Then $7.99/month starting next month.'); assert.doesNotMatch(msg(), /Club Captain/);
   apply(', coversCaptain: false'); els.clubCaptain.checked = true; vm.runInContext('updatePricing()', ctx); // a membership-only code with Captain checked
-  assert.match(msg(), /covers the membership only/); assert.doesNotMatch(sum(), /\$0\.00/);
+  assert.match(msg(), /NOT APPLIED\. MAC-5YZAHJ covers the membership only/); assert.doesNotMatch(sum(), /\$0\.00/); assert.equal(els.promoBox.classList.on, 'promo-off');
   vm.runInContext('clearPromo()', ctx);
   assert.equal(els.promoClear.hidden, true); assert.equal(els.priceSummary.hidden, true); assert.equal(els.promoInput.value, ''); assert.equal(vm.runInContext('refDismissed', ctx), true);
 });

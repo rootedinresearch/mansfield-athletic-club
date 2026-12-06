@@ -271,6 +271,8 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             #contactStep details.mac-more[open] > summary::before { content:'− '; }
                             #contactStep details#promoBox.promo-on { border:1px solid rgba(52,211,153,.7); background:rgba(16,185,129,.12); padding:10px 12px; border-radius:2px; }
                             #contactStep details#promoBox.promo-on > summary { color:#6EE7B7; }
+                            #contactStep details#promoBox.promo-off { border:1px solid rgba(251,191,36,.8); background:rgba(245,158,11,.12); padding:10px 12px; border-radius:2px; }
+                            #contactStep details#promoBox.promo-off > summary { color:#fcd34d; }
                             #contactStep .mac-note { font-size:12px; color:#B4B4C0; }
                         </style>
                         <div class="rounded-sm px-4 py-3" style="background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.6)">
@@ -369,7 +371,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             <h3 class="mac-h" id="stepPlan"><b>2</b> Choose your plan</h3>
                             <div class="space-y-3">
                                 <label class="mac-choice"><input type="radio" class="mac-radio" name="billingPeriod" value="monthly" checked> <span class="flex-1"><strong>Monthly</strong> · $7.99/month</span> <span id="firstMonthTag" hidden class="text-xs font-bold uppercase tracking-wider" style="color:#D9A441"><s style="color:#A0A0AE">$7.99</s> $0 first month</span></label>
-                                <label class="mac-choice"><input type="radio" class="mac-radio" name="billingPeriod" value="annual"> <span class="flex-1"><strong>Annual</strong> · $79.99/year, charged upfront</span></label>
+                                <label class="mac-choice"><input type="radio" class="mac-radio" name="billingPeriod" value="annual"> <span class="flex-1"><strong>Annual</strong> · $79.99/year, billed annually</span></label>
                                 <label class="mac-choice"><input id="clubCaptain" type="checkbox" class="mac-box"> <span class="flex-1"><strong>Add Club Captain</strong> · +$7/month<span class="mac-note block">Schedule and host games for the club. $14.99/month total ($163.99/year annual).</span></span></label>
                                 <details id="promoBox" class="mac-more">
                                     <summary>Have a promo code?</summary>
@@ -379,7 +381,8 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                     </div>
                                     <p id="promoMsg" role="status" aria-live="polite" class="text-xs mt-2"></p>
                                     <button type="button" id="promoClear" hidden class="text-xs underline mt-1 cursor-pointer" style="color:#F4F4F6;background:none;border:0;padding:4px 0">Remove code</button>
-                                    <p class="mac-note mt-2">A valid code makes your first month free, Club Captain included, and we add it to your checkout for you. It replaces the automatic founding offer (one free month per checkout). Monthly plans only.</p>
+                                    <button type="button" id="promoFix" hidden class="mt-2 bg-gold hover:bg-goldbright text-void font-display text-xs font-bold uppercase tracking-[0.15em] px-4 py-2.5 rounded-sm cursor-pointer"></button>
+                                    <p id="promoNote" class="mac-note mt-2">A valid code makes your first month free, Club Captain included, and we add it to your checkout for you. It replaces the automatic founding offer (one free month per checkout). Monthly plans only.</p>
                                 </details>
                                 <p id="priceSummary" hidden class="text-sm font-semibold" style="color:#6EE7B7" role="status" aria-live="polite"></p>
                                 <p class="mac-note">Renews automatically until canceled. The founding offer and promo codes apply to monthly plans only.</p>
@@ -1021,20 +1024,30 @@ fbq('init','1146083675004600');fbq('track','PageView');
             const monthly = period === 'monthly', on = promoState.applied, code = promoState.code;
             const paint = (el, text, color) => { el.textContent = text; el.style.color = color; };
             const GREEN = '#6EE7B7', AMBER = '#fcd34d', RED = '#fca5a5';
-            if (box) box.classList.toggle('promo-on', on);
+            const blockedAnnual = on && !monthly;
+            const blockedCaptain = on && monthly && promoState.free && captain && promoState.coversCaptain === false;
+            const off = blockedAnnual || blockedCaptain; // a code is held but is NOT being applied
+            const fix = document.getElementById('promoFix'), note = document.getElementById('promoNote'), sumLabel = box ? box.querySelector('summary') : null;
+            if (box) { box.classList.toggle('promo-on', on && !off); box.classList.toggle('promo-off', off); }
+            if (sumLabel) sumLabel.textContent = off ? 'Promo code NOT applied' : (on ? 'Promo code applied' : 'Have a promo code?');
+            if (note) note.hidden = off;
+            if (fix) fix.hidden = !off;
             if (clear) clear.hidden = !on;
-            tag.hidden = !(on && promoState.free && monthly);
+            tag.hidden = !(on && promoState.free && monthly && !off);
             if (!on) { sum.hidden = true; return; }
             if (box) box.open = true; // a code in use keeps its box open
             sum.hidden = false;
-            if (!monthly) { // Annual: only the monthly-only warning, nothing that says the code is applied
-                paint(msg, '', GREEN);
-                paint(sum, 'Promo codes apply to monthly plans. Switch to monthly to use ' + code + '.', AMBER);
+            if (blockedAnnual) {
+                const due = captain ? '$163.99' : '$79.99';
+                paint(msg, 'NOT APPLIED. ' + code + ' is saved, but promo codes only work on the Monthly plan, and you have Annual selected.', AMBER);
+                paint(sum, 'As it stands, you pay ' + due + ' today with no discount. To use ' + code + ', switch to Monthly.', AMBER);
+                if (fix) { fix.textContent = 'Switch to Monthly and use ' + code; fix.onclick = () => { const m = document.querySelector('input[name="billingPeriod"][value="monthly"]'); if (m) { m.checked = true; m.dispatchEvent(new Event('change', { bubbles: true })); } updatePricing(); }; }
                 return;
             }
-            if (promoState.free && captain && promoState.coversCaptain === false) {
-                paint(msg, code + ' covers the membership only, not Club Captain.', RED);
-                paint(sum, 'Remove Club Captain to use ' + code + ', or use a different code.', RED);
+            if (blockedCaptain) {
+                paint(msg, 'NOT APPLIED. ' + code + ' covers the membership only, and Club Captain is checked.', RED);
+                paint(sum, 'To use ' + code + ', uncheck Club Captain, or enter a code that includes it.', RED);
+                if (fix) { fix.textContent = 'Remove Club Captain and use ' + code; fix.onclick = () => { const c = document.getElementById('clubCaptain'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); updatePricing(); }; }
                 return;
             }
             if (promoState.free) {
