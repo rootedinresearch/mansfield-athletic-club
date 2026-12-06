@@ -91,9 +91,10 @@ test('Captain roster: only their approved events, short names, check-in state', 
 });
 
 test('check-in is scoped to the Captain who owns the approved event', async () => {
-  let q, vals;
-  const sql = async (s, ...v) => { q = s.join('?'); vals = v; return [{ roster_signup_id: 3 }]; };
+  let q = '', vals;
+  const sql = async (s, ...v) => { q += s.join('?') + '\n'; vals = v; return [{ roster_signup_id: 3 }]; };
   assert.equal(await setCheckin(sql, 7, 5, 3, true), true);
+  assert.match(q, /INSERT INTO member_workouts/); // being checked in counts as that day's workout
   assert.match(q, /created_by_account_id/);
   assert.match(q, /status = 'approved'/);
   assert.match(q, /checked_in_at/);

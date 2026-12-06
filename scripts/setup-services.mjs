@@ -157,6 +157,13 @@ async function setup() {
     roster_signup_id BIGINT NOT NULL REFERENCES roster_signups(id),
     sent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (event_id, roster_signup_id))`;
+  await sql`CREATE TABLE IF NOT EXISTS event_ratings (
+    event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    member_id BIGINT NOT NULL REFERENCES roster_signups(id) ON DELETE CASCADE,
+    stars SMALLINT CHECK (stars BETWEEN 1 AND 5),
+    again BOOLEAN NOT NULL DEFAULT false,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (event_id, member_id))`;
   await sql`CREATE TABLE IF NOT EXISTS event_host_reminders (
     event_id BIGINT PRIMARY KEY REFERENCES events(id) ON DELETE CASCADE,
     sent_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
