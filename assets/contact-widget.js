@@ -141,7 +141,7 @@
     if (started) return; started = true;
     bubble('Ask me how the club works: who it is for, what it costs, where we play, and how games get scheduled. For anything else, email Greg.', 'bot');
     var chips = document.createElement('div'); chips.className = 'chips';
-    ['How does it work?', 'What does it cost?', 'Where do you play?', 'Who can join?'].forEach(function (q) {
+    ['How does it work?', 'Who qualifies?', 'Where do you play?', 'How do I find games?', 'What does it cost?', 'How do I use a promo code?', 'Can I bring a friend?', 'How do I manage my account?'].forEach(function (q) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = function () { chips.remove(); send(q); }; chips.appendChild(b);
     });
     log.appendChild(chips);

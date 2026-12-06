@@ -64,3 +64,15 @@ test('chat widget: button opens the chat, "Email Greg instead" opens the form, m
   assert.match(w, /d\.textContent = text/); assert.doesNotMatch(w, /\.innerHTML\s*=\s*(text|t|r\.j)/);
   assert.match(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'), /lib\/faq\.md/);
 });
+
+test('every suggested chat question has an answer in the FAQ', async () => {
+  const w = await readFile(new URL('../assets/contact-widget.js', import.meta.url), 'utf8');
+  const chips = JSON.parse(w.match(/forEach\(function \(q\)/) ? w.match(/\[('How does it work\?'[^\]]*)\]/)[0].replace(/'/g, '"') : '[]');
+  const need = { 'How does it work?': /## How does it work\?/, 'Who qualifies?': /## Who can join\?/, 'Where do you play?': /## What do we actually play and where\?/, 'How do I find games?': /## How do I find games and RSVP\?/,
+    'What does it cost?': /## What does it cost\?/, 'How do I use a promo code?': /## How do I use a promo code\?/, 'Can I bring a friend?': /## Can I bring a friend\?/, 'How do I manage my account?': /## How do I manage my account\?/ };
+  assert.ok(chips.length >= 8);
+  const faq = faqText();
+  for (const q of chips) assert.match(faq, need[q], q);
+  assert.match(faq, /## Why are we doing this\?/);
+  assert.match(faq, /Have a promo code\?/); assert.match(faq, /Upcoming pickups/); assert.match(faq, /sign the waiver/);
+});
