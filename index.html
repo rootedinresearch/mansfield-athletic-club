@@ -1413,10 +1413,10 @@ const utmSource = urlParams.get('utm_source') || '';
                 document.getElementById('confirmedSubtext').textContent = message
                     ? message
                     : paid
-                    ? `Payment confirmed. Check ${email || 'your inbox'}: reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
+                    ? `Payment confirmed. Check ${email || 'your inbox'}, and your spam folder first (it typically lands there): reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
                     : emailed === false
-                    ? `Saved ${email} to the club roster. Your welcome email is on its way. Reply to it with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
-                    : `Saved ${email} to the club roster. Check your inbox: reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`;
+                    ? `Saved ${email} to the club roster. Your welcome email is on its way. Check your spam folder, where it typically lands. Reply to it with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
+                    : `Saved ${email} to the club roster. Check your inbox, and your spam folder first (it typically lands there): reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`;
             } else {
                 document.getElementById('confirmedHeading').textContent = `Thanks, ${firstName}.`;
                 document.getElementById('confirmedSubtext').textContent =
@@ -1597,4 +1597,5 @@ const utmSource = urlParams.get('utm_source') || '';
             update();
         })();
     </script>
+<script src="/assets/contact-widget.js" defer></script>
 </body></html>

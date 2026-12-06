@@ -16,7 +16,7 @@
   <div class="card">
     <section id="login">
       <h1>Member Login</h1>
-      <p class="sub">Your personal portal: pickup games, RSVPs and notification settings. No password needed. We email you a one-tap login link.</p>
+      <p class="sub">Your personal portal: pickup games, RSVPs and notification settings. No password needed. We email you a one-tap login link. Check your spam folder; it typically lands there.</p>
       <form id="magicForm">
         <label for="memail">Email</label><input id="memail" type="email" autocomplete="username" required>
         <button class="full" type="submit">Email me a login link</button>
@@ -211,7 +211,7 @@
   $('magicForm').onsubmit = async e => {
     e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
     const r = await api('/api/account?action=magic-request', { email: $('memail').value });
-    b.disabled = false; say('authMsg', r.body.message || 'If that email belongs to a member, a login link is on its way.', r.ok);
+    b.disabled = false; say('authMsg', r.body.message || 'If that email belongs to a member, a login link is on its way.'+' Check your spam folder; it typically lands there.', r.ok);
   };
   $('magicGo').onclick = async () => {
     $('magicGo').disabled = true;
@@ -229,7 +229,7 @@
   $('forgotForm').onsubmit = async e => {
     e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
     const r = await api('/api/captain-forgot', { email: $('femail').value });
-    b.disabled = false; say('authMsg', r.body.message || 'If that email has an account, a reset link is on its way.', r.ok);
+    b.disabled = false; say('authMsg', r.body.message || 'If that email has an account, a reset link is on its way.'+' Check your spam folder; it typically lands there.', r.ok);
   };
   $('setForm').onsubmit = async e => {
     e.preventDefault();
@@ -572,7 +572,7 @@
       if (x.ok) {
         const n = x.body.removedFromSessions || 0;
         panel.remove();
-        say('billMsg', 'Membership canceled. A confirmation is on its way to your email. You keep access until ' + (x.body.accessEnds ? day(x.body.accessEnds) : 'the end of your paid time') + (n ? '. Removed from ' + n + ' later session' + (n === 1 ? '' : 's') + '.' : '.'), true);
+        say('billMsg', 'Membership canceled. A confirmation is on its way to your email (check your spam folder). You keep access until ' + (x.body.accessEnds ? day(x.body.accessEnds) : 'the end of your paid time') + (n ? '. Removed from ' + n + ' later session' + (n === 1 ? '' : 's') + '.' : '.'), true);
         loadPortal();
       } else say('billMsg', x.body.message || 'Could not cancel.');
     } }));
@@ -636,7 +636,7 @@
     e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
     const r = await api('/api/account?action=email-request', { email: $('newEmail').value, password: $('emailPw').value });
     b.disabled = false;
-    say('emailMsg', r.body.message || (r.ok ? 'Check your new inbox.' : 'Could not send.'), r.ok);
+    say('emailMsg', r.body.message || (r.ok ? 'Check your new inbox, and your spam folder.' : 'Could not send.'), r.ok);
     if (r.ok) { $('emailPw').value = ''; }
   };
   $('emailConfirmBtn').onclick = async () => {
