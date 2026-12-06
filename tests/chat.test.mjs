@@ -74,5 +74,5 @@ test('every suggested chat question has an answer in the FAQ', async () => {
   const faq = faqText();
   for (const q of chips) assert.match(faq, need[q], q);
   assert.match(faq, /## Why are we doing this\?/);
-  assert.match(faq, /Have a promo code\?/); assert.match(faq, /Upcoming pickups/); assert.match(faq, /published guest policy/);
+  assert.match(faq, /Have a promo code\?/); assert.match(faq, /Upcoming pickups/); assert.match(faq, /sign the waiver/);
 });
