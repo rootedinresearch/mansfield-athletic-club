@@ -16,21 +16,14 @@
     <link rel="canonical" href="https://mansfield-athletic-club.vercel.app/join">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Mansfield Athletic Club">
-    <meta property="og:title" content="Join Mansfield Athletic Club | See If You Qualify">
-    <meta property="og:description" content="Take the 60-second qualifier to join Mansfield Athletic Club: pickup basketball, ultimate frisbee, sand volleyball and more near Mansfield, TX. $7.99 a month.">
+    <meta property="og:title" content="Mansfield Athletic Club - Now Open">
+    <meta property="og:description" content="Competitive pickup games for former athletes, ages 30-49, every weekend in Mansfield, TX. Claim a free first month.">
     <meta property="og:url" content="https://mansfield-athletic-club.vercel.app/join">
-    <meta property="og:image" content="https://mansfield-athletic-club.vercel.app/assets/sand%20volleyball.jpg">
+    <meta property="og:image" content="https://mansfield-athletic-club.vercel.app/assets/og-now-open.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Join Mansfield Athletic Club | See If You Qualify">
-    <meta name="twitter:description" content="Take the 60-second qualifier to join Mansfield Athletic Club: pickup basketball, ultimate frisbee, sand volleyball and more near Mansfield, TX. $7.99 a month.">
-    <meta name="twitter:image" content="https://mansfield-athletic-club.vercel.app/assets/sand%20volleyball.jpg">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Mansfield Athletic Club">
-    <meta property="og:title" content="Mansfield Athletic Club: the roster is back">
-    <meta property="og:description" content="Former athletes, ages 30-49, competing every weekend in Mansfield, TX. The athlete is still inside. The roster is gone.">
-    <meta property="og:url" content="https://mansfield-athletic-club.vercel.app/join">
-    <meta property="og:image" content="https://mansfield-athletic-club.vercel.app/assets/3v3%20basketball.jpg">
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mansfield Athletic Club - Now Open">
+    <meta name="twitter:description" content="Competitive pickup games for former athletes, ages 30-49, every weekend in Mansfield, TX. Claim a free first month.">
+    <meta name="twitter:image" content="https://mansfield-athletic-club.vercel.app/assets/og-now-open.jpg">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -435,7 +428,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             You're In, <span id="confirmedName" class="text-gold">Athlete</span>.
                         </h3>
                         <p id="confirmedSubtext" class="text-sm text-ash mt-2">
-                            Check your email. We just sent your welcome email.
+                            Check your email, and your spam folder first: it typically lands there. We just sent your welcome email.
                         </p>
                     </div>
 
@@ -454,7 +447,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                     <div id="captainSteps" class="bg-card border border-gold/35 p-4 sm:p-5 space-y-3 rounded-sm" hidden>
                         <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Club Captain // Create Your Account</p>
                         <ol class="space-y-2 text-xs sm:text-sm text-bone">
-                            <li><strong class="text-gold font-display tracking-wider mr-1">01.</strong> We just emailed you a login link (check spam or promotions). It works for 7 days.</li>
+                            <li><strong class="text-gold font-display tracking-wider mr-1">01.</strong> We just emailed you a login link (check your spam folder first, it typically lands there). It works for 7 days.</li>
                             <li><strong class="text-gold font-display tracking-wider mr-1">02.</strong> Tap the link to log in. No password needed.</li>
                             <li><strong class="text-gold font-display tracking-wider mr-1">03.</strong> As a Captain you pick the sport, drop the pin, set the time and add notes. Approved pickup games are posted publicly for the community.</li>
                             <li><strong class="text-gold font-display tracking-wider mr-1">04.</strong> To join a game, open <strong class="text-bone">Upcoming pickups</strong> in your account and tap <strong class="text-bone">I'm in</strong>. Games are members-only.</li>
@@ -465,7 +458,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                     <div id="memberAccount" class="bg-card border border-gold/35 p-4 sm:p-5 space-y-3 rounded-sm" hidden>
                         <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Your Member Account // Log In</p>
                         <ol class="space-y-2 text-xs sm:text-sm text-bone">
-                            <li><strong class="text-gold font-display tracking-wider mr-1">01.</strong> We just emailed you a login link (check spam or promotions). It works for 7 days.</li>
+                            <li><strong class="text-gold font-display tracking-wider mr-1">01.</strong> We just emailed you a login link (check your spam folder first, it typically lands there). It works for 7 days.</li>
                             <li><strong class="text-gold font-display tracking-wider mr-1">02.</strong> Tap the link to log in. No password needed.</li>
                             <li><strong class="text-gold font-display tracking-wider mr-1">03.</strong> Pickup games are members-only. Inside your account, open <strong class="text-bone">Upcoming pickups</strong> and tap <strong class="text-bone">I'm in</strong> to RSVP.</li>
                         </ol>
@@ -1150,7 +1143,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                         trackEvent('waitlist_join', { interest: interest, from: 'quiz' });
                     }
                     go.disabled = false; go.textContent = 'JOIN THE WAITLIST';
-                    say('You are on the list. We will email you when a club opens near you.', true);
+                    say('You are on the list. We will email you when a club opens near you. Check your spam folder for our emails; they typically land there.', true);
                     f.querySelectorAll('input,button').forEach(el => { el.disabled = true; });
                 } catch (err) { go.disabled = false; go.textContent = 'JOIN THE WAITLIST'; say('Could not save. Try again.', false); }
             };
@@ -1402,10 +1395,10 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 document.getElementById('confirmedSubtext').textContent = message
                     ? message
                     : paid
-                    ? `Payment confirmed. Check ${email || 'your inbox'}: reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
+                    ? `Payment confirmed. Check ${email || 'your inbox'}, and your spam folder first (it typically lands there): reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
                     : emailed === false
-                    ? `Saved ${email} to the club roster. Your welcome email is on its way. Reply to it with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
-                    : `Saved ${email} to the club roster. Check your inbox: reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`;
+                    ? `Saved ${email} to the club roster. Your welcome email is on its way. Check your spam folder, where it typically lands. Reply to it with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
+                    : `Saved ${email} to the club roster. Check your inbox, and your spam folder first (it typically lands there): reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`;
             } else {
                 document.getElementById('confirmedHeading').textContent = `Thanks, ${firstName}.`;
                 document.getElementById('confirmedSubtext').textContent =
@@ -1568,4 +1561,5 @@ fbq('init','1146083675004600');fbq('track','PageView');
     </script>
 
     <script src="/assets/carousel.js" defer></script>
+<script src="/assets/contact-widget.js" defer></script>
 </body></html>

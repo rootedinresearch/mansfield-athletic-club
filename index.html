@@ -19,17 +19,17 @@
     <meta property="og:title" content="Mansfield TX Men's Pickup Sports | Mansfield Athletic Club">
     <meta property="og:description" content="Mansfield Athletic Club is a men's pickup sports club for former athletes 30-49 in Mansfield, Arlington and Grand Prairie, TX. First month free for 20.">
     <meta property="og:url" content="https://mansfield-athletic-club.vercel.app/">
-    <meta property="og:image" content="https://mansfield-athletic-club.vercel.app/assets/sand%20volleyball.jpg">
+    <meta property="og:image" content="https://mansfield-athletic-club.vercel.app/assets/og-now-open.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Mansfield TX Men's Pickup Sports | Mansfield Athletic Club">
     <meta name="twitter:description" content="Mansfield Athletic Club is a men's pickup sports club for former athletes 30-49 in Mansfield, Arlington and Grand Prairie, TX. First month free for 20.">
-    <meta name="twitter:image" content="https://mansfield-athletic-club.vercel.app/assets/sand%20volleyball.jpg">
+    <meta name="twitter:image" content="https://mansfield-athletic-club.vercel.app/assets/og-now-open.jpg">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Mansfield Athletic Club">
     <meta property="og:title" content="Mansfield Athletic Club: the roster is back">
     <meta property="og:description" content="Former athletes, ages 30-49, competing every weekend in Mansfield, TX. The athlete is still inside. The roster is gone.">
     <meta property="og:url" content="https://mansfield-athletic-club.vercel.app/">
-    <meta property="og:image" content="https://mansfield-athletic-club.vercel.app/assets/3v3%20basketball.jpg">
+    <meta property="og:image" content="https://mansfield-athletic-club.vercel.app/assets/og-now-open.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1413,10 +1413,10 @@ const utmSource = urlParams.get('utm_source') || '';
                 document.getElementById('confirmedSubtext').textContent = message
                     ? message
                     : paid
-                    ? `Payment confirmed. Check ${email || 'your inbox'}: reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
+                    ? `Payment confirmed. Check ${email || 'your inbox'}, and your spam folder first (it typically lands there): reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
                     : emailed === false
-                    ? `Saved ${email} to the club roster. Your welcome email is on its way. Reply to it with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
-                    : `Saved ${email} to the club roster. Check your inbox: reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`;
+                    ? `Saved ${email} to the club roster. Your welcome email is on its way. Check your spam folder, where it typically lands. Reply to it with your sub-13:00 mile screenshot to earn your verified Badass Badge.`
+                    : `Saved ${email} to the club roster. Check your inbox, and your spam folder first (it typically lands there): reply to our welcome email with your sub-13:00 mile screenshot to earn your verified Badass Badge.`;
             } else {
                 document.getElementById('confirmedHeading').textContent = `Thanks, ${firstName}.`;
                 document.getElementById('confirmedSubtext').textContent =
@@ -1597,4 +1597,5 @@ const utmSource = urlParams.get('utm_source') || '';
             update();
         })();
     </script>
+<script src="/assets/contact-widget.js" defer></script>
 </body></html>

@@ -189,7 +189,7 @@
                 });
             }, Promise.resolve()).then(function () {
                 go.disabled = false; go.textContent = 'JOIN THE WAITLIST'; f.reset(); zipWrap.hidden = true;
-                say('You are on the list. We will email you when a club opens near you.', true);
+                say('You are on the list. We will email you when a club opens near you. Check your spam folder for our emails; they typically land there.', true);
             }).catch(function (err) { go.disabled = false; go.textContent = 'JOIN THE WAITLIST'; say(err.message || 'Could not save. Try again.', false); });
         });
     })();
@@ -218,5 +218,6 @@
             </nav>
         </div>
     </footer>
+<script src="/assets/contact-widget.js" defer></script>
 </body>
 </html>
