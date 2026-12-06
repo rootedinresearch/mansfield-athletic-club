@@ -179,7 +179,7 @@
                 .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
                 .then(function (r) {
                     go.disabled = false; go.textContent = 'JOIN THE WAITLIST';
-                    if (r.ok) { f.reset(); say('You are on the list. We will email you when a club opens near you.', true); if (window.gtag) gtag('event', 'waitlist_join', { interest: body.interest }); if (window.fbq) fbq('trackCustom', 'WaitlistJoin', { interest: body.interest }); }
+                    if (r.ok) { f.reset(); say('You are on the list. We will email you when a club opens near you. Check your spam folder for our emails; they typically land there.', true); if (window.gtag) gtag('event', 'waitlist_join', { interest: body.interest }); if (window.fbq) fbq('trackCustom', 'WaitlistJoin', { interest: body.interest }); }
                     else say(r.j.message || 'Could not save. Try again.', false);
                 })
                 .catch(function () { go.disabled = false; go.textContent = 'JOIN THE WAITLIST'; say('Could not save. Try again.', false); });
@@ -210,5 +210,6 @@
             </nav>
         </div>
     </footer>
+<script src="/assets/contact-widget.js" defer></script>
 </body>
 </html>
