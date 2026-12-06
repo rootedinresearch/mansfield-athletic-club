@@ -143,16 +143,16 @@
                         <label for="wlEmail" class="block text-[11px] font-bold uppercase tracking-[0.18em] text-gold">Email</label>
                         <input id="wlEmail" name="email" type="email" autocomplete="email" maxlength="160" class="mt-1 w-full bg-void border border-edge text-bone px-3 py-2.5 rounded-sm" required>
                     </div>
-                    <div>
-                        <label for="wlZip" class="block text-[11px] font-bold uppercase tracking-[0.18em] text-gold">Your zip code</label>
-                        <input id="wlZip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" class="mt-1 w-full bg-void border border-edge text-bone px-3 py-2.5 rounded-sm" required>
-                    </div>
                     <fieldset>
-                        <legend class="block text-[11px] font-bold uppercase tracking-[0.18em] text-gold">Which club do you want?</legend>
-                        <label class="mt-2 flex items-center gap-2 text-sm text-bone"><input type="radio" name="interest" value="coed" class="accent-[#D9A441]"> Coed club</label>
-                        <label class="mt-2 flex items-center gap-2 text-sm text-bone"><input type="radio" name="interest" value="womens" class="accent-[#D9A441]"> Women's club</label>
-                        <label class="mt-2 flex items-center gap-2 text-sm text-bone"><input type="radio" name="interest" value="mens-other-area" class="accent-[#D9A441]"> A men's club in my area (my zip is not in Mansfield)</label>
+                        <legend class="block text-[11px] font-bold uppercase tracking-[0.18em] text-gold">Which clubs do you want? Check all that apply.</legend>
+                        <label class="mt-2 flex items-center gap-2 text-sm text-bone"><input type="checkbox" name="interest" value="coed" class="accent-[#D9A441]"> Coed club</label>
+                        <label class="mt-2 flex items-center gap-2 text-sm text-bone"><input type="checkbox" name="interest" value="womens" class="accent-[#D9A441]"> Women's club</label>
+                        <label class="mt-2 flex items-center gap-2 text-sm text-bone"><input type="checkbox" name="interest" value="mens-other-area" class="accent-[#D9A441]"> A men's club in my area (outside Mansfield)</label>
                     </fieldset>
+                    <div id="wlZipWrap" hidden>
+                        <label for="wlZip" class="block text-[11px] font-bold uppercase tracking-[0.18em] text-gold">Your zip code (so we know where to open next)</label>
+                        <input id="wlZip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" class="mt-1 w-full bg-void border border-edge text-bone px-3 py-2.5 rounded-sm">
+                    </div>
                     <div>
                         <label for="wlNote" class="block text-[11px] font-bold uppercase tracking-[0.18em] text-gold">Anything else? (optional)</label>
                         <input id="wlNote" name="note" maxlength="200" placeholder="Favorite sports, your city" class="mt-1 w-full bg-void border border-edge text-bone px-3 py-2.5 rounded-sm">
@@ -170,19 +170,27 @@
         var f = document.getElementById('wl'), msg = document.getElementById('wlMsg'), go = document.getElementById('wlGo');
         var src = new URLSearchParams(location.search).get('utm_source') || 'direct';
         function say(t, ok) { msg.textContent = t; msg.className = 'text-sm ' + (ok ? 'text-gold' : 'text-red-400'); }
+        var zipWrap = document.getElementById('wlZipWrap');
+        f.querySelectorAll('input[name="interest"]').forEach(function (el) { el.addEventListener('change', function () { zipWrap.hidden = !f.querySelector('input[name="interest"][value="mens-other-area"]:checked'); }); });
         f.addEventListener('submit', function (e) {
             e.preventDefault();
-            var pick = f.querySelector('input[name="interest"]:checked');
-            var body = { name: f.name.value, email: f.email.value, zip: f.zip.value, interest: pick ? pick.value : '', note: f.note.value, website: f.website.value, source: src };
+            var picks = Array.prototype.map.call(f.querySelectorAll('input[name="interest"]:checked'), function (el) { return el.value; });
+            var zip = f.zip.value.trim();
+            if (!picks.length) { say('Check at least one club.', false); return; }
+            if (picks.indexOf('mens-other-area') > -1 && !/^\d{5}$/.test(zip)) { say("Enter your 5-digit zip code for the men's club in your area.", false); f.zip.focus(); return; }
             go.disabled = true; go.textContent = 'SENDING...';
-            fetch('/api/account?action=waitlist-join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-                .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-                .then(function (r) {
-                    go.disabled = false; go.textContent = 'JOIN THE WAITLIST';
-                    if (r.ok) { f.reset(); say('You are on the list. We will email you when a club opens near you. Check your spam folder for our emails; they typically land there.', true); if (window.gtag) gtag('event', 'waitlist_join', { interest: body.interest }); if (window.fbq) fbq('trackCustom', 'WaitlistJoin', { interest: body.interest }); }
-                    else say(r.j.message || 'Could not save. Try again.', false);
-                })
-                .catch(function () { go.disabled = false; go.textContent = 'JOIN THE WAITLIST'; say('Could not save. Try again.', false); });
+            // One waitlist entry per club checked, so each can be counted on its own.
+            picks.reduce(function (chain, interest) {
+                return chain.then(function () {
+                    var body = { name: f.name.value, email: f.email.value, zip: zip, interest: interest, note: f.note.value, website: f.website.value, source: src };
+                    return fetch('/api/account?action=waitlist-join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+                        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || 'Could not save. Try again.'); }); })
+                        .then(function () { if (window.gtag) gtag('event', 'waitlist_join', { interest: interest }); if (window.fbq) fbq('trackCustom', 'WaitlistJoin', { interest: interest }); });
+                });
+            }, Promise.resolve()).then(function () {
+                go.disabled = false; go.textContent = 'JOIN THE WAITLIST'; f.reset(); zipWrap.hidden = true;
+                say('You are on the list. We will email you when a club opens near you. Check your spam folder for our emails; they typically land there.', true);
+            }).catch(function (err) { go.disabled = false; go.textContent = 'JOIN THE WAITLIST'; say(err.message || 'Could not save. Try again.', false); });
         });
     })();
     </script>

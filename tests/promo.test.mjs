@@ -192,7 +192,7 @@ test('promo-check reports whether a free code covers Club Captain', async () => 
 
 test('signup: an offer Stripe will not honor returns an error to /join (422), not a checkout link or a soft retry message', async () => {
   const payload = { elapsedMs: 20000, name: 'A B', phone: '', email: 'a@b.co', competitions: '', pageUrl: 'https://x/join', termsAccepted: true, promoCode: 'FREE1', clubCaptain: true, billingPeriod: 'monthly',
-    quiz: { man: 'yes', age: 'yes', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
+    quiz: { gender: 'male', age: '30s', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
   const h = createSignupHandler(async () => ({ id: 9, inserted: true }), { checkoutEnabled: () => true, startCheckout: async () => { throw new OfferError('We could not apply code FREE1 to your checkout.'); } });
   const res = await h(new Request('https://x/api/signup', { method: 'POST', headers: { origin: 'https://x' }, body: JSON.stringify({ ...payload, requestId: randomUUID() }) }));
   const body = await res.json();
@@ -251,7 +251,7 @@ test('signup keeps terms evidence (ip, browser, page) and treats a typed MAC cod
   const h = createSignupHandler(async c => { saved = c; return { id: 9, inserted: true }; });
   const payload = { elapsedMs: 20000, name: 'A B', phone: '', email: 'a@b.co', competitions: '', pageUrl: 'https://x/join?q=1', requestId: randomUUID(), termsAccepted: true,
     promoCode: 'mac-k7p2qx', termsMeta: { label: 'I agree to the full Terms and Conditions.', acceptedAt: '2026-12-05T21:00:00Z', tz: 'America/Chicago', tzOffsetMin: 360, screen: '1920x1080', lang: 'en-US' },
-    quiz: { man: 'yes', age: 'yes', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
+    quiz: { gender: 'male', age: '30s', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
   const res = await h(new Request('https://x/api/signup', { method: 'POST', headers: { 'x-forwarded-for': '203.0.113.9, 10.0.0.1', 'user-agent': 'TestBrowser/1', origin: 'https://x' }, body: JSON.stringify(payload) }));
   assert.equal(res.status, 200);
   assert.equal(saved.termsIp, '203.0.113.9'); assert.equal(saved.refCode, 'MAC-K7P2QX');

@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { randomUUID } from 'node:crypto';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 
-const payload = { elapsedMs: 20000, name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), termsAccepted: true, dob: '1990-05-01', quiz: { man: 'yes', age: 'yes', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
+const payload = { elapsedMs: 20000, name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), termsAccepted: true, dob: '1990-05-01', quiz: { gender: 'male', age: '30s', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
 function request(data = payload, origin = 'https://example.com') {
   return new Request('https://example.com/api/signup', { method: 'POST', headers: { origin }, body: JSON.stringify(data) });
 }
@@ -122,7 +122,7 @@ test('welcome email only for new qualified signups; failures never block signup'
   const handler = createSignupHandler(async () => ({ id: 7, inserted: true }), { afterSave: async () => { mails++; throw new Error('down'); }, checkoutEnabled: () => true });
   const ok = await (await handler(request({ ...payload, requestId: randomUUID() }))).json();
   assert.equal(ok.status, 'ok'); assert.equal(ok.checkout, false); assert.equal(mails, 1);
-  const no = await (await handler(request({ ...payload, requestId: randomUUID(), quiz: { ...payload.quiz, man: 'no' } }))).json();
+  const no = await (await handler(request({ ...payload, requestId: randomUUID(), quiz: { ...payload.quiz, gender: 'female' } }))).json();
   assert.equal(no.qualified, false); assert.equal(no.checkout, false); assert.equal(mails, 1);
   const dup = createSignupHandler(async () => ({ id: 7, inserted: false }), { afterSave: async () => { mails++; return { sent: true }; } });
   await dup(request()); assert.equal(mails, 1);
@@ -206,7 +206,7 @@ test('7-question tap quiz, cancel/contact pages, workouts messaging', async () =
   assert.doesNotMatch(html, /<select/);
   for (const q of QUIZ) assert.match(html, new RegExp(`id="quiz_${q.id}"`));
   assert.match(html, /Congratulations, <span class="text-gold">you qualify!<\/span>/);
-  assert.match(html, /A pickup game counts\./);
+  assert.match(html, /once a month or more, on average/);
   const { welcomeEmail } = await import('../lib/welcome-email.mjs');
   const mail = welcomeEmail({ name: 'Greg', deadline: 'x' });
   assert.match(mail.text, /A pickup game counts\./); assert.match(mail.html, /A pickup game counts\./);
@@ -273,8 +273,8 @@ test('terms v7: flat 14-day refund; founding offer is first month free', async (
 test('age gate: quiz asks the 30-to-49 question and DOB must land in 30..49 inclusive (server and form)', async () => {
   const { scoreQuiz, QUIZ } = await import('../lib/qualify.mjs');
   const today = new Date('2026-12-01T12:00:00Z');
-  assert.ok(QUIZ.some(q => q.id === 'age' && /30s or 40s/.test(q.question)));
-  assert.deepEqual(scoreQuiz({ ...payload.quiz, age: 'no' }, '1990-05-01', today).reasons, ['age']);
+  assert.ok(QUIZ.some(q => q.id === 'age' && Object.keys(q.options).join() === '20s,30s,40s,50s,60s' && q.pass.join() === '30s,40s'));
+  assert.deepEqual(scoreQuiz({ ...payload.quiz, age: '60s' }, '1990-05-01', today).reasons, ['age']);
   assert.equal(scoreQuiz({ ...payload.quiz }, '1990-05-01', today).qualified, true);
   // Boundaries on 2026-12-01: born 1996-12-01 is exactly 30; 1996-12-02 is 29; 1976-12-02 is 49; 1976-12-01 is 50.
   assert.equal(scoreQuiz(payload.quiz, '1996-12-01', today).meetsProfile, true);
@@ -317,7 +317,7 @@ test('any man qualifies; the rest of the quiz is recorded for reporting', async 
   assert.equal(r.meetsProfile, false);
   assert.deepEqual(r.reasons.sort(), ['age', 'athlete', 'local', 'mile']);
   assert.equal(r.age, 66);
-  assert.equal(scoreQuiz({ ...payload.quiz, man: 'no' }, '1990-05-01', today).qualified, false);
+  assert.equal(scoreQuiz({ ...payload.quiz, gender: 'female' }, '1990-05-01', today).qualified, false);
   assert.equal(scoreQuiz(payload.quiz, '1990-05-01', today).meetsProfile, true);
   let saved;
   const handler = createSignupHandler(async e => { saved = e; return { id: 9, inserted: true }; }, { checkoutEnabled: () => false });
@@ -335,5 +335,41 @@ test('join page has no nested form and no hidden required inputs that block the 
   for (const id of ['qwName', 'qwEmail', 'qwZip']) {
     const tag = form.match(new RegExp(`<input id="${id}"[^>]*>`))[0];
     assert.ok(!/\brequired\b/.test(tag), `${id} must not be required inside the signup form`);
+  }
+});
+
+test('quiz: Male qualifies, Female goes to the waitlist; age is a 20s to 60s choice; only 30s and 40s fit the profile', async () => {
+  const { scoreQuiz, QUIZ } = await import('../lib/qualify.mjs');
+  const base = { gender: 'male', age: '40s', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' };
+  assert.equal(scoreQuiz(base, '').qualified, true);
+  assert.equal(scoreQuiz({ ...base, gender: 'female' }, '').qualified, false);
+  for (const age of ['20s', '50s', '60s']) assert.deepEqual(scoreQuiz({ ...base, age }, '').reasons, ['age']);
+  for (const age of ['30s', '40s']) assert.equal(scoreQuiz({ ...base, age }, '').meetsProfile, true);
+  assert.equal(scoreQuiz({ ...base, age: '70s', gender: 'yes' }, '').answers.age, ''); // unknown values are dropped
+  assert.match(QUIZ.find(q => q.id === 'commit').question, /^Can you participate in a pickup game once a month or more, on average\?$/);
+  assert.match(QUIZ.find(q => q.id === 'afford').question, /^Can you afford \$7\.99 per month to be a part of this community\? \(Your first month is free, automatically, if you are one of the first 20 founding members\.\)$/);
+  const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /Are you a man\?/);
+});
+
+test('waitlist: clubs are check-all; zip is required only for a men\'s club outside Mansfield', async () => {
+  const { cleanWaitlist } = await import('../lib/waitlist.mjs');
+  const who = { name: 'Sam', email: 'sam@example.com' };
+  assert.equal(cleanWaitlist({ ...who, interest: 'womens', zip: '' }).interest, 'womens');
+  assert.equal(cleanWaitlist({ ...who, interest: 'coed', zip: '76063' }).zip, '76063');
+  assert.match(cleanWaitlist({ ...who, interest: 'coed', zip: '76' }).error, /zip/i);
+  assert.match(cleanWaitlist({ ...who, interest: 'mens-other-area', zip: '' }).error, /zip/i);
+  assert.equal(cleanWaitlist({ ...who, interest: 'mens-other-area', zip: '75001' }).zip, '75001');
+  for (const f of ['join.html', 'waitlist.html']) {
+    const html = await readFile(new URL(`../${f}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(html, /type="radio" name="(qwInterest|interest)"/); assert.match(html, /type="checkbox" name="(qwInterest|interest)" value="mens-other-area"/);
+  }
+});
+
+test('"Mansfield, TX" never breaks across lines in visible text', async () => {
+  for (const f of ['index.html', 'contact.html', 'pickup-games-mansfield-tx.html', 'portal.html', 'share.html', 'lib/email-templates.mjs']) {
+    const text = await readFile(new URL(`../${f}`, import.meta.url), 'utf8');
+    const loose = text.split('\n').filter(l => /Mansfield, TX/.test(l) && !/<meta |<title|content="|"name"|"description"/.test(l));
+    assert.deepEqual(loose, [], `${f} has a breakable "Mansfield, TX"`);
   }
 });

@@ -186,12 +186,12 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             @media (prefers-reduced-motion: reduce) { .quiz-stage, .quiz-dot, .quiz-btn { transition: none; } }
                         </style>
                         <div id="quizCard" class="bg-card border border-gold/35 p-5 sm:p-7 rounded-sm" tabindex="-1">
-                            <input type="hidden" id="quiz_man" data-quiz="man" data-question="This is a men's club. Are you a man?" value="">
-                            <input type="hidden" id="quiz_age" data-quiz="age" data-question="Are you in your 30s or 40s (age 30 to 49)?" value="">
+                            <input type="hidden" id="quiz_gender" data-quiz="gender" data-question="Are you male or female?" data-options='[["male","Male"],["female","Female"]]' value="">
+                            <input type="hidden" id="quiz_age" data-quiz="age" data-question="How old are you?" data-options='[["20s","20s"],["30s","30s"],["40s","40s"],["50s","50s"],["60s","60s"]]' value="">
                             <input type="hidden" id="quiz_local" data-quiz="local" data-question="Do you live or work in or near Mansfield (76063)?" value="">
                             <input type="hidden" id="quiz_athlete" data-quiz="athlete" data-question="Did you play competitive sports (high school, college, club, or military)?" value="">
                             <input type="hidden" id="quiz_mile" data-quiz="mile" data-question="Can you run one mile in under 13 minutes? Send proof after you join and we verify it with a Badass Badge on your profile." value="">
-                            <input type="hidden" id="quiz_commit" data-quiz="commit" data-question="Can you get out and be active twice a week? (A pickup game counts.)" value="">
+                            <input type="hidden" id="quiz_commit" data-quiz="commit" data-question="Can you participate in a pickup game once a month or more, on average?" value="">
                             <input type="hidden" id="quiz_afford" data-quiz="afford" data-question="Can you afford $7.99 per month to be a part of this community? (Your first month is free, automatically, if you are one of the first 20 founding members.)" value="">
                             <div class="flex items-center justify-between gap-3 mb-5">
                                 <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
@@ -202,13 +202,10 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             <div class="flex items-center gap-1.5 mb-6" aria-hidden="true"><span class="quiz-dot" data-dot="0"></span><span class="quiz-dot" data-dot="1"></span><span class="quiz-dot" data-dot="2"></span><span class="quiz-dot" data-dot="3"></span><span class="quiz-dot" data-dot="4"></span><span class="quiz-dot" data-dot="5"></span><span class="quiz-dot" data-dot="6"></span></div>
                             <div id="quizStage" class="quiz-stage" aria-live="polite">
                                 <h3 id="quizQuestion" class="font-display text-2xl sm:text-3xl font-bold uppercase text-bone leading-tight min-h-[4.5rem] sm:min-h-[5rem]"></h3>
-                                <div class="grid grid-cols-2 gap-3 mt-6" role="group" aria-labelledby="quizQuestion">
-                                    <button type="button" class="quiz-btn bg-void border border-edge hover:border-gold text-bone font-display text-xl sm:text-2xl font-bold uppercase tracking-[0.14em] py-5 sm:py-6 rounded-sm cursor-pointer" data-answer="yes" onclick="answerQuiz('yes')" aria-pressed="false">Yes</button>
-                                    <button type="button" class="quiz-btn bg-void border border-edge hover:border-gold text-bone font-display text-xl sm:text-2xl font-bold uppercase tracking-[0.14em] py-5 sm:py-6 rounded-sm cursor-pointer" data-answer="no" onclick="answerQuiz('no')" aria-pressed="false">No</button>
-                                </div>
+                                <div id="quizAnswers" class="grid grid-cols-2 gap-3 mt-6" role="group" aria-labelledby="quizQuestion"></div>
                                 <div class="flex items-center justify-between mt-5">
                                     <button type="button" id="quizBackButton" onclick="goBackQuiz()" class="text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold cursor-pointer disabled:opacity-30" disabled>← Back</button>
-                                    <span class="text-[11px] text-ash">Tap an answer or press Y / N</span>
+                                    <span id="quizHint" class="text-[11px] text-ash">Tap an answer or press Y / N</span>
                                 </div>
                             </div>
                             <div id="quizPass" class="quiz-stage text-center py-4" hidden>
@@ -224,13 +221,16 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                 <div id="quizWl" class="mt-5 text-left space-y-3">
                                     <input id="qwName" autocomplete="given-name" maxlength="80" placeholder="First name" aria-label="First name" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm">
                                     <input id="qwEmail" type="email" autocomplete="email" maxlength="160" placeholder="Email" aria-label="Email" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm">
-                                    <input id="qwZip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Zip code" aria-label="Zip code" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm">
                                     <fieldset class="space-y-1">
-                                        <legend class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold mb-1">Which club do you want?</legend>
-                                        <label class="flex items-center gap-2 text-sm text-bone"><input type="radio" name="qwInterest" value="coed" class="accent-[#D9A441]"> Coed club</label>
-                                        <label class="flex items-center gap-2 text-sm text-bone"><input type="radio" name="qwInterest" value="womens" class="accent-[#D9A441]"> Women's club</label>
-                                        <label class="flex items-center gap-2 text-sm text-bone"><input type="radio" name="qwInterest" value="mens-other-area" class="accent-[#D9A441]"> A men's club in my area (outside Mansfield)</label>
+                                        <legend class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold mb-1">Which clubs do you want? Check all that apply.</legend>
+                                        <label class="flex items-center gap-2 text-sm text-bone"><input type="checkbox" name="qwInterest" value="coed" class="accent-[#D9A441]"> Coed club</label>
+                                        <label class="flex items-center gap-2 text-sm text-bone"><input type="checkbox" name="qwInterest" value="womens" class="accent-[#D9A441]"> Women's club</label>
+                                        <label class="flex items-center gap-2 text-sm text-bone"><input type="checkbox" name="qwInterest" value="mens-other-area" class="accent-[#D9A441]"> A men's club in my area (outside Mansfield)</label>
                                     </fieldset>
+                                    <div id="qwZipWrap" hidden>
+                                        <label for="qwZip" class="block text-[11px] font-bold uppercase tracking-[0.16em] text-gold mb-1">Your zip code (so we know where to open next)</label>
+                                        <input id="qwZip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Zip code" aria-label="Your zip code" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm">
+                                    </div>
                                     <input id="qwHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0">
                                     <button type="button" id="qwGo" class="w-full bg-gold hover:bg-goldbright text-void font-display text-sm font-bold uppercase tracking-[0.15em] px-5 py-3 rounded-sm transition cursor-pointer">JOIN THE WAITLIST</button>
                                     <p id="qwMsg" role="status" aria-live="polite" class="text-sm"></p>
@@ -936,6 +936,11 @@ fbq('init','1146083675004600');fbq('track','PageView');
             document.getElementById('quizStage').classList.remove('is-leaving', 'is-entering');
         }
 
+        // Yes / No unless the hidden input lists its own choices as data-options='[["value","Label"],...]'.
+        function quizOptions(input) {
+            try { const o = JSON.parse(input.dataset.options || 'null'); if (Array.isArray(o) && o.length) return o; } catch (e) {}
+            return [['yes', 'Yes'], ['no', 'No']];
+        }
         function renderQuiz(direction) {
             clearTimeout(quizTransitionTimer);
             const inputs = QUIZ_INPUTS();
@@ -944,7 +949,18 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 const input = inputs[quizIndex];
                 document.getElementById('quizQuestion').textContent = input.dataset.question;
                 document.getElementById('quizCounter').textContent = `${quizIndex + 1} / ${inputs.length}`;
-                stage.querySelectorAll('.quiz-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.answer === input.value)));
+                const opts = quizOptions(input), grid = document.getElementById('quizAnswers'), many = opts.length > 2;
+                grid.textContent = '';
+                grid.className = 'grid gap-3 mt-6 ' + (many ? 'grid-cols-3' : 'grid-cols-2');
+                opts.forEach(([value, label]) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button'; btn.dataset.answer = value; btn.textContent = label;
+                    btn.className = 'quiz-btn bg-void border border-edge hover:border-gold text-bone font-display font-bold uppercase tracking-[0.14em] rounded-sm cursor-pointer ' + (many ? 'text-lg py-5' : 'text-xl sm:text-2xl py-5 sm:py-6');
+                    btn.setAttribute('aria-pressed', String(value === input.value));
+                    btn.onclick = () => answerQuiz(value);
+                    grid.appendChild(btn);
+                });
+                document.getElementById('quizHint').textContent = many ? 'Tap an answer' : 'Tap an answer or press Y / N';
                 document.getElementById('quizBackButton').disabled = quizIndex === 0;
                 document.querySelectorAll('[data-dot]').forEach(dot => {
                     const n = Number(dot.dataset.dot);
@@ -964,18 +980,19 @@ fbq('init','1146083675004600');fbq('track','PageView');
 
         function quizQualified() {
             // Any man qualifies. The other answers are saved with the signup so the owner can report on them.
-            const man = QUIZ_INPUTS().find(input => input.dataset.quiz === 'man');
-            return Boolean(man) && man.value === 'yes';
+            const gender = QUIZ_INPUTS().find(input => input.dataset.quiz === 'gender');
+            return Boolean(gender) && gender.value === 'male';
         }
 
         function answerQuiz(answer) {
-            if (quizAnswerPending || document.getElementById('quizStage').hidden || !['yes', 'no'].includes(answer)) return;
-            quizAnswerPending = true;
+            if (quizAnswerPending || document.getElementById('quizStage').hidden) return;
             const inputs = QUIZ_INPUTS();
+            if (!quizOptions(inputs[quizIndex]).some(o => o[0] === answer)) return;
+            quizAnswerPending = true;
             inputs[quizIndex].value = answer;
             if (!quizStartedSent) { quizStartedSent = true; trackEvent('quiz_start'); }
             trackEvent('quiz_answer', { quiz_step: quizIndex + 1, quiz_question: inputs[quizIndex].dataset.quiz || '', quiz_answer: answer });
-            document.querySelectorAll('#quizStage .quiz-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.answer === answer)));
+            document.querySelectorAll('#quizAnswers .quiz-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.answer === answer)));
             quizAnswerTimer = setTimeout(() => {
                 if (quizIndex < inputs.length - 1) { quizIndex += 1; renderQuiz(1); return; }
                 quizAnswerPending = false;
@@ -1092,9 +1109,9 @@ fbq('init','1146083675004600');fbq('track','PageView');
         // ---- Waitlist for visitors who do not qualify (coed, women's, other zip codes) ----
         function prefillWaitlist() {
             const get = id => { const el = document.getElementById('quiz_' + id); return el ? el.value : ''; };
-            const want = get('local') === 'no' && get('man') !== 'no' ? 'mens-other-area' : '';
-            const radio = want && document.querySelector('input[name="qwInterest"][value="' + want + '"]');
-            if (radio) radio.checked = true;
+            const want = get('gender') === 'female' ? 'womens' : get('local') === 'no' ? 'mens-other-area' : '';
+            const box = want && document.querySelector('input[name="qwInterest"][value="' + want + '"]');
+            if (box) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); }
         }
         (function () {
             const f = document.getElementById('quizWl');
@@ -1105,20 +1122,30 @@ fbq('init','1146083675004600');fbq('track','PageView');
             f.querySelectorAll('input[type="text"], input:not([type]), input[type="email"]').forEach(el => {
                 el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
             });
-            go.onclick = e => {
+            const zipWrap = document.getElementById('qwZipWrap');
+            f.querySelectorAll('input[name="qwInterest"]').forEach(el => el.addEventListener('change', () => {
+                zipWrap.hidden = !f.querySelector('input[name="qwInterest"][value="mens-other-area"]:checked');
+            }));
+            go.onclick = async e => {
                 e.preventDefault();
-                const pick = f.querySelector('input[name="qwInterest"]:checked');
-                const body = { name: document.getElementById('qwName').value, email: document.getElementById('qwEmail').value, zip: document.getElementById('qwZip').value,
-                    interest: pick ? pick.value : '', note: '', website: document.getElementById('qwHp').value, source: 'quiz_not_qualified' };
+                const picks = Array.from(f.querySelectorAll('input[name="qwInterest"]:checked')).map(el => el.value);
+                const zip = document.getElementById('qwZip').value.trim();
+                if (!picks.length) { say('Check at least one club.', false); return; }
+                if (picks.includes('mens-other-area') && !/^\d{5}$/.test(zip)) { say('Enter your 5-digit zip code for the men\'s club in your area.', false); document.getElementById('qwZip').focus(); return; }
                 go.disabled = true; go.textContent = 'SENDING...';
-                fetch('/api/account?action=waitlist-join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-                    .then(r => r.json().then(j => ({ ok: r.ok, j })))
-                    .then(r => {
-                        go.disabled = false; go.textContent = 'JOIN THE WAITLIST';
-                        if (r.ok) { say('You are on the list. We will email you when a club opens near you. Check your spam folder for our emails; they typically land there.', true); f.querySelectorAll('input,button').forEach(el => { el.disabled = true; }); trackEvent('waitlist_join', { interest: body.interest, from: 'quiz' }); }
-                        else say(r.j.message || 'Could not save. Try again.', false);
-                    })
-                    .catch(() => { go.disabled = false; go.textContent = 'JOIN THE WAITLIST'; say('Could not save. Try again.', false); });
+                try {
+                    // One waitlist entry per club checked, so each can be counted on its own.
+                    for (const interest of picks) {
+                        const body = { name: document.getElementById('qwName').value, email: document.getElementById('qwEmail').value, zip: zip, interest: interest, note: '', website: document.getElementById('qwHp').value, source: 'quiz_not_qualified' };
+                        const r = await fetch('/api/account?action=waitlist-join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                        const j = await r.json().catch(() => ({}));
+                        if (!r.ok) { say(j.message || 'Could not save. Try again.', false); go.disabled = false; go.textContent = 'JOIN THE WAITLIST'; return; }
+                        trackEvent('waitlist_join', { interest: interest, from: 'quiz' });
+                    }
+                    go.disabled = false; go.textContent = 'JOIN THE WAITLIST';
+                    say('You are on the list. We will email you when a club opens near you. Check your spam folder for our emails; they typically land there.', true);
+                    f.querySelectorAll('input,button').forEach(el => { el.disabled = true; });
+                } catch (err) { go.disabled = false; go.textContent = 'JOIN THE WAITLIST'; say('Could not save. Try again.', false); }
             };
         })();
 
@@ -1147,7 +1174,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
             try {
                 const quiz = QUIZ_INPUTS().map(i => i.value);
                 const contact = !document.getElementById('contactStep').hidden;
-                if (!contact && !quiz.every(v => v === 'yes')) { sessionStorage.removeItem(DRAFT_KEY); return; }
+                if (!contact && !(quiz.every(Boolean) && quiz[0] === 'male')) { sessionStorage.removeItem(DRAFT_KEY); return; }
                 const f = {};
                 DRAFT_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) f[id] = el.value; });
                 const period = document.querySelector('input[name="billingPeriod"]:checked');
@@ -1162,7 +1189,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
             try { d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
             if (!d || !Array.isArray(d.quiz)) return false;
             const inputs = QUIZ_INPUTS();
-            if (d.quiz.length !== inputs.length || !d.quiz.every(v => v === 'yes')) return false;
+            if (d.quiz.length !== inputs.length || !d.quiz.every(Boolean) || d.quiz[0] !== 'male') return false;
             inputs.forEach((el, n) => { el.value = d.quiz[n]; });
             document.querySelectorAll('[data-dot]').forEach(dot => { dot.classList.add('is-done'); dot.classList.remove('is-current'); });
             document.getElementById('quizStage').hidden = true;
@@ -1213,6 +1240,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target && e.target.tagName) || '')) return;
                 const card = document.getElementById('quizCard').getBoundingClientRect();
                 if (card.bottom < 0 || card.top > window.innerHeight) return;
+                if (quizOptions(QUIZ_INPUTS()[quizIndex]).length !== 2 || QUIZ_INPUTS()[quizIndex].dataset.options) return; // Y / N only on yes/no questions
                 if (e.key === 'y' || e.key === 'Y') answerQuiz('yes');
                 if (e.key === 'n' || e.key === 'N') answerQuiz('no');
             });
@@ -1277,7 +1305,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
             const controller = typeof AbortController === 'function' ? new AbortController() : null;
             const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
             try {
-                if (Object.values(quiz).some(v => v !== 'yes' && v !== 'no')) throw new Error('Please answer all qualifier questions.');
+                if (Object.values(quiz).some(v => !v)) throw new Error('Please answer all qualifier questions.');
                 const dobText = document.getElementById('dateOfBirth').value.trim();
                 if (dobText && !dob) throw new Error('Enter your date of birth as MM/DD/YYYY, or leave it blank.');
                 if (dob) { const dobAge = ageFromIso(dob); if (dobAge < 30 || dobAge > 49) trackEvent('age_outside_profile'); } // recorded, not blocked
