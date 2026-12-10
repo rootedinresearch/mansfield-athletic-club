@@ -76,3 +76,11 @@ test('every suggested chat question has an answer in the FAQ', async () => {
   assert.match(faq, /## Why are we doing this\?/);
   assert.match(faq, /Have a promo code\?/); assert.match(faq, /Upcoming pickups/); assert.match(faq, /sign the waiver/);
 });
+
+test('chat: handoff marker is stripped and flagged so the widget can collect an email', async () => {
+  const r = await answer(ask('Do you have a Dallas club?'), env, ok('I am not sure. The club will email you back. [[HANDOFF]]'));
+  assert.deepEqual(r, { status: 200, body: { status: 'ok', reply: 'I am not sure. The club will email you back.', handoff: true } });
+  assert.match(systemPrompt(), /\[\[HANDOFF\]\]/);
+  const w = await readFile(new URL('../assets/contact-widget.js', import.meta.url), 'utf8');
+  assert.match(w, /j\.handoff/); assert.match(w, /action=contact-inquiry/);
+});

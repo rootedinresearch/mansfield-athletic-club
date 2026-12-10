@@ -47,6 +47,9 @@
 .mac-chat form button:disabled{opacity:.5}\
 .mac-chat footer{display:flex;justify-content:space-between;gap:8px;padding:0 14px 10px;font-size:11px;color:#9A9AA3}\
 .mac-chat footer a,.mac-chat footer button{background:none;border:0;padding:0;color:#D9A441;font:600 12px Inter,Arial,sans-serif;text-decoration:underline;cursor:pointer}\
+.mac-chat .hand{align-self:stretch;display:flex;flex-direction:column;gap:6px;border:1px solid rgba(217,164,65,.5);padding:10px}\
+.mac-chat .hand input{background:#08080A;color:#F4F4F6;border:1px solid #3a3a44;border-radius:2px;padding:10px;font:14px Inter,Arial,sans-serif}\
+.mac-chat .hand button{background:#D9A441;color:#08080A;border:0;border-radius:2px;padding:10px;font:700 12px Oswald,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}\
 .mac-ask-hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -148,6 +151,21 @@
   }
   function openChat() { last = document.activeElement; chat.classList.add('on'); startChat(); setTimeout(function () { chat.querySelector('#macChatIn').focus(); }, 30); try { if (typeof gtag === 'function') gtag('event', 'chat_open', { page: page }); } catch (x) {} }
   function closeChat() { chat.classList.remove('on'); if (last && last.focus) last.focus(); }
+  // The bot could not answer: collect an email (and optional first name) and send the question to the club inbox.
+  function handoff(question) {
+    var f = document.createElement('form'); f.className = 'hand';
+    f.innerHTML = '<input type="text" maxlength="80" placeholder="First name (optional)" aria-label="First name" autocomplete="given-name"><input type="email" maxlength="160" required placeholder="Your email" aria-label="Your email" autocomplete="email"><button type="submit">Send my question to the club</button>';
+    log.appendChild(f); log.scrollTop = log.scrollHeight;
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ins = f.querySelectorAll('input'), nm = ins[0].value.trim(), em = ins[1].value.trim(), b = f.querySelector('button');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { ins[1].focus(); return; }
+      b.disabled = true; b.textContent = 'Sending...';
+      fetch('/api/account?action=contact-inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nm || 'Chat visitor', email: em, message: question, page: 'chat', website: '' }) })
+        .then(function (r) { if (!r.ok) throw 0; f.remove(); bubble('Sent. The club will reply to ' + em + ' within 24 hours. Check spam if you do not see it.', 'bot'); try { if (typeof gtag === 'function') gtag('event', 'contact_inquiry', { page: 'chat' }); } catch (x) {} })
+        .catch(function () { b.disabled = false; b.textContent = 'Send my question to the club'; bubble('Could not send. Try again, or use "Email Greg instead".', 'bot'); });
+    });
+  }
   function send(text) {
     text = String(text || '').trim(); if (!text || busy) return;
     if (text.length > 1000) { bubble('Keep it under 1000 characters, or use "Email Greg instead".', 'bot'); return; }
@@ -159,6 +177,7 @@
       .then(function (r) {
         var t = r.ok && r.j.reply ? r.j.reply : (r.j.message || 'I could not answer that just now. Please use "Email Greg instead".');
         wait.textContent = t; if (r.ok) history.push({ role: 'assistant', content: t }); else history.pop();
+        if (r.ok && r.j.handoff) handoff(text);
       })
       .catch(function () { wait.textContent = 'I could not answer that just now. Please use "Email Greg instead".'; history.pop(); })
       .then(function () { busy = false; chat.querySelector('#macChatGo').disabled = false; log.scrollTop = log.scrollHeight; });
