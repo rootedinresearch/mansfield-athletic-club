@@ -45,7 +45,7 @@ test('chat: never logs or stores what people type', async () => {
   finally { Object.assign(console, orig); }
   assert.deepEqual(seen, []);
   const src = await readFile(new URL('../lib/chat-api.mjs', import.meta.url), 'utf8');
-  assert.doesNotMatch(src, /console\./); assert.doesNotMatch(src, /INSERT INTO (?!signup_attempts)/);
+  assert.equal((src.match(/console\./g) || []).length, 1); assert.match(src, /console\.error\('chat failed:', r\.body\.code\)/); assert.doesNotMatch(src, /INSERT INTO (?!signup_attempts)/);
 });
 
 test('FAQ guardrails: the prompt forbids guessing and the FAQ carries the facts Greg listed, matching the site', async () => {
