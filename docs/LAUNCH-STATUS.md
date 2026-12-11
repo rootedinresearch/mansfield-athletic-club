@@ -256,3 +256,22 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Fix: one discount always. With Captain, referral codes use a per-member `MAC-XXXXXX-C` variant (same limits) on a coupon covering membership and Captain; the automatic founding offer uses a combined coupon capped at the same 20 spots; typed Stripe codes are used as-is only if their coupon covers Captain, otherwise /join shows a clear error.
 - A validated offer Stripe will not honor now returns an error to /join (422) instead of a full-price checkout. The retry endpoints (/api/checkout, /api/pay) now carry the saved code, and a resubmission keeps the latest plan, Captain and code choices.
 - /join: Annual shows only the monthly-only warning; Monthly restores code, tag and total. A code in use opens its box in green, with a Remove code link. Founding copy now says it is automatic (first 20, no code) and that a code replaces it.
+
+## Dec 11, 2026 — simpler checkout, early lead capture
+- Quiz result screen now asks for name + email ("Claim my spot"). `POST /api/account?action=quiz-lead` (lib/lead-api.mjs) saves a qualified lead to `roster_signups` immediately and emails the owner. `/api/signup` later completes the same row (same request id); paid rows are never rewritten.
+- Meta `Lead` now fires at that capture. Checkout start fires `InitiateCheckout` (was `Lead`).
+- Checkout page: name/email hidden when already captured (Change link), Monthly only by default (Annual under "Pay yearly instead"), Captain checkbox and FAQ removed (Captain is added from the member account after joining), promo box only shows when a referral code is in the link, "14-day refund" dropped from the trust line, banner says "free 1-month trial".
+- Open: the intro paragraph above the quiz still mentions a game-day text list and weekend afternoon meetups. Games are emailed and no meetup time goes in copy; edit when copy is next touched.
+
+## Dec 11, 2026 (later) — capture before result, schedule delivery, sports picker
+- Name + email are now asked as the LAST quiz step, before the result is shown. The same step asks how the member wants the schedule of upcoming pickup games: Email, Text or Both (Text/Both ask for a mobile number and an SMS consent box). Saved in `roster_signups.schedule_delivery` (new column, added by setup-services) and shown in the new-lead email. The site stores the preference; it does not send texts itself.
+- Non-qualified visitors skip the lead save; their name/email prefill the waitlist form.
+- Nav: MEETUPS is now SCHEDULE and PICKUP LINEUP is now SPORTS on every page.
+- Home page: each of the 15 sports opens a picker (View the schedule / Schedule a game). Both go to `/join?sport=...&intent=view|host`; a banner on /join explains what joining unlocks and links to member login. Scheduling a game requires Club Captain.
+- Still stale: the "Weekend afternoon meetups ... 75 minutes" section on the home page (#meetups) and the intro paragraph on /join (4 options sent to Greg).
+
+## 2026-12-11 — Open to everyone + guided chat
+- Quiz is now 4 steps: zip code, "Did you play sports?" (High school, college, club or military), "Can you run a 13-minute mile?", "Do you want a free trial before your membership begins?". No gender or age gate; any valid 5-digit zip qualifies; other answers are recorded only.
+- Home page: removed "Men 30s & 40s" and the founding-member box. Sports renamed (Flag Football, Soccer, Sand Volleyball, Disc Golf, Mountain Biking / Cycling, etc.).
+- Chat widget: four guided steps (Discover, Value, Offer, Join); prompts return after every answer; visitor can jump steps or type freely.
+- Still open: /pickup-games-mansfield-tx page and server-side free-month logic still mention the first-20 offer.

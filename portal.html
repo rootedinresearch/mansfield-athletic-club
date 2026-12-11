@@ -614,7 +614,7 @@
     const end = b.nextPayment ? day(b.nextPayment.date) : 'the end of your paid time';
     const panel = el('div', { id: 'cancelPanel', style: 'margin-top:14px;padding-top:14px;border-top:1px solid #2a2a30' });
     panel.appendChild(el('h3', { text: 'Before you go' }));
-    panel.appendChild(el('p', { class: 'sub', text: 'You will not be charged again and you keep access until ' + end + '. You will be removed from any sessions after that date. Payments made after your first 14 days are not refundable. Cancel at least 7 days before your renewal date to avoid the next charge.' }));
+    panel.appendChild(el('p', { class: 'sub', text: 'You will not be charged again and you keep access until ' + end + '. You will be removed from any sessions after that date. Payments are not refundable after the 30-day trial.' }));
     panel.appendChild(el('p', { class: 'sub', text: 'Optional: what is the main reason you are leaving?' }));
     const name = 'cancelReason';
     CANCEL_REASONS.forEach(([v, t]) => {

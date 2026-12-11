@@ -40,6 +40,11 @@
 .mac-chat .b.bot{align-self:flex-start;background:#1c1c22;border:1px solid #2a2a32}\
 .mac-chat .b.me{align-self:flex-end;background:#D9A441;color:#08080A}\
 .mac-chat .chips{display:flex;flex-wrap:wrap;gap:6px}\
+.mac-chat .stages{display:flex;gap:4px;width:100%;margin-bottom:2px}\
+.mac-chat .stages button{flex:1;border-radius:2px;padding:6px 4px;font-size:11px;color:#9A9AA3;border-color:#3a3a44}\
+.mac-chat .stages button[aria-pressed=true]{color:#08080A;background:#D9A441;border-color:#D9A441}\
+.mac-chat .chips .cta{background:#D9A441;color:#08080A;border-color:#D9A441}\
+.mac-chat .chips .ghost{color:#9A9AA3;border-color:#3a3a44}\
 .mac-chat .chips button{background:#08080A;color:#D9A441;border:1px solid rgba(217,164,65,.5);border-radius:999px;padding:7px 11px;font:600 12px Inter,Arial,sans-serif;cursor:pointer}\
 .mac-chat form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a32}\
 .mac-chat form input{flex:1;min-width:0;background:#08080A;color:#F4F4F6;border:1px solid #3a3a44;border-radius:2px;padding:11px 12px;font:15px Inter,Arial,sans-serif}\
@@ -47,6 +52,9 @@
 .mac-chat form button:disabled{opacity:.5}\
 .mac-chat footer{display:flex;justify-content:space-between;gap:8px;padding:0 14px 10px;font-size:11px;color:#9A9AA3}\
 .mac-chat footer a,.mac-chat footer button{background:none;border:0;padding:0;color:#D9A441;font:600 12px Inter,Arial,sans-serif;text-decoration:underline;cursor:pointer}\
+.mac-chat .hand{align-self:stretch;display:flex;flex-direction:column;gap:6px;border:1px solid rgba(217,164,65,.5);padding:10px}\
+.mac-chat .hand input{background:#08080A;color:#F4F4F6;border:1px solid #3a3a44;border-radius:2px;padding:10px;font:14px Inter,Arial,sans-serif}\
+.mac-chat .hand button{background:#D9A441;color:#08080A;border:0;border-radius:2px;padding:10px;font:700 12px Oswald,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}\
 .mac-ask-hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -137,31 +145,80 @@
   document.body.appendChild(chat);
   var log = chat.querySelector('#macChatLog'), history = [], busy = false, started = false;
   function bubble(text, who) { var d = document.createElement('div'); d.className = 'b ' + who; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  // Guided path: Discover -> Value -> Offer -> Join. Common questions get instant, pre-written answers (short and always accurate);
+  // anything typed goes to the FAQ assistant. Fresh prompts return after every answer.
+  var STAGES = [
+    { name: 'Discover', chips: ['How does it work?', 'Who is it for?', 'What sports do you play?', 'Where do you play?'] },
+    { name: 'Value', chips: ['How do I find games?', 'Can I bring a friend?', 'What are the membership rules?'] },
+    { name: 'Offer', chips: ['What does it cost?', 'Is there a free trial?', 'How do I cancel?'] }
+  ];
+  var stage = 0, tray = null, asked = {};
+  var ANSWERS = {
+    'How does it work?': 'Captains post pickup games. Members get an alert with the open spots, tap "I\'m in" in their account, and the Captain checks you in when you arrive. Sport, place and time are for members only.',
+    'Who is it for?': 'Former athletes who want to play at their own level. High school, college, club or military experience. Take the quick qualifier to see if you fit.',
+    'What sports do you play?': '15 pickup sports, including flag football, softball, basketball, soccer, sand volleyball, pickleball, ultimate frisbee, disc golf, running and weighted-vest rucks. Captains pick the game.',
+    'Where do you play?': 'In and around Mansfield, TX. Exact locations and times are shown to members only.',
+    'How do I find games?': 'Log in to your member account with a one-tap email link. Upcoming pickups lists each game and its open spots. Tap "I\'m in" to reserve yours.',
+    'Can I bring a friend?': 'Yes. Your friend signs up through your referral link so they count on the roster and sign the waiver. No drop-ins.',
+    'What are the membership rules?': '1) Run a 13-minute mile. It earns the Badass Badge and is not required to join. 2) Stay active about 2 times per month on average. A pickup game counts. 3) Be a good teammate. Egos stay home.',
+    'What does it cost?': '$7.99 per month, or $79.99 per year. A free trial is available while it is offered. Checkout shows the current offer.',
+    'Is there a free trial?': 'Yes, while it is offered. Checkout shows the current offer.',
+    'How do I cancel?': 'Cancel anytime from your member account under Membership & billing. Your access ends at the end of your current billing period. Your first 30 days are a free trial, and payments after the trial are not refundable.'
+  };
+  function clearTray() { if (tray) { tray.remove(); tray = null; } }
+  function nextChips() {
+    var out = [];
+    STAGES.forEach(function (st) { st.chips.forEach(function (q) { if (!asked[q] && out.length < 3) out.push(q); }); });
+    return out;
+  }
+  function showTray() {
+    clearTray();
+    tray = document.createElement('div'); tray.className = 'chips';
+    var add = function (label, fn, cls) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.onclick = fn; tray.appendChild(b); };
+    nextChips().forEach(function (q) { add(q, function () { ask(q); }); });
+    add('Join the club', function () { try { if (typeof gtag === 'function') gtag('event', 'chat_to_join'); } catch (x) {} location.href = '/join'; }, 'cta');
+    log.appendChild(tray); log.scrollTop = log.scrollHeight;
+  }
+  function ask(q) {
+    asked[q] = 1; clearTray(); bubble(q, 'me'); bubble(ANSWERS[q], 'bot'); showTray();
+  }
   function startChat() {
     if (started) return; started = true;
-    bubble('Ask me how the club works: who it is for, what it costs, where we play, and how games get scheduled. For anything else, email Greg.', 'bot');
-    var chips = document.createElement('div'); chips.className = 'chips';
-    ['How does it work?', 'Who qualifies?', 'Where do you play?', 'How do I find games?', 'What does it cost?', 'How do I use a promo code?', 'Can I bring a friend?', 'How do I manage my account?'].forEach(function (q) {
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = function () { chips.remove(); send(q); }; chips.appendChild(b);
-    });
-    log.appendChild(chips);
+    bubble('Questions about the club? Tap one below or type your own.', 'bot');
+    showTray();
   }
   function openChat() { last = document.activeElement; chat.classList.add('on'); startChat(); setTimeout(function () { chat.querySelector('#macChatIn').focus(); }, 30); try { if (typeof gtag === 'function') gtag('event', 'chat_open', { page: page }); } catch (x) {} }
   function closeChat() { chat.classList.remove('on'); if (last && last.focus) last.focus(); }
+  // The bot could not answer: collect an email (and optional first name) and send the question to the club inbox.
+  function handoff(question) {
+    var f = document.createElement('form'); f.className = 'hand';
+    f.innerHTML = '<input type="text" maxlength="80" placeholder="First name (optional)" aria-label="First name" autocomplete="given-name"><input type="email" maxlength="160" required placeholder="Your email" aria-label="Your email" autocomplete="email"><button type="submit">Send my question to the club</button>';
+    log.appendChild(f); log.scrollTop = log.scrollHeight;
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ins = f.querySelectorAll('input'), nm = ins[0].value.trim(), em = ins[1].value.trim(), b = f.querySelector('button');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { ins[1].focus(); return; }
+      b.disabled = true; b.textContent = 'Sending...';
+      fetch('/api/account?action=contact-inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nm || 'Chat visitor', email: em, message: question, page: 'chat', website: '' }) })
+        .then(function (r) { if (!r.ok) throw 0; f.remove(); bubble('Sent. The club will reply to ' + em + ' within 24 hours. Check spam if you do not see it.', 'bot'); try { if (typeof gtag === 'function') gtag('event', 'contact_inquiry', { page: 'chat' }); } catch (x) {} })
+        .catch(function () { b.disabled = false; b.textContent = 'Send my question to the club'; bubble('Could not send. Try again, or use "Email Greg instead".', 'bot'); });
+    });
+  }
   function send(text) {
     text = String(text || '').trim(); if (!text || busy) return;
     if (text.length > 1000) { bubble('Keep it under 1000 characters, or use "Email Greg instead".', 'bot'); return; }
     busy = true; chat.querySelector('#macChatGo').disabled = true;
-    bubble(text, 'me'); history.push({ role: 'user', content: text });
+    clearTray(); bubble(text, 'me'); history.push({ role: 'user', content: text });
     var wait = bubble('...', 'bot');
     fetch('/api/account?action=chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-10) }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (r) {
         var t = r.ok && r.j.reply ? r.j.reply : (r.j.message || 'I could not answer that just now. Please use "Email Greg instead".');
         wait.textContent = t; if (r.ok) history.push({ role: 'assistant', content: t }); else history.pop();
+        if (r.ok && r.j.handoff) handoff(text);
       })
       .catch(function () { wait.textContent = 'I could not answer that just now. Please use "Email Greg instead".'; history.pop(); })
-      .then(function () { busy = false; chat.querySelector('#macChatGo').disabled = false; log.scrollTop = log.scrollHeight; });
+      .then(function () { busy = false; chat.querySelector('#macChatGo').disabled = false; showTray(); chat.querySelector('#macChatIn').focus(); });
   }
   chat.querySelector('#macChatForm').addEventListener('submit', function (e) { e.preventDefault(); var i = chat.querySelector('#macChatIn'); var v = i.value; i.value = ''; send(v); });
   chat.querySelector('.x').addEventListener('click', closeChat);
