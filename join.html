@@ -489,9 +489,10 @@ if(!window.MAC_PREVIEW){fbq('init','1146083675004600');fbq('track','PageView');}
                         </button>
                     </div>
 
-                    <button type="button" onclick="resetRosterForm()" class="text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold underline underline-offset-4 cursor-pointer">
-                        Submit Another Entry
-                    </button>
+                    <div id="loginCta" class="space-y-2">
+                        <a href="/portal" class="block w-full text-center bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-sm py-3.5 rounded-sm transition">Create Account / Log In &rarr;</a>
+                        <p class="text-xs text-ash text-center">Enter the email you signed up with. We send you a login link. No password needed.</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1542,6 +1543,7 @@ if(!window.MAC_PREVIEW){fbq('init','1146083675004600');fbq('track','PageView');}
             const ic = document.getElementById('installCard'); if (ic) ic.hidden = !(qualified && paid);
             document.getElementById('captainSteps').hidden = !(qualified && paid && captain);
             document.getElementById('memberAccount').hidden = !(qualified && paid && !captain);
+            const lc = document.getElementById('loginCta'); if (lc) lc.hidden = !!(qualified && paid);
             document.getElementById('membershipCheckout').hidden = !(qualified && checkout && !paid);
             if (qualified) {
                 document.getElementById('confirmedSubtext').textContent = message
