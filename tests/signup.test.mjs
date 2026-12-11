@@ -383,3 +383,10 @@ test('admin can add games without being a Captain: route mounted, posts live, sk
   const admin = await readFile(new URL('../admin.html', import.meta.url), 'utf8');
   assert.match(admin, /id="gbAll"/); assert.match(admin, /Preload 10 games/); assert.match(admin, /admin-event-create/);
 });
+
+test('homepage waitlist: women\'s and coed groups, name + email + zip required, posts to waitlist-join', async () => {
+  const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(home, /id="wlHome"/); assert.match(home, /COMING SOON/); assert.match(home, /Women's and coed groups are coming/);
+  assert.match(home, /action=waitlist-join/); assert.match(home, /Enter your 5-digit zip code/);
+  assert.match(home, /value="womens"/); assert.match(home, /value="coed"/); assert.doesNotMatch(home.split('id="wlHome"')[1].split('</form>')[0], /mens-other-area/);
+});
