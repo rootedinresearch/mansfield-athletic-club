@@ -255,6 +255,6 @@ test('signup keeps terms evidence (ip, browser, page) and treats a typed MAC cod
   const res = await h(new Request('https://x/api/signup', { method: 'POST', headers: { 'x-forwarded-for': '203.0.113.9, 10.0.0.1', 'user-agent': 'TestBrowser/1', origin: 'https://x' }, body: JSON.stringify(payload) }));
   assert.equal(res.status, 200);
   assert.equal(saved.termsIp, '203.0.113.9'); assert.equal(saved.refCode, 'MAC-K7P2QX');
-  assert.equal(saved.termsEvidence.userAgent, 'TestBrowser/1'); assert.equal(saved.termsEvidence.tz, 'America/Chicago'); assert.equal(saved.termsEvidence.termsVersion, '2026-12-05-v9');
+  assert.equal(saved.termsEvidence.userAgent, 'TestBrowser/1'); assert.equal(saved.termsEvidence.tz, 'America/Chicago'); assert.equal(saved.termsEvidence.termsVersion, '2026-12-11-v10');
   assert.ok(saved.termsEvidence.serverAcceptedAt);
 });

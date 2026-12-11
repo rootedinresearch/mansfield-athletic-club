@@ -67,7 +67,7 @@ test('Stripe-side cancel emails the member and the owner once; portal-recorded c
 test('terms and cancel page say portal cancellation 7 days before renewal; privacy page exists and is linked', () => {
   const r = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
   for (const f of ['terms.html', 'cancel.html']) assert.match(r(f), /member portal/i);
-  assert.match(r('terms.html'), /2026-12-05-v9/);
+  assert.match(r('terms.html'), /2026-12-11-v10/);
   assert.match(r('privacy.html'), /Privacy Policy/);
   for (const f of ['index', 'about', 'cancel', 'contact', 'join', 'terms']) assert.match(r(f + '.html'), /href="\/privacy"/);
   assert.match(r('lib/billing.mjs'), /privacy_policy_url/);

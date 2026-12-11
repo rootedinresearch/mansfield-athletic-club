@@ -56,7 +56,7 @@ Every member gets a personal code (looks like MAC-XXXXXX) to give friends a free
 6. Kids cannot play unless they are members themselves, which means meeting the minimum age and enrolling and paying. Kids may attend public-space games as spectators, but cannot take part unless they meet the minimum age.
 
 ## How do I cancel? Refunds?
-Your subscription renews until canceled. After the first 14 days you can cancel anytime from the member portal (Membership & billing, then Cancel membership) at least 7 days before the next billing date, and you keep access through the end of your paid time. Payments after the first 14 days are not refundable, including annual plans. Full details are in the Terms page.
+Your subscription renews until canceled. Your 14-day money-back window starts on the day of your first payment (after any free trial). You can cancel anytime from the member portal (Membership & billing, then Cancel membership) at least 7 days before the next billing date, and you keep access through the end of your paid time. Payments after those first 14 days are not refundable, including annual plans. Full details are in the Terms page.
 
 ## Email questions
 Emails from the club (welcome email, login links, confirmations) often land in the spam or junk folder, so check there first. Login links work without a password.
