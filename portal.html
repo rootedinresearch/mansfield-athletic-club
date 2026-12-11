@@ -946,13 +946,11 @@
       nx.appendChild(el('button', { type: 'button', text: 'Find a pickup', onclick: () => showTab('schedule') }));
     }
     const g = $('homeGoal'); g.textContent = '';
-    g.appendChild(el('h2', { text: 'Move twice a week' }));
+    g.appendChild(el('h2', { text: 'Move 2x per month on average' }));
     g.appendChild(el('p', { class: 'sub', text: 'Pickups you are checked in to and workouts you log both count. One per day.' }));
-    g.appendChild(el('div', { class: 'goalrow' }, [el('span', { text: 'This week' }), el('strong', { text: st.week + ' of ' + st.weekGoal })]));
-    g.appendChild(meter(Math.min(st.week, st.weekGoal), st.weekGoal, 'This week'));
     g.appendChild(el('div', { class: 'goalrow' }, [el('span', { text: 'This month' }), el('strong', { text: st.month + ' of ' + st.monthGoal })]));
     g.appendChild(meter(Math.min(st.month, st.monthGoal), st.monthGoal, 'This month'));
-    if (st.streak > 0) g.appendChild(el('p', { class: 'streak', text: st.streak + '-week streak' }));
+    if (st.streak > 0) g.appendChild(el('p', { class: 'streak', text: st.streak + '-month streak' }));
     const logged = h.body.loggedToday;
     const lb = el('button', { type: 'button', class: logged ? 'ghost' : '', text: logged ? 'Logged today. Undo' : 'I worked out today' });
     lb.onclick = async () => { lb.disabled = true; const r = await api('/api/account?action=workout-log', { on: !logged }); if (r.ok) { toast(logged ? 'Removed.' : 'Logged. Nice work.'); loadHome(); } else { lb.disabled = false; toast(r.body.message || 'Could not save.'); } };

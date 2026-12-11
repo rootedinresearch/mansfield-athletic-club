@@ -85,6 +85,7 @@ body.adm{display:block}
 
 <div class="shell" id="shell" hidden>
 <nav class="side" id="side" aria-label="Admin sections">
+  <a href="#today" data-v="today">Today</a>
   <a href="#dashboard" data-v="dashboard">Dashboard</a>
   <a href="#people" data-v="people">People <em id="navCount"></em></a>
   <a href="#emails" data-v="emails">Emails</a>
@@ -94,6 +95,14 @@ body.adm{display:block}
 </nav>
 <div class="content">
 <div class="pbanner" id="proofBanner" hidden><div><strong id="proofBannerText"></strong><br><small>Members uploaded a mile-time screenshot. Review it to award the verified Badass Badge.</small></div><button type="button" class="pri" id="proofReview">Review</button></div>
+
+<section id="v-today" hidden>
+  <h1>Today</h1><p class="lede">Games happening now and next, who is in, and how each new member is progressing. Bookmark <strong>/admin#today</strong> on your phone.</p>
+  <div class="btnrow" style="margin:0 0 12px"><button type="button" class="ghost" id="todayRefresh">Refresh</button><span class="count" id="todayStamp" style="align-self:center"></span></div>
+  <div class="panel"><h2>Games</h2><div id="tGames"></div></div>
+  <div class="panel"><h2>New members</h2><div id="tMembers"></div></div>
+  <div class="panel"><h2>Started checkout, not paid</h2><div id="tCheckouts"></div></div>
+</section>
 
 <section id="v-dashboard" hidden>
   <h1>Dashboard</h1><p class="lede">Where the club stands today. Tap any number to open that list.</p>
@@ -259,12 +268,13 @@ body.adm{display:block}
   }
 
   /* ---------- navigation ---------- */
-  var VIEWS = ['dashboard', 'people', 'emails', 'referrals', 'events', 'tools'], view = 'dashboard', stage = 'all', limit = 100, loadedViews = {};
+  var VIEWS = ['today', 'dashboard', 'people', 'emails', 'referrals', 'events', 'tools'], view = 'today', stage = 'all', limit = 100, loadedViews = {};
   function route() {
     var v = (location.hash || '').replace('#', '').split('/')[0];
-    view = VIEWS.indexOf(v) >= 0 ? v : 'dashboard';
+    view = VIEWS.indexOf(v) >= 0 ? v : 'today';
     VIEWS.forEach(function (x) { $('v-' + x).hidden = x !== view; });
     Array.prototype.forEach.call($('side').querySelectorAll('a'), function (a) { a.className = a.getAttribute('data-v') === view ? 'on' : ''; });
+    if (view === 'today') loadToday();
     if (view === 'dashboard') renderDash();
     if (view === 'people') renderPeople();
     if (view === 'emails') loadTemplates();
@@ -635,6 +645,43 @@ body.adm{display:block}
       row.appendChild(who); list.appendChild(row);
     });
   }
+  /* ---------- today: games, roster, new-member progress ---------- */
+  function ago(d) { var m = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / 60000)); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' hr ago' : Math.round(m / 1440) + ' d ago'; }
+  function loadToday() {
+    return api('admin-today').then(function (r) {
+      if (!r.ok) { say('', r.body.message || 'Could not load Today.'); return; }
+      var b = r.body; $('todayStamp').textContent = 'Updated ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      var g = $('tGames'); g.textContent = '';
+      if (b.pending) { var pn = el('p', 'count', b.pending + ' game(s) waiting for your approval. '); var pl = el('a', '', 'Review'); pl.href = '#events'; pn.appendChild(pl); g.appendChild(pn); }
+      if (!b.games.length) g.appendChild(el('p', 'count', 'No games in the next 7 days.'));
+      b.games.forEach(function (x) {
+        var card = el('div', 'arow'), who = el('div', 'who'), live = new Date(x.startsAt) < new Date();
+        who.appendChild(el('strong', '', x.sport + ' · ' + fmtWhen(x.startsAt) + (live ? ' · UNDER WAY' : '') + (x.status === 'pending' ? ' · PENDING' : '')));
+        who.appendChild(el('small', '', x.location + ' · host ' + x.host + ' · ' + x.players.length + (x.capacity ? ' of ' + x.capacity : '') + ' in' + (x.subs.length ? ', ' + x.subs.length + ' sub' : '') + (x.waitlist ? ', ' + x.waitlist + ' waiting' : '')));
+        who.appendChild(el('small', '', x.players.length ? x.players.map(function (p) { return p.name + (p.in ? ' ✓' : ''); }).join(', ') : 'Nobody yet'));
+        card.appendChild(who); g.appendChild(card);
+      });
+      var m = $('tMembers'); m.textContent = '';
+      if (!b.members.length) m.appendChild(el('p', 'count', 'No new members in the last 3 weeks.'));
+      b.members.forEach(function (x) {
+        var card = el('div', 'arow'), who = el('div', 'who'), done = x.steps.filter(function (s) { return s.done; }).length;
+        who.appendChild(el('strong', '', x.name + ' · ' + x.plan + ' · ' + ago(x.paidAt) + (x.canceling ? ' · CANCELING' : '')));
+        who.appendChild(el('small', '', done + ' of ' + x.steps.length + ' steps · ' + x.email + (x.phone ? ' · ' + x.phone : '')));
+        var chips = el('div', 'chips');
+        x.steps.forEach(function (s) { var c = el('span', 'pill ' + (s.done ? 'member' : ''), (s.done ? '✓ ' : '○ ') + s.label); chips.appendChild(c); });
+        who.appendChild(chips);
+        var acts = el('div', 'btnrow');
+        if (!x.steps.filter(function (s) { return s.key === 'login'; })[0].done) acts.appendChild(btn('Resend login link', 'ghost', function () { api('admin-resend-setup', { id: x.id }).then(function (r2) { say('', r2.ok ? 'Login link sent.' : (r2.body.message || 'Could not send.'), r2.ok); }); }));
+        if (x.phone) acts.appendChild(btn('Text', 'ghost', function () { location.href = 'sms:' + x.phone; }));
+        if (acts.childNodes.length) who.appendChild(acts);
+        card.appendChild(who); m.appendChild(card);
+      });
+      var c = $('tCheckouts'); c.textContent = '';
+      if (!b.checkouts.length) c.appendChild(el('p', 'count', 'Nobody stuck at checkout in the last 3 days.'));
+      b.checkouts.forEach(function (x) { var card = el('div', 'arow'), who = el('div', 'who'); who.appendChild(el('strong', '', x.name + ' · ' + ago(x.at))); who.appendChild(el('small', '', x.email + (x.phone ? ' · ' + x.phone : ''))); card.appendChild(who); c.appendChild(card); });
+    });
+  }
+  $('todayRefresh').onclick = loadToday;
   function loadEvents() {
     return api('admin-events').then(function (r) {
       if (!r.ok) { say('', r.body.message || 'Could not load events.'); return; }

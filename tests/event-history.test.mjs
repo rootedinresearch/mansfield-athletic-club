@@ -36,3 +36,12 @@ test('portal wires past games, rating, duplicate and weekly repeat', () => {
   const h = readFileSync(new URL('../portal.html', import.meta.url), 'utf8');
   for (const needle of ['id="pastGames"', 'function renderPast', 'action=rate', 'function duplicate', 'id="repeat"', 'repeatWeeks']) assert.ok(h.includes(needle), needle);
 });
+
+test('admin Today view is wired and owner-only', async () => {
+  const { adminRoutes } = await import('../lib/admin-api.mjs');
+  assert.equal(adminRoutes['admin-today'][0], 'GET');
+  const h = readFileSync(new URL('../admin.html', import.meta.url), 'utf8');
+  for (const n of ['id="v-today"', "'today'", 'admin-today', 'function loadToday']) assert.ok(h.includes(n), n);
+  const src = readFileSync(new URL('../lib/admin-api.mjs', import.meta.url), 'utf8');
+  assert.match(src, /async function today[\s\S]{0,200}ownerSession/);
+});
