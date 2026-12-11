@@ -130,7 +130,7 @@ test('welcome email only for new qualified signups; failures never block signup'
 
 test('stripe checkout applies founding coupon, falls back when exhausted', async () => {
   const { createCheckout } = await import('../lib/stripe-checkout.mjs');
-  const env = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', STRIPE_FOUNDING_COUPON_ID: 'FOUNDING20' };
+  const env = { TRIAL_DAYS: '0', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', STRIPE_FOUNDING_COUPON_ID: 'FOUNDING20' };
   const calls = [];
   const fake = exhausted => async (url, opts) => { const p = new URLSearchParams(opts.body); calls.push(p);
     const coupon = p.get('discounts[0][coupon]');
@@ -221,7 +221,7 @@ test('4-question quiz, cancel/contact pages, workouts messaging', async () => {
 test('homepage has no form; CTAs go to /join; SMS consent optional and stored', async () => {
   const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.doesNotMatch(home, /id="rosterForm"|id="roster"/);
-  assert.match(home, /href="\/join"[^>]*>\s*<span aria-hidden="true" class="text-xs">◆<\/span> See If You Qualify/);
+  assert.match(home, /href="\/join"[^>]*>\s*<span aria-hidden="true" class="text-xs">◆<\/span> Start Your Free Trial/);
   assert.doesNotMatch(home, /href="#roster"/);
   assert.doesNotMatch(home, /gym squad|10:00|10-minute|7 days/i);
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
@@ -240,7 +240,7 @@ test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MOD
   const { createCheckout } = await import('../lib/stripe-checkout.mjs');
   const signup = { signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' };
   const run = async (env, couponOk = true) => { const calls = [];
-    const r = await createCheckout(signup, { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', ...env }, async (url, opts) => {
+    const r = await createCheckout(signup, { TRIAL_DAYS: '0', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', ...env }, async (url, opts) => {
       const p = new URLSearchParams(opts.body); calls.push(p);
       if (p.get('discounts[0][coupon]') && p.get('allow_promotion_codes')) throw new Error('Stripe forbids both');
       return { ok: p.get('discounts[0][coupon]') ? couponOk : true, json: async () => ({ id: 'cs_1', url: 'u' }) }; });
@@ -330,4 +330,14 @@ test('"Mansfield, TX" never breaks across lines in visible text', async () => {
     const loose = text.split('\n').filter(l => /Mansfield, TX/.test(l) && !/<meta |<title|content="|"name"|"description"/.test(l));
     assert.deepEqual(loose, [], `${f} has a breakable "Mansfield, TX"`);
   }
+});
+
+test('default monthly checkout is a real 30-day Stripe trial (TRIAL_DAYS), never stacked with a discount; annual has none', async () => {
+  const { createCheckout, trialLength } = await import('../lib/stripe-checkout.mjs');
+  assert.equal(trialLength({}), 30); assert.equal(trialLength({ TRIAL_DAYS: '14' }), 14); assert.equal(trialLength({ TRIAL_DAYS: '0' }), 0); assert.equal(trialLength({ TRIAL_DAYS: 'abc' }), 30);
+  const run = async (period, env = {}) => { let sent; await createCheckout({ signup: { id: 5, email: 'a@b.co' }, origin: 'https://x.test', billingPeriod: period }, { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', STRIPE_ANNUAL_PRICE_ID: 'price_y', STRIPE_FOUNDING_COUPON_ID: 'C', ...env }, async (url, o) => { if (String(url).endsWith('checkout/sessions')) sent = new URLSearchParams(o.body); return { ok: true, json: async () => ({ id: 'cs_1', url: 'https://stripe.test/c' }) }; }); return sent; };
+  const m = await run('monthly');
+  assert.equal(m.get('subscription_data[trial_period_days]'), '30'); assert.equal(m.get('discounts[0][coupon]'), null);
+  assert.equal((await run('monthly', { TRIAL_DAYS: '14' })).get('subscription_data[trial_period_days]'), '14');
+  assert.equal((await run('monthly', { TRIAL_DAYS: '0' })).get('subscription_data[trial_period_days]'), null);
 });

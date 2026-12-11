@@ -275,3 +275,8 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Home page: removed "Men 30s & 40s" and the founding-member box. Sports renamed (Flag Football, Soccer, Sand Volleyball, Disc Golf, Mountain Biking / Cycling, etc.).
 - Chat widget: four guided steps (Discover, Value, Offer, Join); prompts return after every answer; visitor can jump steps or type freely.
 - Still open: /pickup-games-mansfield-tx page and server-side free-month logic still mention the first-20 offer.
+
+## 2026-12-11 — 30-day free trial for everyone
+- Default monthly checkout now creates a real Stripe subscription trial (`trial_period_days`). Length: env `TRIAL_DAYS` (unset = 30, `0` = off and fall back to the capped Starting Lineup coupon, 1 to 90 = days). To shrink the trial later: set `TRIAL_DAYS` in Vercel (Production) and redeploy. No code change needed.
+- Promo codes and referral links keep their own free first month and never stack with the trial. Annual plans have no trial.
+- No refunds after the trial; cancel anytime, access ends at the end of the billing period (terms v11).
