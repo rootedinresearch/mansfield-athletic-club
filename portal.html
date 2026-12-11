@@ -624,7 +624,7 @@
   const INV_LABEL = { paid: 'Paid', open: 'Due', void: 'Void', uncollectible: 'Unpaid' };
   const kvRow = (k, v) => el('div', { class: 'kv' }, [el('span', { text: k }), el('span', { text: v })]);
 
-  const CANCEL_REASONS = [['too_expensive','Too expensive'],['not_enough_time','Not enough time'],['schedule',"Meetup times don't work for me"],['too_far','Too far away'],['not_enough_players','Not enough people or games near me'],['skill_level',"Skill level wasn't a fit"],['injury','Injury or health'],['moving','Moving away'],['found_other','Found another club or league'],['not_expected',"Wasn't what I expected"],['other','Other'],['no_answer','Prefer not to say']];
+  const CANCEL_REASONS = [['too_expensive','Too expensive'],['not_enough_time','Not enough time'],['schedule',"Game times don't work for me"],['too_far','Too far away'],['not_enough_players','Not enough people or games near me'],['skill_level',"Skill level wasn't a fit"],['injury','Injury or health'],['moving','Moving away'],['found_other','Found another club or league'],['not_expected',"Wasn't what I expected"],['other','Other'],['no_answer','Prefer not to say']];
   function openCancelPanel(b) {
     const old = document.getElementById('cancelPanel'); if (old) { old.remove(); return; }
     const end = b.nextPayment ? day(b.nextPayment.date) : 'the end of your paid time';
