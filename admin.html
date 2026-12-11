@@ -512,7 +512,7 @@ body.adm{display:block}
     var first = (m.name || '').split(' ')[0] || 'there', link = location.origin + '/join?ref=' + encodeURIComponent(m.code) + '&utm_source=referral';
     var sh = tplAll.filter(function (x) { return x.key === 'referral-share'; })[0];
     var post = fill(sh ? sh.text : '', { first: first, code: m.code, link: link });
-    return { first: first, code: m.code, link: link, share: location.origin + '/share?ref=' + encodeURIComponent(m.code) + '&n=' + encodeURIComponent(first), fb: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link) + '&quote=' + encodeURIComponent(post) };
+    return { first: first, code: m.code, link: link, portal: location.origin + '/portal', share: location.origin + '/share?ref=' + encodeURIComponent(m.code) + '&n=' + encodeURIComponent(first), fb: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link) + '&quote=' + encodeURIComponent(post) };
   }
   function tplPreview() {
     var t = tplCur(); if (!t) return; var v = tplVars(t);

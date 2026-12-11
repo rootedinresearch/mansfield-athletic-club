@@ -365,3 +365,12 @@ test('mile proof: only real small images are accepted, routes are mounted, admin
   const m = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
   assert.equal(m.display, 'standalone'); assert.ok(m.icons.some(i => i.sizes === '512x512'));
 });
+
+test('captain welcome email template exists, is hand-sent, and links to the member login', async () => {
+  const { TEMPLATES, render } = await import('../lib/email-templates.mjs');
+  const t = TEMPLATES['captain-welcome'];
+  assert.equal(t.manual, true);
+  const body = render(t.defaults.text, t.sample);
+  assert.match(body, /Club Captain/); assert.match(body, /schedule your own pickup games/); assert.match(body, /\/portal/);
+  assert.ok(!/\{\{/.test(body));
+});
