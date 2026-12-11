@@ -256,3 +256,9 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Fix: one discount always. With Captain, referral codes use a per-member `MAC-XXXXXX-C` variant (same limits) on a coupon covering membership and Captain; the automatic founding offer uses a combined coupon capped at the same 20 spots; typed Stripe codes are used as-is only if their coupon covers Captain, otherwise /join shows a clear error.
 - A validated offer Stripe will not honor now returns an error to /join (422) instead of a full-price checkout. The retry endpoints (/api/checkout, /api/pay) now carry the saved code, and a resubmission keeps the latest plan, Captain and code choices.
 - /join: Annual shows only the monthly-only warning; Monthly restores code, tag and total. A code in use opens its box in green, with a Remove code link. Founding copy now says it is automatic (first 20, no code) and that a code replaces it.
+
+## Dec 11, 2026 — simpler checkout, early lead capture
+- Quiz result screen now asks for name + email ("Claim my spot"). `POST /api/account?action=quiz-lead` (lib/lead-api.mjs) saves a qualified lead to `roster_signups` immediately and emails the owner. `/api/signup` later completes the same row (same request id); paid rows are never rewritten.
+- Meta `Lead` now fires at that capture. Checkout start fires `InitiateCheckout` (was `Lead`).
+- Checkout page: name/email hidden when already captured (Change link), Monthly only by default (Annual under "Pay yearly instead"), Captain checkbox and FAQ removed (Captain is added from the member account after joining), promo box only shows when a referral code is in the link, "14-day refund" dropped from the trust line, banner says "free 1-month trial".
+- Open: the intro paragraph above the quiz still mentions a game-day text list and weekend afternoon meetups. Games are emailed and no meetup time goes in copy; edit when copy is next touched.
