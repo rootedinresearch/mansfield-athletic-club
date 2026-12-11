@@ -262,3 +262,10 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Meta `Lead` now fires at that capture. Checkout start fires `InitiateCheckout` (was `Lead`).
 - Checkout page: name/email hidden when already captured (Change link), Monthly only by default (Annual under "Pay yearly instead"), Captain checkbox and FAQ removed (Captain is added from the member account after joining), promo box only shows when a referral code is in the link, "14-day refund" dropped from the trust line, banner says "free 1-month trial".
 - Open: the intro paragraph above the quiz still mentions a game-day text list and weekend afternoon meetups. Games are emailed and no meetup time goes in copy; edit when copy is next touched.
+
+## Dec 11, 2026 (later) — capture before result, schedule delivery, sports picker
+- Name + email are now asked as the LAST quiz step, before the result is shown. The same step asks how the member wants the schedule of upcoming pickup games: Email, Text or Both (Text/Both ask for a mobile number and an SMS consent box). Saved in `roster_signups.schedule_delivery` (new column, added by setup-services) and shown in the new-lead email. The site stores the preference; it does not send texts itself.
+- Non-qualified visitors skip the lead save; their name/email prefill the waitlist form.
+- Nav: MEETUPS is now SCHEDULE and PICKUP LINEUP is now SPORTS on every page.
+- Home page: each of the 15 sports opens a picker (View the schedule / Schedule a game). Both go to `/join?sport=...&intent=view|host`; a banner on /join explains what joining unlocks and links to member login. Scheduling a game requires Club Captain.
+- Still stale: the "Weekend afternoon meetups ... 75 minutes" section on the home page (#meetups) and the intro paragraph on /join (4 options sent to Greg).

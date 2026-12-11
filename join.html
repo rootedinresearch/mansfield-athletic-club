@@ -135,11 +135,11 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 <a href="/#rules" onclick="trackCtaClick('Nav The 3 Rules')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
                     THE 3 RULES
                 </a>
-                <a href="/#meetups" onclick="trackCtaClick('Nav Meetups')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
-                    MEETUPS
+                <a href="/#meetups" onclick="trackCtaClick('Nav Schedule')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
+                    SCHEDULE
                 </a>
-                <a href="/#lineup" onclick="trackCtaClick('Nav Lineup')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
-                    PICKUP LINEUP
+                <a href="/#lineup" onclick="trackCtaClick('Nav Sports')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
+                    SPORTS
                 </a>
                 <a href="/about" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
                     ABOUT
@@ -185,6 +185,10 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             .quiz-btn:focus-visible { outline: 2px solid #F5B841; outline-offset: 2px; }
                             @media (prefers-reduced-motion: reduce) { .quiz-stage, .quiz-dot, .quiz-btn { transition: none; } }
                         </style>
+                        <div id="intentBanner" hidden class="rounded-sm px-4 py-3 mb-4" style="background:rgba(217,164,65,.12);border:1px solid rgba(217,164,65,.6)">
+                            <p id="intentText" class="text-sm text-bone"></p>
+                            <p class="text-xs mt-1"><a href="/portal" class="underline text-gold">Already a member? Log in</a></p>
+                        </div>
                         <div id="quizCard" class="bg-card border border-gold/35 p-5 sm:p-7 rounded-sm" tabindex="-1">
                             <input type="hidden" id="quiz_gender" data-quiz="gender" data-question="Are you male or female?" data-options='[["male","Male"],["female","Female"]]' value="">
                             <input type="hidden" id="quiz_age" data-quiz="age" data-question="How old are you?" data-options='[["20s","20s"],["30s","30s"],["40s","40s"],["50s","50s"],["60s","60s"]]' value="">
@@ -208,17 +212,33 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                     <span id="quizHint" class="text-[11px] text-ash">Tap an answer or press Y / N</span>
                                 </div>
                             </div>
+                            <div id="quizCapture" class="quiz-stage py-2" hidden>
+                                <h3 class="font-display text-2xl sm:text-3xl font-bold uppercase text-bone leading-tight">Last step. <span class="text-gold">Where do we send your result?</span></h3>
+                                <p class="text-sm text-ash mt-2">Enter your name and email to see if you qualify.</p>
+                                <div class="mt-4 space-y-3 text-left">
+                                    <input type="text" id="capName" maxlength="80" autocomplete="name" placeholder="Full name" aria-label="Full name" class="w-full bg-card border border-edge focus:border-gold px-4 py-4 text-base text-bone placeholder-zinc-500 rounded-sm">
+                                    <input type="email" id="capEmail" maxlength="160" autocomplete="email" inputmode="email" placeholder="Email" aria-label="Email" class="w-full bg-card border border-edge focus:border-gold px-4 py-4 text-base text-bone placeholder-zinc-500 rounded-sm">
+                                    <input id="capHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0">
+                                    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-gold pt-2" id="capDeliveryLabel">How do you want the schedule of upcoming pickup games?</p>
+                                    <div id="capDelivery" class="grid grid-cols-3 gap-2" role="group" aria-labelledby="capDeliveryLabel">
+                                        <button type="button" data-delivery="email" aria-pressed="true" class="quiz-btn bg-void border border-edge hover:border-gold text-bone font-display font-bold uppercase tracking-[0.1em] rounded-sm cursor-pointer text-sm py-4">Email</button>
+                                        <button type="button" data-delivery="text" aria-pressed="false" class="quiz-btn bg-void border border-edge hover:border-gold text-bone font-display font-bold uppercase tracking-[0.1em] rounded-sm cursor-pointer text-sm py-4">Text</button>
+                                        <button type="button" data-delivery="both" aria-pressed="false" class="quiz-btn bg-void border border-edge hover:border-gold text-bone font-display font-bold uppercase tracking-[0.1em] rounded-sm cursor-pointer text-sm py-4">Both</button>
+                                    </div>
+                                    <div id="capTextWrap" hidden class="space-y-3">
+                                        <input type="tel" id="capPhone" maxlength="40" autocomplete="tel" placeholder="Mobile number" aria-label="Mobile number" class="w-full bg-card border border-edge focus:border-gold px-4 py-4 text-base text-bone placeholder-zinc-500 rounded-sm">
+                                        <label class="flex items-start gap-3 cursor-pointer text-xs text-bone"><input type="checkbox" id="capSms" class="mt-0.5" style="width:20px;height:20px;accent-color:#D9A441"> <span>Text me the schedule and club updates. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
+                                    </div>
+                                </div>
+                                <p id="capError" role="alert" hidden class="text-sm mt-3" style="color:#fca5a5"></p>
+                                <button type="button" id="capGo" onclick="submitCapture()" class="mt-5 w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base py-4 rounded-sm transition cursor-pointer">SEE MY RESULT →</button>
+                                <button type="button" onclick="backFromCapture()" class="mt-3 text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold underline underline-offset-4 cursor-pointer">Back</button>
+                            </div>
                             <div id="quizPass" class="quiz-stage text-center py-4" hidden>
                                 <span class="inline-block bg-gold/15 border border-gold text-gold font-display text-[11px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-sm mb-3">✓ Qualified</span>
                                 <h3 class="font-display text-3xl sm:text-4xl font-bold uppercase text-bone">Congratulations, <span class="text-gold">you qualify!</span></h3>
-                                <p class="text-sm text-ash mt-2">Claim your spot on the roster. Where should we send it? Takes 10 seconds.</p>
-                                <div class="mt-5 space-y-3 text-left">
-                                    <input type="text" id="passName" maxlength="80" autocomplete="name" placeholder="Full name" aria-label="Full name" class="w-full bg-card border border-edge focus:border-gold px-4 py-4 text-base text-bone placeholder-zinc-500 rounded-sm">
-                                    <input type="email" id="passEmail" maxlength="160" autocomplete="email" inputmode="email" placeholder="Email" aria-label="Email" class="w-full bg-card border border-edge focus:border-gold px-4 py-4 text-base text-bone placeholder-zinc-500 rounded-sm">
-                                    <input id="passHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:0;width:0;opacity:0">
-                                </div>
-                                <p id="passError" role="alert" hidden class="text-sm mt-2" style="color:#fca5a5"></p>
-                                <button type="button" id="quizContinue" onclick="submitLeadCapture()" class="mt-5 w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base py-4 rounded-sm transition cursor-pointer">CLAIM MY SPOT →</button>
+                                <p class="text-sm text-ash mt-2">Your spot is saved. Pick your plan to claim it.</p>
+                                <button type="button" id="quizContinue" onclick="continueToContact()" class="mt-5 w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base py-4 rounded-sm transition cursor-pointer">PICK YOUR PLAN →</button>
                                 <button type="button" onclick="restartQuiz()" class="mt-3 text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold underline underline-offset-4 cursor-pointer">Change my answers</button>
                             </div>
                             <div id="quizFail" class="quiz-stage text-center py-4" hidden>
@@ -991,7 +1011,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
             quizAnswerTimer = setTimeout(() => {
                 if (quizIndex < inputs.length - 1) { quizIndex += 1; renderQuiz(1); return; }
                 quizAnswerPending = false;
-                showQuizResult(); saveDraft();
+                showCapture();
             }, 220);
         }
 
@@ -1155,6 +1175,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
             quizIndex = 0;
             document.getElementById('quizPass').hidden = true;
             document.getElementById('quizFail').hidden = true;
+            document.getElementById('quizCapture').hidden = true;
             document.getElementById('quizStage').hidden = false;
             document.getElementById('contactStep').hidden = true;
             renderQuiz();
@@ -1174,7 +1195,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 DRAFT_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) f[id] = el.value; });
                 const period = document.querySelector('input[name="billingPeriod"]:checked');
                 sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ quiz, contact, f, sms: document.getElementById('smsConsent').checked,
-                    sports: Array.from(selectedSportTags), period: period ? period.value : 'monthly',
+                    delivery: scheduleDelivery, sports: Array.from(selectedSportTags), period: period ? period.value : 'monthly',
                     captain: document.getElementById('clubCaptain').checked, terms: document.getElementById('termsCheck').checked }));
             } catch (e) {}
         }
@@ -1193,11 +1214,12 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 document.getElementById('contactStep').hidden = false;
                 document.getElementById('quizCard').classList.add('hidden');
             } else {
-                document.getElementById('quizPass').hidden = false;
-                document.getElementById('quizCounter').textContent = 'Qualified';
+                document.getElementById('quizCapture').hidden = false;
+                document.getElementById('quizCounter').textContent = 'Last step';
             }
             DRAFT_FIELDS.forEach(id => { const el = document.getElementById(id); if (el && d.f && typeof d.f[id] === 'string') el.value = d.f[id]; });
             document.getElementById('smsConsent').checked = d.sms === true;
+            if (typeof setDelivery === 'function') setDelivery(d.delivery);
             document.getElementById('clubCaptain').checked = d.captain === true;
             document.getElementById('termsCheck').checked = d.terms === true;
             const radio = document.querySelector('input[name="billingPeriod"][value="' + (d.period === 'annual' ? 'annual' : 'monthly') + '"]');
@@ -1214,35 +1236,81 @@ fbq('init','1146083675004600');fbq('track','PageView');
             return true;
         }
 
-        // Saves name + email the moment a qualified visitor enters them, so an abandoned checkout still leaves a lead.
-        async function submitLeadCapture() {
-            const nameEl = document.getElementById('passName'), emailEl = document.getElementById('passEmail'), err = document.getElementById('passError');
-            const btn = document.getElementById('quizContinue');
-            const name = nameEl.value.trim(), email = emailEl.value.trim();
+        // Arrived from a sport on the home page: say what joining unlocks.
+        function showIntentBanner() {
+            const intent = urlParams.get('intent'); const sport = (urlParams.get('sport') || '').slice(0, 80);
+            if (intent !== 'view' && intent !== 'host') return;
+            const t = document.getElementById('intentText'); if (!t) return;
+            t.textContent = intent === 'view'
+                ? 'Join to see the ' + (sport || 'pickup') + ' schedule and RSVP to games.'
+                : 'Members can RSVP to games. To schedule ' + (sport ? 'a ' + sport + ' game' : 'a game') + ', add Club Captain (+$7/month) from your member account after you join.';
+            document.getElementById('intentBanner').hidden = false;
+        }
+
+        // ---- Last quiz step: name, email and how they want the pickup schedule (before the result is shown) ----
+        let scheduleDelivery = 'email';
+        function setDelivery(v) {
+            scheduleDelivery = ['email', 'text', 'both'].includes(v) ? v : 'email';
+            document.querySelectorAll('#capDelivery [data-delivery]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.delivery === scheduleDelivery)));
+            document.getElementById('capTextWrap').hidden = scheduleDelivery === 'email';
+        }
+        function showCapture() {
+            document.querySelectorAll('[data-dot]').forEach(dot => { dot.classList.add('is-done'); dot.classList.remove('is-current'); });
+            document.getElementById('quizStage').hidden = true;
+            document.getElementById('quizCapture').hidden = false;
+            document.getElementById('quizCounter').textContent = 'Last step';
+            const n = document.getElementById('capName'); if (n && n.focus) n.focus();
+        }
+        function backFromCapture() {
+            document.getElementById('quizCapture').hidden = true;
+            document.getElementById('quizStage').hidden = false;
+            quizIndex = Math.max(0, QUIZ_INPUTS().length - 1);
+            renderQuiz();
+        }
+        document.querySelectorAll && document.addEventListener && document.addEventListener('click', e => {
+            const btn = e.target && e.target.closest ? e.target.closest('#capDelivery [data-delivery]') : null;
+            if (btn) setDelivery(btn.dataset.delivery);
+        });
+        // Qualified visitors are saved as a lead right away, so an abandoned checkout still leaves a contact.
+        async function submitCapture() {
+            const val = id => String((document.getElementById(id) || {}).value || '').trim();
+            const err = document.getElementById('capError'), btn = document.getElementById('capGo');
             const say = t => { err.textContent = t; err.hidden = !t; };
+            const name = val('capName'), email = val('capEmail'), phone = val('capPhone');
+            const wantsText = scheduleDelivery !== 'email';
+            const sms = wantsText && Boolean((document.getElementById('capSms') || {}).checked);
             say('');
-            if (!name) { say('Enter your name.'); nameEl.focus(); return; }
-            if (!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say('Enter a valid email address.'); emailEl.focus(); return; }
+            if (!name) { say('Enter your name.'); document.getElementById('capName').focus(); return; }
+            if (!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say('Enter a valid email address.'); document.getElementById('capEmail').focus(); return; }
+            if (wantsText && phone.replace(/\D/g, '').length < 10) { say('Enter your mobile number, or choose Email.'); document.getElementById('capPhone').focus(); return; }
+            if (wantsText && !sms) { say('Check the box to get texts, or choose Email.'); return; }
             btn.disabled = true; btn.textContent = 'SAVING...';
-            const quiz = {};
-            document.querySelectorAll('[data-quiz]').forEach(q => { quiz[q.dataset.quiz] = q.value; });
-            const controller = typeof AbortController === 'function' ? new AbortController() : null;
-            const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
-            try {
-                await fetch('/api/account?action=quiz-lead', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller ? controller.signal : undefined,
-                    body: JSON.stringify({ name, email, quiz, requestId: rosterRequestId, website: document.getElementById('passHp').value,
-                        elapsedMs: Date.now() - pageLoadedAt, utmSource: utmSource || 'direct',
-                        utmCampaign: (typeof utmCampaign === 'string' ? utmCampaign : ''), pageUrl: window.location.origin + window.location.pathname })
-                });
-            } catch (e) { /* never block the visitor: checkout saves everything again */ }
-            if (timer) clearTimeout(timer);
+            const qualifies = quizQualified();
+            if (qualifies) {
+                const controller = typeof AbortController === 'function' ? new AbortController() : null;
+                const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+                try {
+                    const quiz = {};
+                    document.querySelectorAll('[data-quiz]').forEach(q => { quiz[q.dataset.quiz] = q.value; });
+                    await fetch('/api/account?action=quiz-lead', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller ? controller.signal : undefined,
+                        body: JSON.stringify({ name, email, quiz, requestId: rosterRequestId, website: val('capHp'), elapsedMs: Date.now() - pageLoadedAt,
+                            scheduleDelivery, phone: wantsText ? phone : '', smsConsent: sms,
+                            utmSource: utmSource || 'direct', utmCampaign: (typeof utmCampaign === 'string' ? utmCampaign : ''), pageUrl: window.location.origin + window.location.pathname })
+                    });
+                } catch (e) { /* never block the visitor: checkout saves everything again */ }
+                if (timer) clearTimeout(timer);
+                trackEvent('lead_captured', { schedule_delivery: scheduleDelivery });
+                try { if (typeof fbq === 'function') fbq('track', 'Lead', { content_name: 'MAC quiz lead' }); } catch (e) {}
+            }
             document.getElementById('fullName').value = name;
             document.getElementById('emailAddress').value = email;
-            trackEvent('lead_captured');
-            try { if (typeof fbq === 'function') fbq('track', 'Lead', { content_name: 'MAC quiz lead' }); } catch (e) {}
-            btn.disabled = false; btn.textContent = 'CLAIM MY SPOT →';
-            continueToContact();
+            if (wantsText) { document.getElementById('mobileNumber').value = phone; document.getElementById('smsConsent').checked = sms; }
+            const wn = document.getElementById('qwName'), we = document.getElementById('qwEmail');
+            if (wn && !wn.value) wn.value = name.split(' ')[0]; if (we && !we.value) we.value = email;
+            btn.disabled = false; btn.textContent = 'SEE MY RESULT →';
+            document.getElementById('quizCapture').hidden = true;
+            showQuizResult(); saveDraft();
         }
 
         // Name and email already known (captured in the quiz): hide those fields so checkout is just plan + button.
@@ -1255,7 +1323,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
             if (known) {
                 document.getElementById('knownText').textContent = name + ' · ' + email;
                 line.hidden = false;
-                document.getElementById('stepDetails').style.display = 'none';
+                { const h = document.getElementById('stepDetails'); if (h && h.style) h.style.display = 'none'; }
             }
             return known;
         }
@@ -1263,7 +1331,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
             document.getElementById('nameWrap').hidden = false;
             document.getElementById('emailWrap').hidden = false;
             document.getElementById('knownLine').hidden = true;
-            document.getElementById('stepDetails').style.display = '';
+            { const h = document.getElementById('stepDetails'); if (h && h.style) h.style.display = ''; }
             document.getElementById('fullName').focus();
         }
 
@@ -1274,6 +1342,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
             saveDraft();
             document.getElementById('quizPass').hidden = true;
             document.getElementById('quizCard').classList.add('hidden');
+            if (scheduleDelivery !== 'email') { const det = document.getElementById('mobileNumber').closest('details'); if (det) det.open = true; }
             const known = showKnownContact();
             const first = known ? document.getElementById('stepPlan') : document.getElementById('fullName');
             if (first) { first.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (!known) first.focus({ preventScroll: true }); }
@@ -1281,7 +1350,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
 
         if (typeof document !== 'undefined' && document.addEventListener) {
             document.addEventListener('DOMContentLoaded', () => {
-                if (document.getElementById('quizStage')) { renderQuiz(); restoreDraft(); }
+                if (document.getElementById('quizStage')) { renderQuiz(); restoreDraft(); showIntentBanner(); }
                 const rf = document.getElementById('rosterForm');
                 if (rf) { rf.addEventListener('input', saveDraft); rf.addEventListener('change', saveDraft); rf.addEventListener('click', e => { if (e.target.closest && e.target.closest('.sport-tag')) saveDraft(); }); }
             });
@@ -1369,6 +1438,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                         name, phone, email, dob, quiz, competitions: tagsList,
                         clubCaptain: document.getElementById('clubCaptain').checked,
                         billingPeriod: document.querySelector('input[name="billingPeriod"]:checked').value,
+                        scheduleDelivery: typeof scheduleDelivery === 'string' ? scheduleDelivery : 'email',
                         requestId: rosterRequestId,
                         website: (document.getElementById('hp_website') || {}).value || '',
                         elapsedMs: Date.now() - pageLoadedAt,

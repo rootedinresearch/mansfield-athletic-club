@@ -26,3 +26,13 @@ test('cleanQuizLead rejects missing name, bad email, bad request id and non-qual
 test('cleanQuizLead defaults the source to direct', () => {
   assert.equal(cleanQuizLead({ ...ok, utmSource: '' }).lead.utmSource, 'direct');
 });
+
+test('schedule delivery defaults to email; text needs a phone number and consent', () => {
+  assert.equal(cleanQuizLead(ok).lead.scheduleDelivery, 'email');
+  assert.equal(cleanQuizLead(ok).lead.phone, '');
+  assert.ok(cleanQuizLead({ ...ok, scheduleDelivery: 'text' }).error);
+  assert.ok(cleanQuizLead({ ...ok, scheduleDelivery: 'both', phone: '8175550148' }).error);
+  const t = cleanQuizLead({ ...ok, scheduleDelivery: 'both', phone: '(817) 555-0148', smsConsent: true }).lead;
+  assert.equal(t.scheduleDelivery, 'both'); assert.equal(t.smsConsent, true); assert.equal(t.phone, '(817) 555-0148');
+  assert.equal(cleanQuizLead({ ...ok, scheduleDelivery: 'carrier-pigeon' }).lead.scheduleDelivery, 'email');
+});

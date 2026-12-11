@@ -179,6 +179,8 @@ async function setup() {
     error TEXT)`;
   await sql`CREATE INDEX IF NOT EXISTS lead_emails_signup_idx ON lead_emails (roster_signup_id, sent_at DESC)`;
   await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS referred_by_code TEXT`;
+  // How the member wants the schedule of upcoming pickup games: email, text or both.
+  await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS schedule_delivery TEXT NOT NULL DEFAULT 'email'`;
   await sql`CREATE TABLE IF NOT EXISTS referral_codes (
     id SERIAL PRIMARY KEY,
     member_id INTEGER NOT NULL REFERENCES roster_signups(id) ON DELETE CASCADE,

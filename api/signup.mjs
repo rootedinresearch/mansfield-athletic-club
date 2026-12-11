@@ -33,14 +33,14 @@ export default {
          utm_campaign, page_url, rules_confirmed, environment,
          date_of_birth, quiz_answers, qualified, meets_profile, quiz_reasons, age_at_signup,
          terms_accepted, terms_accepted_at, terms_version, payment_status,
-         sms_consent, sms_consent_at, billing_period, club_captain, referred_by_code, terms_ip, terms_evidence, promo_code)
+         sms_consent, sms_consent_at, billing_period, club_captain, referred_by_code, terms_ip, terms_evidence, promo_code, schedule_delivery)
       VALUES (${entry.requestId}, ${entry.name}, ${entry.phone}, ${entry.email},
         ${entry.competitions}, ${entry.utmSource || 'direct'}, ${entry.utmCampaign},
         ${entry.pageUrl}, ${entry.rulesConfirmed}, ${process.env.VERCEL_ENV || 'development'},
         ${entry.dob}, ${JSON.stringify(entry.quizAnswers)}::jsonb, ${entry.qualified}, ${entry.meetsProfile}, ${entry.quizReasons}, ${entry.ageAtSignup},
         ${entry.termsAccepted}, now(), ${entry.termsVersion}, ${entry.paymentStatus},
         ${entry.smsConsent}, ${entry.smsConsent ? new Date().toISOString() : null}, ${entry.billingPeriod}, ${entry.clubCaptain}, ${cleanRef(entry.refCode) || null},
-        ${entry.termsIp || null}, ${JSON.stringify(entry.termsEvidence || {})}::jsonb, ${entry.promoCode || null})
+        ${entry.termsIp || null}, ${JSON.stringify(entry.termsEvidence || {})}::jsonb, ${entry.promoCode || null}, ${entry.scheduleDelivery || 'email'})
       ON CONFLICT (request_id) DO UPDATE SET request_id = EXCLUDED.request_id,
         -- A quiz-lead row (saved earlier by lib/lead-api.mjs) is completed here; never rewrite a paid row.
         full_name = CASE WHEN roster_signups.payment_status = 'paid' THEN roster_signups.full_name ELSE EXCLUDED.full_name END,
@@ -65,6 +65,7 @@ export default {
         sms_consent_at = CASE WHEN roster_signups.payment_status = 'paid' THEN roster_signups.sms_consent_at ELSE EXCLUDED.sms_consent_at END,
         terms_ip = CASE WHEN roster_signups.payment_status = 'paid' THEN roster_signups.terms_ip ELSE EXCLUDED.terms_ip END,
         terms_evidence = CASE WHEN roster_signups.payment_status = 'paid' THEN roster_signups.terms_evidence ELSE EXCLUDED.terms_evidence END,
+        schedule_delivery = CASE WHEN roster_signups.payment_status = 'paid' THEN roster_signups.schedule_delivery ELSE EXCLUDED.schedule_delivery END,
         -- A retry after a checkout error may change plan, Captain or the code: keep the latest choice (never after payment).
         billing_period = CASE WHEN roster_signups.payment_status = 'paid' THEN roster_signups.billing_period ELSE EXCLUDED.billing_period END,
         club_captain = CASE WHEN roster_signups.payment_status = 'paid' THEN roster_signups.club_captain ELSE EXCLUDED.club_captain END,
