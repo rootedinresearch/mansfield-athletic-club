@@ -99,8 +99,8 @@
 <h2 style="margin:0 0 6px">Message sent</h2><p style="margin:0 0 4px;font-size:14px;color:#F4F4F6">Thanks, <span id="macDoneName"></span>. Greg will reply to <strong id="macDoneEmail"></strong>.</p>\
 <p style="margin:0 0 14px;font-size:13px;color:#9A9AA3">Check your spam folder if you do not see it. It often lands there.</p></div>\
 <div style="border:1px solid rgba(217,164,65,.5);background:rgba(217,164,65,.08);padding:14px;text-align:center"><div style="font:700 11px Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#D9A441">Try it free</div>\
-<p style="margin:6px 0 12px;font-size:14px;color:#F4F4F6"><strong>Your first month is free</strong> while the founding spots last. No code needed.</p>\
-<a class="mac-ask-btn" id="macDoneGo" href="' + ENROLL + '" style="display:block;text-decoration:none;box-sizing:border-box">Enroll: first month free</a>\
+<p style="margin:6px 0 12px;font-size:14px;color:#F4F4F6"><strong>Your 30-day free trial</strong> is applied automatically. No code needed.</p>\
+<a class="mac-ask-btn" id="macDoneGo" href="' + ENROLL + '" style="display:block;text-decoration:none;box-sizing:border-box">Start my free trial</a>\
 <p style="margin:10px 0 0;font-size:12px;color:#9A9AA3" id="macDoneTimer"></p><button type="button" id="macDoneStay" style="background:none;border:0;color:#D9A441;text-decoration:underline;font:600 12px Inter,Arial,sans-serif;cursor:pointer;margin-top:4px">Stay on this page</button></div>';
     $('macDoneName').textContent = first; $('macDoneEmail').textContent = email;
     done.hidden = false;
@@ -161,8 +161,8 @@
     'How do I find games?': 'Log in to your member account with a one-tap email link. Upcoming pickups lists each game and its open spots. Tap "I\'m in" to reserve yours.',
     'Can I bring a friend?': 'Yes. Your friend signs up through your referral link so they count on the roster and sign the waiver. No drop-ins.',
     'What are the membership rules?': '1) Run a 13-minute mile. It earns the Badass Badge and is not required to join. 2) Stay active about 2 times per month on average. A pickup game counts. 3) Be a good teammate. Egos stay home.',
-    'What does it cost?': '$7.99 per month, or $79.99 per year. A free trial is available while it is offered. Checkout shows the current offer.',
-    'Is there a free trial?': 'Yes, while it is offered. Checkout shows the current offer.',
+    'What does it cost?': '$7.99 per month, or $79.99 per year. Monthly memberships start with a 30-day free trial.',
+    'Is there a free trial?': 'Yes. Monthly memberships start with a 30-day free trial, applied automatically at checkout.',
     'How do I cancel?': 'Cancel anytime from your member account under Membership & billing. Your access ends at the end of your current billing period. Your first 30 days are a free trial, and payments after the trial are not refundable.'
   };
   function clearTray() { if (tray) { tray.remove(); tray = null; } }

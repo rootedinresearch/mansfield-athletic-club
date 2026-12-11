@@ -294,7 +294,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                         </style>
                         <div class="rounded-sm px-4 py-3" style="background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.6)">
                             <p class="font-display uppercase text-sm tracking-[0.12em]" style="color:#6EE7B7">Free trial · then $7.99/month</p>
-                            <p class="text-sm text-bone mt-1">Your free 1-month trial is applied automatically at checkout while spots last. No code needed. Then $7.99 per month. Cancel anytime.</p>
+                            <p class="text-sm text-bone mt-1">Your 30-day free trial starts today and is applied automatically at checkout. No code needed. Then $7.99 per month. Cancel anytime.</p>
                         </div>
 
                         <section class="mac-panel" aria-labelledby="stepDetails">
@@ -400,7 +400,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                     <p id="promoMsg" role="status" aria-live="polite" class="text-xs mt-2"></p>
                                     <button type="button" id="promoClear" hidden class="text-xs underline mt-1 cursor-pointer" style="color:#F4F4F6;background:none;border:0;padding:4px 0">Remove code</button>
                                     <button type="button" id="promoFix" hidden class="mt-2 bg-gold hover:bg-goldbright text-void font-display text-xs font-bold uppercase tracking-[0.15em] px-4 py-2.5 rounded-sm cursor-pointer"></button>
-                                    <p id="promoNote" class="mac-note mt-2">A valid code makes your first month free, Club Captain included, and we add it to your checkout for you. It replaces the automatic founding offer (one free month per checkout). Monthly plans only.</p>
+                                    <p id="promoNote" class="mac-note mt-2">A valid code makes your first month free, Club Captain included, and we add it to your checkout for you. It replaces the automatic free trial (one free offer per checkout). Monthly plans only.</p>
                                 </details>
                                 <p id="priceSummary" hidden class="text-sm font-semibold" style="color:#6EE7B7" role="status" aria-live="polite"></p>
                                 <p class="mac-note">Renews monthly until canceled. Promo codes apply to monthly plans only. Cancel anytime.</p>
@@ -474,7 +474,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                     <div id="membershipCheckout" class="bg-card border border-gold/35 p-4 space-y-3 rounded-sm" hidden>
                         <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">THE STARTING LINEUP</p>
                         <p class="text-xs sm:text-sm text-bone">Twenty people. The original roster. Where Mansfield Athletic Club began. First base monthly invoice free; Captain is extra. Annual plans excluded.</p>
-                        <p class="text-[11px] text-ash">Monthly members can enter eligible promo codes at checkout when no automatic founding discount applies.</p>
+                        <p class="text-[11px] text-ash">Monthly members can enter eligible promo codes at checkout (a code replaces the automatic free trial).</p>
                         <p id="checkoutError" role="alert" hidden style="color:#fca5a5;"></p>
                         <button type="button" onclick="startMembershipCheckout()" id="checkoutBtn" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs sm:text-sm py-3.5 rounded-sm transition cursor-pointer">
                             Start Membership →
@@ -844,7 +844,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
         })();
         document.addEventListener('DOMContentLoaded', function () {
             const b = document.getElementById('refBanner');
-            if (b && !refCode && urlParams.get('welcome') === 'ask') { b.textContent = 'Thanks for your question. Your first month is free while the founding spots last. No code needed: it is applied automatically at checkout.'; b.hidden = false; }
+            if (b && !refCode && urlParams.get('welcome') === 'ask') { b.textContent = 'Thanks for your question. Your 30-day free trial is applied automatically at checkout. No code needed.'; b.hidden = false; }
             try {
                 const fn = document.getElementById('fullName'), em = document.getElementById('emailAddress');
                 if (urlParams.get('welcome') === 'ask') {

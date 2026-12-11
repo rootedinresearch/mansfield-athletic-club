@@ -7,7 +7,7 @@ import { createCheckout, lookupPromotion, OfferError } from '../lib/stripe-check
 import { checkPromo, resolveOffer } from '../lib/promo-api.mjs';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 
-const env = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x' };
+const env = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', TRIAL_DAYS: '0' };
 const FOUNDING_ENV = { ...env, STRIPE_FOUNDING_COUPON_ID: 'FOUND20' };
 const MEMBERSHIP = 799, CAPTAIN = 700;
 
@@ -236,8 +236,8 @@ test('join page: invite-link and typed codes open the box in green, Remove drops
   assert.match(html, /document\.getElementById\('promoBox'\)\.open = true; document\.getElementById\('promoInput'\)\.value = refCode; applyPromo\(refCode, true\)/);
   assert.match(html, /id="promoClear"/);
   assert.match(html, /refCode: \(typeof refDismissed !== 'undefined' && refDismissed\) \? '' :/);
-  assert.match(html, /applied automatically at checkout while spots last\. No code needed/);
-  assert.match(html, /It replaces the automatic founding offer \(one free month per checkout\)/);
+  assert.match(html, /applied automatically at checkout\. No code needed/);
+  assert.match(html, /It replaces the automatic free trial \(one free offer per checkout\)/);
   assert.match(html, /state === 'cancel' \|\| state === 'offer'/);
 });
 
