@@ -169,6 +169,26 @@ body.adm{display:block}
 
 <section id="v-events" hidden>
   <h1>Events</h1><p class="lede">Every game on the schedule, any status. New Captain games also reach you by email to approve or decline.</p>
+  <div class="panel" id="qa" style="margin-top:10px">
+    <h2 style="margin:0 0 4px;font-size:18px">Quick add a game</h2>
+    <p class="sub" style="margin:0 0 10px">Posts live right away. No Captain needed. Hosted by your account.</p>
+    <div class="toolbar">
+      <select id="qaSport" aria-label="Sport"></select>
+      <select id="qaSpot" aria-label="Spot"></select>
+    </div>
+    <div class="toolbar" id="qaNew" hidden>
+      <input id="qaName" placeholder="New spot name" aria-label="New spot name">
+      <input id="qaLatLng" placeholder="Paste coordinates from Google Maps, like 32.5632, -97.1417" aria-label="Coordinates">
+    </div>
+    <div class="toolbar">
+      <input id="qaDate" type="date" aria-label="Date" style="max-width:170px"><input id="qaTime" type="time" step="900" aria-label="Start time" style="max-width:140px">
+      <input id="qaCap" type="number" min="2" max="200" placeholder="Spots" aria-label="Spots" style="max-width:100px"><input id="qaSub" type="number" min="0" max="20" placeholder="Subs" aria-label="Sub spots" style="max-width:100px">
+      <select id="qaWeeks" aria-label="Repeat" style="max-width:180px"></select>
+    </div>
+    <div class="toolbar"><input id="qaNotes" placeholder="Notes (optional)" aria-label="Notes"></div>
+    <label class="sub" style="display:block;margin:0 0 10px"><input id="qaNotify" type="checkbox"> Email members about this game now (otherwise it goes out in their digest)</label>
+    <div class="btnrow"><button class="pri" id="qaGo" type="button">Publish</button><span class="sub" id="qaMsg" style="margin-left:10px"></span></div>
+  </div>
   <div class="count" id="esum"></div>
   <div class="toolbar" style="margin-top:10px"><select id="estatus" aria-label="Filter by status" style="max-width:220px"><option value="">All statuses</option></select><input id="eq" placeholder="Search sport, place or captain" aria-label="Search events"></div>
   <div class="count" id="ecount"></div>
@@ -628,13 +648,53 @@ body.adm{display:block}
   function loadEvents() {
     return api('admin-events').then(function (r) {
       if (!r.ok) { say('', r.body.message || 'Could not load events.'); return; }
-      evAll = r.body.events; var c = r.body.counts, keys = Object.keys(c), sel = $('estatus'), cur2 = sel.value;
+      evAll = r.body.events; evSpots = r.body.spots || []; qaFill(); var c = r.body.counts, keys = Object.keys(c), sel = $('estatus'), cur2 = sel.value;
       sel.textContent = ''; var allo = el('option', '', 'All statuses'); allo.value = ''; sel.appendChild(allo);
       keys.forEach(function (k) { var o = el('option', '', k + ' (' + c[k] + ')'); o.value = k; sel.appendChild(o); }); sel.value = cur2;
       $('esum').textContent = evAll.length + ' events total. ' + keys.map(function (k) { return k + ': ' + c[k]; }).join(' · ');
       renderEvents();
     });
   }
+
+  /* ---------- quick add a game ---------- */
+  var evSpots = [], QA_SPORTS = ['Trail running', '3v3 basketball', '4v4 sand volleyball', 'Ultimate frisbee', 'Softball', 'Flag football', 'Weighted-vest ruck', 'Pickleball', 'Soccer', 'Spikeball', 'Disc golf', 'Cycling', 'Strava segment challenge', 'Other'];
+  function qaFill() {
+    var sp = $('qaSport'), wk = $('qaWeeks'), st = $('qaSpot'), cur = st.value;
+    if (!sp.options.length) {
+      QA_SPORTS.forEach(function (n) { var o = el('option', '', n); o.value = n; sp.appendChild(o); });
+      for (var i = 1; i <= 12; i++) { var w = el('option', '', i === 1 ? 'One game' : 'Repeat weekly, ' + i + ' weeks'); w.value = String(i); wk.appendChild(w); }
+    }
+    st.textContent = '';
+    evSpots.forEach(function (x, i) { var o = el('option', '', x.name); o.value = String(i); st.appendChild(o); });
+    var n = el('option', '', evSpots.length ? 'New spot...' : 'New spot (none saved yet)...'); n.value = 'new'; st.appendChild(n);
+    st.value = cur && st.querySelector('option[value="' + cur + '"]') ? cur : (evSpots.length ? '0' : 'new');
+    qaSpotChange(false);
+  }
+  function qaSpotChange(prefill) {
+    var v = $('qaSpot').value; $('qaNew').hidden = v !== 'new';
+    var x = v === 'new' ? null : evSpots[Number(v)];
+    if (x && prefill) { if (x.sport) $('qaSport').value = x.sport; $('qaCap').value = x.capacity || ''; $('qaSub').value = x.subSpots || ''; $('qaNotes').value = x.notes || ''; }
+  }
+  $('qaSpot').onchange = function () { qaSpotChange(true); };
+  $('qaGo').onclick = function () {
+    var m = $('qaMsg'), v = $('qaSpot').value, x = v === 'new' ? null : evSpots[Number(v)], name, lat, lng;
+    function bad(t) { m.textContent = t; m.style.color = '#e5484d'; }
+    if (x) { name = x.name; lat = x.lat; lng = x.lng; }
+    else {
+      name = $('qaName').value.trim(); var p = $('qaLatLng').value.split(/[ ,]+/).filter(Boolean); lat = Number(p[0]); lng = Number(p[1]);
+      if (!name || p.length < 2 || !isFinite(lat) || !isFinite(lng)) return bad('Add a spot name and paste its coordinates from Google Maps.');
+    }
+    if (!$('qaDate').value || !$('qaTime').value) return bad('Pick a date and a time.');
+    var when = new Date($('qaDate').value + 'T' + $('qaTime').value);
+    $('qaGo').disabled = true; m.style.color = ''; m.textContent = 'Publishing...';
+    api('admin-event-create', { sport: $('qaSport').value, startsAt: when.toISOString(), locationName: name, lat: lat, lng: lng, notes: $('qaNotes').value, capacity: $('qaCap').value, subSpots: $('qaSub').value,
+      repeatWeeks: Number($('qaWeeks').value), notify: $('qaNotify').checked }).then(function (r) {
+      $('qaGo').disabled = false;
+      if (!r.ok) return bad(r.body.message || 'Could not publish.');
+      m.style.color = ''; m.textContent = r.body.posted + ' posted' + (r.body.skipped ? ', ' + r.body.skipped + ' already on the schedule' : '') + '.';
+      loadEvents();
+    });
+  };
   $('eq').oninput = renderEvents; $('estatus').onchange = renderEvents;
 
   /* ---------- tools and sign-in ---------- */

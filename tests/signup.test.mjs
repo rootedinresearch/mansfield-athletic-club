@@ -374,3 +374,12 @@ test('captain welcome email template exists, is hand-sent, and links to the memb
   assert.match(body, /Club Captain/); assert.match(body, /schedule your own pickup games/); assert.match(body, /\/portal/);
   assert.ok(!/\{\{/.test(body));
 });
+
+test('admin can add games without being a Captain: route mounted, posts live, skips Captain caps', async () => {
+  const { adminRoutes } = await import('../lib/admin-api.mjs');
+  assert.equal(adminRoutes['admin-event-create'][0], 'POST');
+  const src = await readFile(new URL('../lib/admin-api.mjs', import.meta.url), 'utf8');
+  assert.match(src, /async function createGames/); assert.match(src, /'approved'/); assert.doesNotMatch(src.split('async function createGames')[1].split('export const adminRoutes')[0], /MAX_EVENTS_PER_DAY/);
+  const admin = await readFile(new URL('../admin.html', import.meta.url), 'utf8');
+  assert.match(admin, /id="qaGo"/); assert.match(admin, /admin-event-create/);
+});
