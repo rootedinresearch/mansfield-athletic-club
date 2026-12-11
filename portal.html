@@ -2,10 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#08080A">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Member Portal | Mansfield Athletic Club</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<script>window.MAC_DEFAULT_THEME = 'dark';</script>
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/portal.css">
 </head>
@@ -72,9 +78,20 @@
     <div id="profile"></div>
   </div>
 
+  <div class="card" id="proofCard" data-tab="account">
+    <h2>How to become a verified Badass</h2>
+    <p class="sub">Optional. Upload a screenshot of a sub-13:00 mile from Strava, Apple Fitness or Garmin. We check it and add the gold Badass badge to your photo.</p>
+    <p id="proofState" class="count"></p>
+    <div id="proofForm">
+      <input type="file" id="proofFile" accept="image/jpeg,image/png,image/webp" aria-label="Choose your mile screenshot" style="width:auto">
+      <div style="margin-top:12px"><button type="button" id="proofSend" disabled>Send for review</button></div>
+    </div>
+    <div id="proofMsg" class="msg" role="status" aria-live="polite"></div>
+  </div>
+
   <div class="card" id="photoCard" data-tab="account">
     <h2>Profile photo</h2>
-    <p class="sub">Add a photo of your face. It shows in a circle with your name. Captains get a blue ring. Members who proved a sub-13:00 mile get the gold Badass Badge.</p>
+    <p class="sub">Add a photo of your face. It shows in a circle with your name. Captains get a blue ring. Verified Badass members get a gold badge on their photo.</p>
     <div class="crop">
       <div id="avPreview"></div>
       <div><input type="file" id="avFile" accept="image/jpeg,image/png,image/webp" aria-label="Choose a photo" style="width:auto"></div>
@@ -630,13 +647,13 @@
   const INV_LABEL = { paid: 'Paid', open: 'Due', void: 'Void', uncollectible: 'Unpaid' };
   const kvRow = (k, v) => el('div', { class: 'kv' }, [el('span', { text: k }), el('span', { text: v })]);
 
-  const CANCEL_REASONS = [['too_expensive','Too expensive'],['not_enough_time','Not enough time'],['schedule',"Meetup times don't work for me"],['too_far','Too far away'],['not_enough_players','Not enough people or games near me'],['skill_level',"Skill level wasn't a fit"],['injury','Injury or health'],['moving','Moving away'],['found_other','Found another club or league'],['not_expected',"Wasn't what I expected"],['other','Other'],['no_answer','Prefer not to say']];
+  const CANCEL_REASONS = [['too_expensive','Too expensive'],['not_enough_time','Not enough time'],['schedule',"Game times don't work for me"],['too_far','Too far away'],['not_enough_players','Not enough people or games near me'],['skill_level',"Skill level wasn't a fit"],['injury','Injury or health'],['moving','Moving away'],['found_other','Found another club or league'],['not_expected',"Wasn't what I expected"],['other','Other'],['no_answer','Prefer not to say']];
   function openCancelPanel(b) {
     const old = document.getElementById('cancelPanel'); if (old) { old.remove(); return; }
     const end = b.nextPayment ? day(b.nextPayment.date) : 'the end of your paid time';
     const panel = el('div', { id: 'cancelPanel', style: 'margin-top:14px;padding-top:14px;border-top:1px solid #2a2a30' });
     panel.appendChild(el('h3', { text: 'Before you go' }));
-    panel.appendChild(el('p', { class: 'sub', text: 'You will not be charged again and you keep access until ' + end + '. You will be removed from any sessions after that date. Payments made after your first 14 days are not refundable. Cancel at least 7 days before your renewal date to avoid the next charge.' }));
+    panel.appendChild(el('p', { class: 'sub', text: 'You will not be charged again and you keep access until ' + end + '. You will be removed from any sessions after that date. Payments are not refundable after the 30-day trial.' }));
     panel.appendChild(el('p', { class: 'sub', text: 'Optional: what is the main reason you are leaving?' }));
     const name = 'cancelReason';
     CANCEL_REASONS.forEach(([v, t]) => {
@@ -737,7 +754,41 @@
     box.appendChild(MacAvatar.make({ src: prof.hasPhoto ? '/api/account?action=avatar&me=1&t=' + Date.now() : '', name: prof.name, captain: prof.captain, badass: prof.badass, size: 96 }));
     $('avRemove').hidden = !prof.hasPhoto; $('showPublic').checked = prof.showPublic;
   }
+  // Mile proof: shrink the screenshot in the browser, upload it, and show where it stands.
+  let proofImage = '';
+  async function loadProof() {
+    const r = await api('/api/account?action=proof-status');
+    if (!r.ok) return;
+    const b = r.body, pr = b.proof;
+    $('proofState').textContent = b.verified ? 'You are a verified Badass.' : pr && pr.status === 'pending' ? 'Screenshot received. We will review it soon.' : pr && pr.status === 'rejected' ? 'We could not verify your last screenshot. You can send a clearer one.' : '';
+    $('proofForm').hidden = b.verified;
+  }
+  $('proofFile').onchange = () => {
+    const f = $('proofFile').files[0]; proofImage = ''; $('proofSend').disabled = true;
+    if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      const max = 1400, k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      let q = 0.82, out = c.toDataURL('image/jpeg', q);
+      while (out.length > 900000 && q > 0.4) { q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+      if (out.length > 900000) return say('proofMsg', 'That screenshot is too large. Try a smaller one.');
+      proofImage = out; $('proofSend').disabled = false; say('proofMsg', 'Ready to send.', true);
+    };
+    img.onerror = () => say('proofMsg', 'That file could not be read as an image.');
+    img.src = URL.createObjectURL(f);
+  };
+  $('proofSend').onclick = async () => {
+    if (!proofImage) return;
+    $('proofSend').disabled = true;
+    const r = await api('/api/account?action=proof-upload', { image: proofImage });
+    if (r.ok) { proofImage = ''; $('proofFile').value = ''; say('proofMsg', 'Sent. We will review it soon.', true); loadProof(); }
+    else { $('proofSend').disabled = false; say('proofMsg', r.body.message || 'Could not send the screenshot.'); }
+  };
+
   async function loadPhotoCard() {
+    loadProof();
     const r = await api('/api/account?action=profile');
     if (r.ok) {
       prof = r.body; drawPreview();
@@ -778,7 +829,7 @@
     $('avSave').disabled = true;
     const r = await api('/api/account?action=avatar-save', { image: $('cropCanvas').toDataURL('image/jpeg', 0.85) });
     $('avSave').disabled = false;
-    if (r.ok) { prof.hasPhoto = true; $('cropEditor').hidden = true; $('avFile').value = ''; crop.img = null; drawPreview(); say('photoMsg', 'Photo saved.', true); }
+    if (r.ok) { prof.hasPhoto = true; if (typeof loadHome === 'function') loadHome(); $('cropEditor').hidden = true; $('avFile').value = ''; crop.img = null; drawPreview(); say('photoMsg', 'Photo saved.', true); }
     else say('photoMsg', r.body.message || 'Could not save the photo.');
   };
   $('avRemove').onclick = async () => {
@@ -871,7 +922,7 @@
     const nm = (state && state.profile && state.profile.name) || p.name || 'Athlete';
     const parts = nm.split(' ');
     const hero = $('homeHero'); hero.textContent = '';
-    const av = MacAvatar.make({ src: p.hasPhoto ? '/api/account?action=avatar&me=1' : null, name: nm, captain: p.captain, badass: p.badass, size: 84 });
+    const av = MacAvatar.make({ src: p.hasPhoto ? '/api/account?action=avatar&me=1&t=' + Date.now() : null, name: nm, captain: p.captain, badass: p.badass, size: 84 });
     const addPhoto = el('button', { type: 'button', class: 'link', text: 'Add your photo' });
     addPhoto.onclick = () => { showTab('account'); setTimeout(() => $('photoCard').scrollIntoView(), 50); };
     hero.appendChild(el('div', { class: 'hero' }, [av, el('div', {}, [

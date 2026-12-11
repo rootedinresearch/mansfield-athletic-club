@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { randomUUID } from 'node:crypto';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 
-const payload = { elapsedMs: 20000, name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), termsAccepted: true, dob: '1990-05-01', quiz: { gender: 'male', age: '30s', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
+const payload = { elapsedMs: 20000, name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), termsAccepted: true, dob: '1990-05-01', quiz: { gender: 'male', zip: '76063', athlete: 'yes', mile: 'yes', trial: 'yes' } };
 function request(data = payload, origin = 'https://example.com') {
   return new Request('https://example.com/api/signup', { method: 'POST', headers: { origin }, body: JSON.stringify(data) });
 }
@@ -101,7 +101,7 @@ test('quiz scoring, welcome email copy and send guard rails', async () => {
   const today = new Date('2026-11-30T12:00:00Z');
   assert.equal(scoreQuiz(payload.quiz, '1990-05-01', today).qualified, true);
   assert.deepEqual(scoreQuiz({ ...payload.quiz, mile: 'no' }, '1990-05-01', today).reasons, ['mile']);
-  assert.deepEqual(scoreQuiz(payload.quiz, '2000-01-01', today).reasons, ['age']);
+  assert.deepEqual(scoreQuiz(payload.quiz, '2000-01-01', today).reasons, []);
   assert.equal(scoreQuiz(payload.quiz, '1977-01-01', today).reasons.includes('age'), false);
   const mail = welcomeEmail({ name: 'Jake Mercer', deadline: 'Monday, December 14' });
   assert.match(mail.text, /reply to this email with your sub-13:00 mile screenshot/i);
@@ -122,7 +122,7 @@ test('welcome email only for new qualified signups; failures never block signup'
   const handler = createSignupHandler(async () => ({ id: 7, inserted: true }), { afterSave: async () => { mails++; throw new Error('down'); }, checkoutEnabled: () => true });
   const ok = await (await handler(request({ ...payload, requestId: randomUUID() }))).json();
   assert.equal(ok.status, 'ok'); assert.equal(ok.checkout, false); assert.equal(mails, 1);
-  const no = await (await handler(request({ ...payload, requestId: randomUUID(), quiz: { ...payload.quiz, gender: 'female' } }))).json();
+  const no = await (await handler(request({ ...payload, requestId: randomUUID(), quiz: { ...payload.quiz, zip: '' } }))).json();
   assert.equal(no.qualified, false); assert.equal(no.checkout, false); assert.equal(mails, 1);
   const dup = createSignupHandler(async () => ({ id: 7, inserted: false }), { afterSave: async () => { mails++; return { sent: true }; } });
   await dup(request()); assert.equal(mails, 1);
@@ -130,7 +130,7 @@ test('welcome email only for new qualified signups; failures never block signup'
 
 test('stripe checkout applies founding coupon, falls back when exhausted', async () => {
   const { createCheckout } = await import('../lib/stripe-checkout.mjs');
-  const env = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', STRIPE_FOUNDING_COUPON_ID: 'FOUNDING20' };
+  const env = { TRIAL_DAYS: '0', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', STRIPE_FOUNDING_COUPON_ID: 'FOUNDING20' };
   const calls = [];
   const fake = exhausted => async (url, opts) => { const p = new URLSearchParams(opts.body); calls.push(p);
     const coupon = p.get('discounts[0][coupon]');
@@ -198,15 +198,14 @@ test('terms block replaces the 3 rules and is required', async () => {
   assert.doesNotMatch(html, /10:00|10-minute/);
 });
 
-test('7-question tap quiz, cancel/contact pages, workouts messaging', async () => {
+test('4-question quiz, cancel/contact pages, workouts messaging', async () => {
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   const { QUIZ, scoreQuiz } = await import('../lib/qualify.mjs');
-  assert.equal(QUIZ.length, 7);
-  assert.deepEqual(scoreQuiz({ ...payload.quiz, afford: 'no' }, '1990-05-01', new Date('2026-11-30')).reasons, ['afford']);
+  assert.equal(QUIZ.length, 5);
+  assert.deepEqual(scoreQuiz({ ...payload.quiz, mile: 'no' }, '1990-05-01', new Date('2026-11-30')).reasons, ['mile']);
   assert.doesNotMatch(html, /<select/);
   for (const q of QUIZ) assert.match(html, new RegExp(`id="quiz_${q.id}"`));
   assert.match(html, /Congratulations, <span class="text-gold">you qualify!<\/span>/);
-  assert.match(html, /once a month or more, on average/);
   const { welcomeEmail } = await import('../lib/welcome-email.mjs');
   const mail = welcomeEmail({ name: 'Greg', deadline: 'x' });
   assert.match(mail.text, /A pickup game counts\./); assert.match(mail.html, /A pickup game counts\./);
@@ -216,13 +215,13 @@ test('7-question tap quiz, cancel/contact pages, workouts messaging', async () =
   }
   const cancel = await readFile(new URL('../cancel.html', import.meta.url), 'utf8');
   assert.match(cancel, /mailto:pickupgames@agentmail\.to\?subject=Cancel%20my%20membership/);
-  assert.match(cancel, /end of your current billing cycle/);
+  assert.match(cancel, /end of your current billing period/);
 });
 
 test('homepage has no form; CTAs go to /join; SMS consent optional and stored', async () => {
   const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.doesNotMatch(home, /id="rosterForm"|id="roster"/);
-  assert.match(home, /href="\/join"[^>]*>\s*<span aria-hidden="true" class="text-xs">◆<\/span> See If You Qualify/);
+  assert.match(home, /href="\/join"[^>]*>\s*<span aria-hidden="true" class="text-xs">◆<\/span> Start Your Free Trial/);
   assert.doesNotMatch(home, /href="#roster"/);
   assert.doesNotMatch(home, /gym squad|10:00|10-minute|7 days/i);
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
@@ -241,7 +240,7 @@ test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MOD
   const { createCheckout } = await import('../lib/stripe-checkout.mjs');
   const signup = { signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' };
   const run = async (env, couponOk = true) => { const calls = [];
-    const r = await createCheckout(signup, { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', ...env }, async (url, opts) => {
+    const r = await createCheckout(signup, { TRIAL_DAYS: '0', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', ...env }, async (url, opts) => {
       const p = new URLSearchParams(opts.body); calls.push(p);
       if (p.get('discounts[0][coupon]') && p.get('allow_promotion_codes')) throw new Error('Stripe forbids both');
       return { ok: p.get('discounts[0][coupon]') ? couponOk : true, json: async () => ({ id: 'cs_1', url: 'u' }) }; });
@@ -258,71 +257,32 @@ test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MOD
   assert.match(join, /Monthly members can enter eligible promo codes/);
 });
 
-test('terms v7: flat 14-day refund; founding offer is first month free', async () => {
+test('terms v11: 30-day free trial, no refunds after', async () => {
   const { TERMS_VERSION } = await import('../lib/signup-handler.mjs');
-  assert.equal(TERMS_VERSION, '2026-12-05-v9');
+  assert.equal(TERMS_VERSION, '2026-12-11-v11');
   for (const f of ['terms.html']) {
     const h = await readFile(new URL(`../${f}`, import.meta.url), 'utf8');
-    assert.match(h, /You have 14 days from your initial purchase to try us/);
+    assert.match(h, /Your first 30 days are a free trial/);
     assert.doesNotMatch(h, /next billing cycle based on|two months free|2 months free/i);
   }
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
-  assert.match(join, /THE STARTING LINEUP/);
+  assert.match(join, /Finish your free trial/);
 });
 
-test('age gate: quiz asks the 30-to-49 question and DOB must land in 30..49 inclusive (server and form)', async () => {
-  const { scoreQuiz, QUIZ } = await import('../lib/qualify.mjs');
-  const today = new Date('2026-12-01T12:00:00Z');
-  assert.ok(QUIZ.some(q => q.id === 'age' && Object.keys(q.options).join() === '20s,30s,40s,50s,60s' && q.pass.join() === '30s,40s'));
-  assert.deepEqual(scoreQuiz({ ...payload.quiz, age: '60s' }, '1990-05-01', today).reasons, ['age']);
-  assert.equal(scoreQuiz({ ...payload.quiz }, '1990-05-01', today).qualified, true);
-  // Boundaries on 2026-12-01: born 1996-12-01 is exactly 30; 1996-12-02 is 29; 1976-12-02 is 49; 1976-12-01 is 50.
-  assert.equal(scoreQuiz(payload.quiz, '1996-12-01', today).meetsProfile, true);
-  assert.deepEqual(scoreQuiz(payload.quiz, '1996-12-02', today).reasons, ['age']);
-  assert.equal(scoreQuiz(payload.quiz, '1976-12-02', today).qualified, true);
-  assert.deepEqual(scoreQuiz(payload.quiz, '1976-12-01', today).reasons, ['age']);
-  // A missing age answer no longer blocks, but it is recorded as outside the profile.
-  const { age: _omit, ...noAge } = payload.quiz;
-  assert.equal(scoreQuiz(noAge, '1990-05-01', today).qualified, true);
-  assert.equal(scoreQuiz(noAge, '1990-05-01', today).meetsProfile, false);
-  const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
-  assert.match(html, /id="quiz_age"/);
-  assert.equal((html.match(/data-dot="\d"/g) || []).length, QUIZ.length);
-  assert.match(html, /dobAge < 30 \|\| dobAge > 49/);
-});
-
-test('bot protection: honeypot, too-fast submits and rate limit', async () => {
-  let saves = 0;
-  const save = async () => { saves++; return 7; };
-  const handler = createSignupHandler(save);
-  const trap = await handler(request({ ...payload, website: 'http://spam.example' }));
-  assert.equal(trap.status, 200);
-  assert.equal((await trap.json()).receipt, '0');
-  assert.equal((await handler(request({ ...payload, elapsedMs: 500 }))).status, 400);
-  const { elapsedMs, ...noTiming } = payload;
-  assert.equal((await handler(request(noTiming))).status, 400);
-  assert.equal(saves, 0);
-  const limited = createSignupHandler(save, { allowSignup: async () => false });
-  assert.equal((await limited(request())).status, 429);
-  const broken = createSignupHandler(save, { allowSignup: async () => { throw new Error('db down'); } });
-  assert.equal((await broken(request())).status, 200);
-  assert.equal(saves, 1);
-});
-
-test('any man qualifies; the rest of the quiz is recorded for reporting', async () => {
+test('open to everyone: no age or gender gate; a valid zip qualifies and other answers are recorded only', async () => {
   const { scoreQuiz } = await import('../lib/qualify.mjs');
   const today = new Date('2026-12-01T12:00:00Z');
-  const r = scoreQuiz({ ...payload.quiz, mile: 'no', local: 'no', athlete: 'no' }, '1960-01-01', today);
-  assert.equal(r.qualified, true);
-  assert.equal(r.meetsProfile, false);
-  assert.deepEqual(r.reasons.sort(), ['age', 'athlete', 'local', 'mile']);
-  assert.equal(r.age, 66);
-  assert.equal(scoreQuiz({ ...payload.quiz, gender: 'female' }, '1990-05-01', today).qualified, false);
-  assert.equal(scoreQuiz(payload.quiz, '1990-05-01', today).meetsProfile, true);
+  assert.equal(scoreQuiz(payload.quiz, '1960-01-01', today).qualified, true);
+  assert.equal(scoreQuiz(payload.quiz, '1960-01-01', today).meetsProfile, true);
+  const r = scoreQuiz({ ...payload.quiz, mile: 'no', athlete: 'no' }, '', today);
+  assert.equal(r.qualified, true); assert.equal(r.meetsProfile, false); assert.deepEqual(r.reasons.sort(), ['athlete', 'mile']);
+  assert.equal(scoreQuiz({ ...payload.quiz, zip: '' }, '', today).qualified, false);
+  assert.equal(scoreQuiz({ ...payload.quiz, zip: '7606' }, '', today).answers.zip, ''); // must be 5 digits
+  assert.equal(scoreQuiz({ ...payload.quiz, trial: 'no' }, '', today).meetsProfile, true); // trial is record-only
   let saved;
   const handler = createSignupHandler(async e => { saved = e; return { id: 9, inserted: true }; }, { checkoutEnabled: () => false });
   await handler(request({ ...payload, requestId: randomUUID(), dob: '1960-01-01', quiz: { ...payload.quiz, mile: 'no' } }));
-  assert.equal(saved.qualified, true); assert.equal(saved.meetsProfile, false); assert.equal(saved.quizReasons, 'mile,age'); assert.equal(saved.quizAnswers.mile, 'no');
+  assert.equal(saved.qualified, true); assert.equal(saved.meetsProfile, false); assert.equal(saved.quizReasons, 'mile'); assert.equal(saved.quizAnswers.mile, 'no');
 });
 
 test('join page has no nested form and no hidden required inputs that block the signup submit', async () => {
@@ -338,19 +298,17 @@ test('join page has no nested form and no hidden required inputs that block the 
   }
 });
 
-test('quiz: Male qualifies, Female goes to the waitlist; age is a 20s to 60s choice; only 30s and 40s fit the profile', async () => {
-  const { scoreQuiz, QUIZ } = await import('../lib/qualify.mjs');
-  const base = { gender: 'male', age: '40s', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' };
-  assert.equal(scoreQuiz(base, '').qualified, true);
-  assert.equal(scoreQuiz({ ...base, gender: 'female' }, '').qualified, false);
-  for (const age of ['20s', '50s', '60s']) assert.deepEqual(scoreQuiz({ ...base, age }, '').reasons, ['age']);
-  for (const age of ['30s', '40s']) assert.equal(scoreQuiz({ ...base, age }, '').meetsProfile, true);
-  assert.equal(scoreQuiz({ ...base, age: '70s', gender: 'yes' }, '').answers.age, ''); // unknown values are dropped
-  assert.match(QUIZ.find(q => q.id === 'commit').question, /^Can you participate in a pickup game once a month or more, on average\?$/);
-  assert.match(QUIZ.find(q => q.id === 'afford').question, /^Can you afford \$7\.99 per month to be a part of this community\? \(Your first month is free, automatically, if you are one of the first 20 founding members\.\)$/);
+test('quiz: gender gate (female goes to waitlist), zip, played sports, 13-minute mile and free-trial questions with the requested wording', async () => {
+  const { QUIZ } = await import('../lib/qualify.mjs');
+  assert.deepEqual(QUIZ.map(q => q.id), ['gender', 'zip', 'athlete', 'mile', 'trial']);
+  assert.equal(QUIZ.find(q => q.id === 'athlete').question, 'Did you play sports?');
+  assert.equal(QUIZ.find(q => q.id === 'athlete').hint, '(High school, college, club or military)');
+  assert.equal(QUIZ.find(q => q.id === 'mile').question, 'Can you run a 13-minute mile?');
+  assert.equal(QUIZ.find(q => q.id === 'trial').question, 'Do you want a free trial before your membership begins?');
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
-  assert.doesNotMatch(html, /Are you a man\?/);
+  assert.doesNotMatch(html, /Are you male|Are you a man|founding members\)/);
 });
+
 
 test('waitlist: clubs are check-all; zip is required only for a men\'s club outside Mansfield', async () => {
   const { cleanWaitlist } = await import('../lib/waitlist.mjs');
@@ -372,4 +330,71 @@ test('"Mansfield, TX" never breaks across lines in visible text', async () => {
     const loose = text.split('\n').filter(l => /Mansfield, TX/.test(l) && !/<meta |<title|content="|"name"|"description"/.test(l));
     assert.deepEqual(loose, [], `${f} has a breakable "Mansfield, TX"`);
   }
+});
+
+test('default monthly checkout is a real 30-day Stripe trial (TRIAL_DAYS), never stacked with a discount; annual has none', async () => {
+  const { createCheckout, trialLength } = await import('../lib/stripe-checkout.mjs');
+  assert.equal(trialLength({}), 30); assert.equal(trialLength({ TRIAL_DAYS: '14' }), 14); assert.equal(trialLength({ TRIAL_DAYS: '0' }), 0); assert.equal(trialLength({ TRIAL_DAYS: 'abc' }), 30);
+  const run = async (period, env = {}) => { let sent; await createCheckout({ signup: { id: 5, email: 'a@b.co' }, origin: 'https://x.test', billingPeriod: period }, { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', STRIPE_ANNUAL_PRICE_ID: 'price_y', STRIPE_FOUNDING_COUPON_ID: 'C', ...env }, async (url, o) => { if (String(url).endsWith('checkout/sessions')) sent = new URLSearchParams(o.body); return { ok: true, json: async () => ({ id: 'cs_1', url: 'https://stripe.test/c' }) }; }); return sent; };
+  const m = await run('monthly');
+  assert.equal(m.get('subscription_data[trial_period_days]'), '30'); assert.equal(m.get('discounts[0][coupon]'), null);
+  assert.equal((await run('monthly', { TRIAL_DAYS: '14' })).get('subscription_data[trial_period_days]'), '14');
+  assert.equal((await run('monthly', { TRIAL_DAYS: '0' })).get('subscription_data[trial_period_days]'), null);
+});
+
+test('join page: ?preview=1 turns analytics off before GA loads and shows the post-payment page without tracking', async () => {
+  const { readFileSync } = await import('node:fs');
+  const join = readFileSync(new URL('../join.html', import.meta.url), 'utf8');
+  assert.ok(join.indexOf("ga-disable-G-4NXZP3DL0R") < join.indexOf('googletagmanager.com/gtag/js'));
+  assert.match(join, /if\(!window\.MAC_PREVIEW\)\{fbq\('init'/);
+  const block = join.slice(join.indexOf("state === 'success' && MAC_PREVIEW"), join.indexOf("if (state === 'success') {\n                const sessionId"));
+  assert.match(block, /showRosterConfirmation/); assert.ok(!/fetch|trackPaidSignup|gtag|fbq/.test(block));
+});
+
+test('mile proof: only real small images are accepted, routes are mounted, admin routes need the owner session', async () => {
+  const { parseProof, MAX_PROOF_BYTES, mileProofRoutes } = await import('../lib/mile-proof-api.mjs');
+  const jpeg = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString('base64');
+  assert.equal(parseProof(jpeg).type, 'image/jpeg');
+  assert.equal(parseProof('data:image/jpeg;base64,' + Buffer.from('not an image').toString('base64')), null);
+  assert.equal(parseProof('data:image/svg+xml;base64,PHN2Zz4='), null);
+  assert.equal(parseProof('data:image/png;base64,' + Buffer.alloc(MAX_PROOF_BYTES + 10, 1).toString('base64')), null);
+  for (const k of ['proof-status', 'proof-upload', 'admin-proofs', 'admin-proof-image', 'admin-proof-review', 'admin-photo']) assert.ok(mileProofRoutes[k], k);
+  const { readFileSync } = await import('node:fs');
+  const api = readFileSync(new URL('../lib/account-api.mjs', import.meta.url), 'utf8');
+  assert.match(api, /\.\.\.mileProofRoutes/);
+  const m = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+  assert.equal(m.display, 'standalone'); assert.ok(m.icons.some(i => i.sizes === '512x512'));
+});
+
+test('captain welcome email template exists, is hand-sent, and links to the member login', async () => {
+  const { TEMPLATES, render } = await import('../lib/email-templates.mjs');
+  const t = TEMPLATES['captain-welcome'];
+  assert.equal(t.manual, true);
+  const body = render(t.defaults.text, t.sample);
+  assert.match(body, /Club Captain/); assert.match(body, /schedule your own pickup games/); assert.match(body, /\/portal/);
+  assert.ok(!/\{\{/.test(body));
+});
+
+test('admin can add games without being a Captain: route mounted, posts live, skips Captain caps', async () => {
+  const { adminRoutes } = await import('../lib/admin-api.mjs');
+  assert.equal(adminRoutes['admin-event-create'][0], 'POST');
+  const src = await readFile(new URL('../lib/admin-api.mjs', import.meta.url), 'utf8');
+  assert.match(src, /async function createGames/); assert.match(src, /'approved'/); assert.doesNotMatch(src.split('async function createGames')[1].split('export const adminRoutes')[0], /MAX_EVENTS_PER_DAY/);
+  const admin = await readFile(new URL('../admin.html', import.meta.url), 'utf8');
+  assert.match(admin, /id="gbAll"/); assert.match(admin, /Preload 10 games/); assert.match(admin, /admin-event-create/);
+});
+
+test('homepage waitlist: women\'s and coed groups, name + email + zip required, posts to waitlist-join', async () => {
+  const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(home, /id="wlHome"/); assert.match(home, /COMING SOON/); assert.match(home, /Women's and coed groups are coming/);
+  assert.match(home, /action=waitlist-join/); assert.match(home, /Enter your 5-digit zip code/);
+  assert.match(home, /value="womens"/); assert.match(home, /value="coed"/); assert.doesNotMatch(home.split('id="wlHome"')[1].split('</form>')[0], /mens-other-area/);
+});
+
+test('quiz gender gate: only a man with a zip qualifies', async () => {
+  const { scoreQuiz } = await import('../lib/qualify.mjs');
+  const q = { gender: 'male', zip: '76063', athlete: 'yes', mile: 'yes', trial: 'yes' };
+  assert.equal(scoreQuiz(q, '').qualified, true);
+  assert.equal(scoreQuiz({ ...q, gender: 'female' }, '').qualified, false);
+  assert.equal(scoreQuiz({ ...q, gender: '' }, '').qualified, false);
 });

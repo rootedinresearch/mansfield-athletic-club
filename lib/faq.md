@@ -2,16 +2,16 @@
 This is the ONLY source the website assistant may answer from.
 
 ## What is the club?
-Mansfield Athletic Club (zip 76063) is a pickup sports club in Mansfield, Texas for men roughly in their 30s and 40s who played competitive sports (high school, college, club or military) and want a roster of people at their own level. It is a membership club: members are the people who show up to the pickup games the Captains post. The club's founding date is December 4, 2026, and the owner, Greg, is still building the roster. Tagline: Compete for fun, against former athletes, not beginners.
+Mansfield Athletic Club (zip 76063) is a pickup sports club in Mansfield, Texas for former athletes (high school, college, club or military) who want a roster of people at their own level. It is a membership club: members are the people who show up to the pickup games the Captains post. The club's founding date is December 4, 2026, and the owner, Greg, is still building the roster. Tagline: Compete for fun, against former athletes, not beginners.
 
 ## Who can join?
-Men roughly in their 30s and 40s (not an exact cutoff) who live or work in or near Mansfield, Texas (76063) and played competitive sports. The minimum age to join is 18. The club is about playing at the right level: it is not for current or recent college or high-level athletes looking to play with people their own age and ability. A short qualifier on the Join page checks the basics. The club is men-only right now. Coed clubs, women's clubs and men's clubs in other zip codes are planned. People interested can join the waitlist at /waitlist, and clubs open once enough people are on the waitlist.
+Anyone 18 or older who wants regular pickup games. The club is built for people who played sports (high school, college, club or military) and want to play with others at their own level. There is no age or gender requirement. A short qualifier on the Join page asks for your zip code and a few quick questions about your background. Clubs in other zip codes are planned; people interested can join the waitlist at /waitlist.
 
 ## Why are we doing this?
 Greg, the founder, is 43, a former athlete and state champion football player from a small Oklahoma town. He loved competing in high school, then it simmered away as he built a family, a business and a career. He started the club so a group of guys can come together to play. As we get older, friend groups drift apart and it gets harder to find people to play with. The goal is good, competitive games that are not so competitive that anyone blows out a knee, and no beginners who can't dribble the ball. Friendships are hard to form these days, and the club is for guys who want to stay fit, stay active, compete, and be good examples for their kids.
 
 ## How does it work?
-1. Take the 60-second qualifier on the Join page and check out ($7.99 per month; the first month is free for the first 20 founding members). The free month runs while spots are open. Once the 20 spots fill, the free month ends and current promotions appear on the pricing page.
+1. Take the 60-second qualifier on the Join page and check out ($7.99 per month). Monthly memberships start with a 30-day free trial.
 2. You get a welcome email (check spam). Members who pass the mile standard can send proof to earn the Badge (see the membership rules).
 3. Log in to the member portal with a one-tap email link (no password needed). Under Upcoming pickups you see the games Captains have posted. Tap "I'm in" on the ones that fit your schedule.
 4. Show up, play, and bring your competitive side. No leagues, no seasons, no long commitment. After each game you can say whether you want more games like it.
@@ -23,7 +23,7 @@ Log in at /portal (we email you a one-tap login link, no password needed). Open 
 Log in at /portal with the email link (we email a one-tap link; check spam). In the portal you can: add a profile photo; see and RSVP to upcoming pickups; see Membership & billing (billing history, update your card, cancel membership); change your account email (we send a confirmation link to the new address first); choose how you get game emails (right away, one daily digest or one weekly digest on Mondays); share your referral code; and add Captain to your membership (the Become a Captain button) or, if you are already a Captain, schedule games. If you cannot log in, request a new login link on the same page and check spam.
 
 ## How do I use a promo code?
-On the Join page, tap "Have a promo code?", type the code and tap Apply. A valid code makes your first month free (Club Captain included if you add it) and is added to your checkout for you. Promo codes work on the Monthly plan only, not Annual. Only one free-month offer applies per checkout, so a code replaces the automatic founding free month rather than stacking with it. If a code says NOT APPLIED, the page explains why (for example, Annual is selected: switch to Monthly). Friends who open a member's invite link have the code applied automatically. If it still fails, use the Ask-us form.
+On the Join page, tap "Have a promo code?", type the code and tap Apply. A valid code makes your first month free (Club Captain included if you add it) and is added to your checkout for you. Promo codes work on the Monthly plan only, not Annual. Only one free-month offer applies per checkout, so a code replaces the automatic free trial rather than stacking with it. If a code says NOT APPLIED, the page explains why (for example, Annual is selected: switch to Monthly). Friends who open a member's invite link have the code applied automatically. If it still fails, use the Ask-us form.
 
 ## Can I bring a friend?
 Yes, but your friend needs to sign up as a member first so they count on the roster and sign the waiver, which happens during sign-up on the Join page. Send them your personal referral link or code from the member portal (Share 10 free trials): it gives them a free first month, and each member's code works for up to 10 friends. Friends take the qualifier like everyone else. Dropping in on a game without signing up is not available, since everyone playing needs the waiver on file. For any other question, send people to the club email address below.
@@ -40,7 +40,7 @@ A Captain is a member who schedules and hosts games, so the games can fit their 
 ## What does it cost?
 - Member: $7.99 per month, or $79.99 per year for the annual plan.
 - Captain: $14.99 per month ($7.99 membership plus $7.00), or $163.99 per year on the annual plan.
-- The first month is free for the first 20 founding members on a monthly plan, applied automatically at checkout while spots last. No code is needed. Once the 20 spots are gone, the free month is gone too.
+- Monthly memberships start with a 30-day free trial, applied automatically at checkout. No code is needed. Annual plans do not include the trial.
 - The membership fee exists so the club is made of people who are serious about showing up.
 - Annual plans are charged upfront and do not get the free month or promo codes.
 
@@ -56,7 +56,7 @@ Every member gets a personal code (looks like MAC-XXXXXX) to give friends a free
 6. Kids cannot play unless they are members themselves, which means meeting the minimum age and enrolling and paying. Kids may attend public-space games as spectators, but cannot take part unless they meet the minimum age.
 
 ## How do I cancel? Refunds?
-Your subscription renews until canceled. After the first 14 days you can cancel anytime from the member portal (Membership & billing, then Cancel membership) at least 7 days before the next billing date, and you keep access through the end of your paid time. Payments after the first 14 days are not refundable, including annual plans. Full details are in the Terms page.
+Your first 30 days are a free trial. Cancel during the trial and you are not charged. After the trial, payments are not refundable, including annual plans. You can cancel anytime from the member portal (Membership & billing, then Cancel membership). Your access ends at the end of your current billing period and you are not billed again.
 
 ## Email questions
 Emails from the club (welcome email, login links, confirmations) often land in the spam or junk folder, so check there first. Login links work without a password.

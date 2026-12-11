@@ -3,7 +3,7 @@
 (function () {
   if (window.__macContact) return; window.__macContact = true;
   var css = '\
-.mac-ask-fab{position:fixed;right:20px;bottom:20px;z-index:60;display:none;align-items:center;gap:10px;background:#D9A441;color:#08080A;border:0;border-radius:999px;padding:14px 18px;font:700 13px/1 Oswald,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45)}\
+.mac-ask-fab{position:fixed;right:max(20px,calc((100vw - 72rem)/2 + 24px));bottom:20px;z-index:60;display:none;align-items:center;gap:10px;background:#D9A441;color:#08080A;border:0;border-radius:999px;padding:14px 18px;font:700 13px/1 Oswald,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45)}\
 .mac-ask-fab:hover,.mac-ask-fab:focus-visible{background:#F5B841}\
 .mac-ask-fab svg{width:20px;height:20px;flex:none}\
 .mac-ask-fab .lbl{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .25s ease}\
@@ -29,7 +29,7 @@
 .mac-ask-card .go{margin-top:16px}\
 .mac-ask-card .close{float:right;background:none;border:0;color:#9A9AA3;font-size:26px;line-height:1;cursor:pointer}\
 .mac-ask-card .msg{margin:12px 0 0;min-height:1.2em;font-size:14px}\
-.mac-chat{position:fixed;right:20px;bottom:84px;z-index:100;width:380px;max-width:calc(100vw - 24px);height:520px;max-height:calc(100vh - 110px);display:none;flex-direction:column;background:#111114;color:#F4F4F6;border:1px solid rgba(217,164,65,.5);border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.55);font-family:Inter,Arial,sans-serif}\
+.mac-chat{position:fixed;right:max(20px,calc((100vw - 72rem)/2 + 24px));bottom:84px;z-index:100;width:380px;max-width:calc(100vw - 24px);height:520px;max-height:calc(100vh - 110px);display:none;flex-direction:column;background:#111114;color:#F4F4F6;border:1px solid rgba(217,164,65,.5);border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.55);font-family:Inter,Arial,sans-serif}\
 .mac-chat.on{display:flex}\
 @media(max-width:767px){.mac-chat{inset:0;right:0;bottom:0;width:auto;max-width:none;height:auto;max-height:none;border-radius:0}}\
 .mac-chat header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid #2a2a32}\
@@ -40,6 +40,11 @@
 .mac-chat .b.bot{align-self:flex-start;background:#1c1c22;border:1px solid #2a2a32}\
 .mac-chat .b.me{align-self:flex-end;background:#D9A441;color:#08080A}\
 .mac-chat .chips{display:flex;flex-wrap:wrap;gap:6px}\
+.mac-chat .stages{display:flex;gap:4px;width:100%;margin-bottom:2px}\
+.mac-chat .stages button{flex:1;border-radius:2px;padding:6px 4px;font-size:11px;color:#9A9AA3;border-color:#3a3a44}\
+.mac-chat .stages button[aria-pressed=true]{color:#08080A;background:#D9A441;border-color:#D9A441}\
+.mac-chat .chips .cta{background:#D9A441;color:#08080A;border-color:#D9A441}\
+.mac-chat .chips .ghost{color:#9A9AA3;border-color:#3a3a44}\
 .mac-chat .chips button{background:#08080A;color:#D9A441;border:1px solid rgba(217,164,65,.5);border-radius:999px;padding:7px 11px;font:600 12px Inter,Arial,sans-serif;cursor:pointer}\
 .mac-chat form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a32}\
 .mac-chat form input{flex:1;min-width:0;background:#08080A;color:#F4F4F6;border:1px solid #3a3a44;border-radius:2px;padding:11px 12px;font:15px Inter,Arial,sans-serif}\
@@ -94,8 +99,8 @@
 <h2 style="margin:0 0 6px">Message sent</h2><p style="margin:0 0 4px;font-size:14px;color:#F4F4F6">Thanks, <span id="macDoneName"></span>. Greg will reply to <strong id="macDoneEmail"></strong>.</p>\
 <p style="margin:0 0 14px;font-size:13px;color:#9A9AA3">Check your spam folder if you do not see it. It often lands there.</p></div>\
 <div style="border:1px solid rgba(217,164,65,.5);background:rgba(217,164,65,.08);padding:14px;text-align:center"><div style="font:700 11px Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#D9A441">Try it free</div>\
-<p style="margin:6px 0 12px;font-size:14px;color:#F4F4F6"><strong>Your first month is free</strong> while the founding spots last. No code needed.</p>\
-<a class="mac-ask-btn" id="macDoneGo" href="' + ENROLL + '" style="display:block;text-decoration:none;box-sizing:border-box">Enroll: first month free</a>\
+<p style="margin:6px 0 12px;font-size:14px;color:#F4F4F6"><strong>Your 30-day free trial</strong> is applied automatically. No code needed.</p>\
+<a class="mac-ask-btn" id="macDoneGo" href="' + ENROLL + '" style="display:block;text-decoration:none;box-sizing:border-box">Start my free trial</a>\
 <p style="margin:10px 0 0;font-size:12px;color:#9A9AA3" id="macDoneTimer"></p><button type="button" id="macDoneStay" style="background:none;border:0;color:#D9A441;text-decoration:underline;font:600 12px Inter,Arial,sans-serif;cursor:pointer;margin-top:4px">Stay on this page</button></div>';
     $('macDoneName').textContent = first; $('macDoneEmail').textContent = email;
     done.hidden = false;
@@ -140,14 +145,47 @@
   document.body.appendChild(chat);
   var log = chat.querySelector('#macChatLog'), history = [], busy = false, started = false;
   function bubble(text, who) { var d = document.createElement('div'); d.className = 'b ' + who; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  // Guided path: Discover -> Value -> Offer -> Join. Common questions get instant, pre-written answers (short and always accurate);
+  // anything typed goes to the FAQ assistant. Fresh prompts return after every answer.
+  var STAGES = [
+    { name: 'Discover', chips: ['How does it work?', 'Who is it for?', 'What sports do you play?', 'Where do you play?'] },
+    { name: 'Value', chips: ['How do I find games?', 'Can I bring a friend?', 'What are the membership rules?'] },
+    { name: 'Offer', chips: ['What does it cost?', 'Is there a free trial?', 'How do I cancel?'] }
+  ];
+  var stage = 0, tray = null, asked = {};
+  var ANSWERS = {
+    'How does it work?': 'Captains post pickup games. Members get an alert with the open spots, tap "I\'m in" in their account, and the Captain checks you in when you arrive. Sport, place and time are for members only.',
+    'Who is it for?': 'Former athletes who want to play at their own level. High school, college, club or military experience. Take the quick qualifier to see if you fit.',
+    'What sports do you play?': '15 pickup sports, including flag football, softball, basketball, soccer, sand volleyball, pickleball, ultimate frisbee, disc golf, running and weighted-vest rucks. Captains pick the game.',
+    'Where do you play?': 'In and around Mansfield, TX. Exact locations and times are shown to members only.',
+    'How do I find games?': 'Log in to your member account with a one-tap email link. Upcoming pickups lists each game and its open spots. Tap "I\'m in" to reserve yours.',
+    'Can I bring a friend?': 'Yes. Your friend signs up through your referral link so they count on the roster and sign the waiver. No drop-ins.',
+    'What are the membership rules?': '1) Run a 13-minute mile. It earns the Badass Badge and is not required to join. 2) Stay active about 2 times per month on average. A pickup game counts. 3) Be a good teammate. Egos stay home.',
+    'What does it cost?': '$7.99 per month, or $79.99 per year. Monthly memberships start with a 30-day free trial.',
+    'Is there a free trial?': 'Yes. Monthly memberships start with a 30-day free trial, applied automatically at checkout.',
+    'How do I cancel?': 'Cancel anytime from your member account under Membership & billing. Your access ends at the end of your current billing period. Your first 30 days are a free trial, and payments after the trial are not refundable.'
+  };
+  function clearTray() { if (tray) { tray.remove(); tray = null; } }
+  function nextChips() {
+    var out = [];
+    STAGES.forEach(function (st) { st.chips.forEach(function (q) { if (!asked[q] && out.length < 3) out.push(q); }); });
+    return out;
+  }
+  function showTray() {
+    clearTray();
+    tray = document.createElement('div'); tray.className = 'chips';
+    var add = function (label, fn, cls) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.onclick = fn; tray.appendChild(b); };
+    nextChips().forEach(function (q) { add(q, function () { ask(q); }); });
+    add('Join the club', function () { try { if (typeof gtag === 'function') gtag('event', 'chat_to_join'); } catch (x) {} location.href = '/join'; }, 'cta');
+    log.appendChild(tray); log.scrollTop = log.scrollHeight;
+  }
+  function ask(q) {
+    asked[q] = 1; clearTray(); bubble(q, 'me'); bubble(ANSWERS[q], 'bot'); showTray();
+  }
   function startChat() {
     if (started) return; started = true;
-    bubble('Ask me how the club works: who it is for, what it costs, where we play, and how games get scheduled. For anything else, email Greg.', 'bot');
-    var chips = document.createElement('div'); chips.className = 'chips';
-    ['How does it work?', 'Who qualifies?', 'Where do you play?', 'How do I find games?', 'What does it cost?', 'How do I use a promo code?', 'Can I bring a friend?', 'How do I manage my account?'].forEach(function (q) {
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = function () { chips.remove(); send(q); }; chips.appendChild(b);
-    });
-    log.appendChild(chips);
+    bubble('Questions about the club? Tap one below or type your own.', 'bot');
+    showTray();
   }
   function openChat() { last = document.activeElement; chat.classList.add('on'); startChat(); setTimeout(function () { chat.querySelector('#macChatIn').focus(); }, 30); try { if (typeof gtag === 'function') gtag('event', 'chat_open', { page: page }); } catch (x) {} }
   function closeChat() { chat.classList.remove('on'); if (last && last.focus) last.focus(); }
@@ -170,7 +208,7 @@
     text = String(text || '').trim(); if (!text || busy) return;
     if (text.length > 1000) { bubble('Keep it under 1000 characters, or use "Email Greg instead".', 'bot'); return; }
     busy = true; chat.querySelector('#macChatGo').disabled = true;
-    bubble(text, 'me'); history.push({ role: 'user', content: text });
+    clearTray(); bubble(text, 'me'); history.push({ role: 'user', content: text });
     var wait = bubble('...', 'bot');
     fetch('/api/account?action=chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-10) }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
@@ -180,7 +218,7 @@
         if (r.ok && r.j.handoff) handoff(text);
       })
       .catch(function () { wait.textContent = 'I could not answer that just now. Please use "Email Greg instead".'; history.pop(); })
-      .then(function () { busy = false; chat.querySelector('#macChatGo').disabled = false; log.scrollTop = log.scrollHeight; });
+      .then(function () { busy = false; chat.querySelector('#macChatGo').disabled = false; showTray(); chat.querySelector('#macChatIn').focus(); });
   }
   chat.querySelector('#macChatForm').addEventListener('submit', function (e) { e.preventDefault(); var i = chat.querySelector('#macChatIn'); var v = i.value; i.value = ''; send(v); });
   chat.querySelector('.x').addEventListener('click', closeChat);

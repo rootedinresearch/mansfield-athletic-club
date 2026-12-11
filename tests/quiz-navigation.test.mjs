@@ -7,7 +7,7 @@ test('Back handler cannot be shadowed by its element; forward is single-step and
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   assert.match(html, /id="quizBackButton" onclick="goBackQuiz\(\)"/);
   assert.doesNotMatch(html, /id="quizBack"|onclick="quizBack\(\)"/);
-  const inputs = Array.from({ length: 6 }, (_, i) => ({ value: '', dataset: { question: `Question ${i + 1}`, quiz: i === 0 ? 'gender' : `q${i}`, ...(i === 0 ? { options: '[["male","Male"],["female","Female"]]' } : {}) } }));
+  const inputs = Array.from({ length: 6 }, (_, i) => ({ value: '', dataset: { question: `Question ${i + 1}`, quiz: i === 0 ? 'gender' : i === 1 ? 'zip' : `q${i}`, ...(i === 1 ? { type: 'zip' } : {}), ...(i === 0 ? { options: '[["male","Male"],["female","Female"]]' } : {}) } }));
   const elements = new Map();
   function el(id) {
     if (!elements.has(id)) elements.set(id, { hidden: false, disabled: false, textContent: '', classList: { add() {}, remove() {}, contains() { return false; } }, appendChild() {}, querySelectorAll() { return []; }, focus() {}, scrollIntoView() {} });
@@ -19,7 +19,7 @@ test('Back handler cannot be shadowed by its element; forward is single-step and
   const code = html.slice(html.indexOf('const QUIZ_INPUTS'), html.indexOf("        if (typeof document !== 'undefined' && document.addEventListener)"));
   vm.runInContext(code, context);
   const flush = () => { const callbacks = [...timers.values()]; timers.clear(); callbacks.forEach(fn => fn()); };
-  const ans = () => (vm.runInContext('quizIndex', context) === 0 ? 'male' : 'yes');
+  const ans = () => { const n = vm.runInContext('quizIndex', context); return n === 0 ? 'male' : n === 1 ? '76063' : 'yes'; };
   const advance = () => { context.answerQuiz(ans()); flush(); flush(); };
   context.renderQuiz();
   assert.equal(el('quizCounter').textContent, '1 / 6');
@@ -32,9 +32,19 @@ test('Back handler cannot be shadowed by its element; forward is single-step and
   advance();
   context.answerQuiz(ans()); context.goBackQuiz(); flush(); flush();
   assert.equal(el('quizCounter').textContent, '1 / 6', 'pending forward timer must not undo Back');
+  el('quizPass').hidden = true; el('quizCapture').hidden = true;
   for (let i = 0; i < 6; i++) advance();
   assert.equal(el('quizStage').hidden, true);
+  assert.equal(el('quizCapture').hidden, false, 'name + email step comes before the result');
+  assert.equal(el('quizPass').hidden, true, 'result is not shown until name and email are entered');
+  el('capName').value = ''; el('capEmail').value = 'jake@email.com';
+  await context.submitCapture();
+  assert.equal(el('quizPass').hidden, true, 'a missing name blocks the result');
+  el('capName').value = 'Jake Mercer';
+  await context.submitCapture();
+  assert.equal(el('quizCapture').hidden, true);
   assert.equal(el('quizPass').hidden, false);
+  assert.equal(el('fullName').value, 'Jake Mercer');
   context.continueToContact();
   assert.equal(el('contactStep').hidden, false);
   context.restartQuiz();

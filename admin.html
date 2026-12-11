@@ -54,6 +54,7 @@ body.adm{display:block}
 .pill.lead{border-color:var(--blue);color:var(--blue)}.pill.member{border-color:var(--gold);color:var(--gold)}.pill.captain{background:var(--gold);border-color:var(--gold);color:var(--void)}.pill.admin{border-color:var(--bone);color:var(--bone)}.pill.waitlist{color:var(--ash)}
 .more{display:block;width:100%;margin-top:10px}
 .empty{padding:26px;text-align:center;color:var(--ash);font-size:14px}
+.pbanner{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#2a2108;border:1px solid var(--gold,#D9A441);border-radius:4px;padding:12px 14px;margin-bottom:16px}.pbanner strong{color:#F4F4F6}.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}.lb img{max-width:100%;max-height:100%;object-fit:contain;border:1px solid var(--edge)}.pmodal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:55;overflow:auto;padding:16px}.pmodal .box{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--edge);border-radius:4px;padding:16px}.pitem{border-top:1px solid var(--edge);padding:14px 0}.pitem img{max-width:100%;max-height:60vh;display:block;margin:10px 0;cursor:zoom-in;border:1px solid var(--edge)}.pitem .row{display:flex;gap:8px;flex-wrap:wrap}.mav.zoomable{cursor:zoom-in}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:39}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);background:var(--card);border-left:1px solid var(--edge);z-index:40;overflow:auto;padding:20px;transform:translateX(100%);transition:transform .16s ease;visibility:hidden}
 .drawer.open{transform:none;visibility:visible}
@@ -92,6 +93,7 @@ body.adm{display:block}
   <a href="#tools" data-v="tools">Tools</a>
 </nav>
 <div class="content">
+<div class="pbanner" id="proofBanner" hidden><div><strong id="proofBannerText"></strong><br><small>Members uploaded a mile-time screenshot. Review it to award the verified Badass Badge.</small></div><button type="button" class="pri" id="proofReview">Review</button></div>
 
 <section id="v-dashboard" hidden>
   <h1>Dashboard</h1><p class="lede">Where the club stands today. Tap any number to open that list.</p>
@@ -167,6 +169,16 @@ body.adm{display:block}
 
 <section id="v-events" hidden>
   <h1>Events</h1><p class="lede">Every game on the schedule, any status. New Captain games also reach you by email to approve or decline.</p>
+  <div class="panel" id="gb" style="margin-top:10px">
+    <h2 style="margin:0 0 4px;font-size:18px">Add games</h2>
+    <p class="sub" style="margin:0 0 10px">Tap Preload 10 games for a starter schedule, then change the date, time or anything else. Games post live when you publish.</p>
+    <div class="btnrow"><button class="pri" id="gbLoad" type="button">Preload 10 games</button><button id="gbBlank" type="button">Add one blank game</button></div>
+    <div id="gbList" style="margin-top:12px"></div>
+    <div id="gbBar" hidden style="margin-top:8px">
+      <label class="sub" style="display:block;margin:0 0 10px"><input id="gbNotify" type="checkbox"> Email members about each first game now (otherwise they get it in their digest)</label>
+      <div class="btnrow"><button class="pri" id="gbAll" type="button">Publish all</button><span class="sub" id="gbMsg" style="margin-left:10px"></span></div>
+    </div>
+  </div>
   <div class="count" id="esum"></div>
   <div class="toolbar" style="margin-top:10px"><select id="estatus" aria-label="Filter by status" style="max-width:220px"><option value="">All statuses</option></select><input id="eq" placeholder="Search sport, place or captain" aria-label="Search events"></div>
   <div class="count" id="ecount"></div>
@@ -187,6 +199,8 @@ body.adm{display:block}
 </div></div>
 
 <div class="scrim" id="scrim" hidden></div>
+<div class="pmodal" id="pmodal" hidden><div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Mile proofs to review</h2><button type="button" id="pmClose">Close</button></div><div id="pmList"></div></div></div>
+<div class="lb" id="lb" hidden><img id="lbImg" alt="Full size photo"></div>
 <aside class="drawer" id="drawer" aria-label="Person details"><button class="dclose sm" id="dclose" type="button">Close</button><div id="dbody"></div></aside>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -297,6 +311,37 @@ body.adm{display:block}
     r.onclick = open; r.onkeydown = function (e) { if (e.key === 'Enter') open(); }; return r;
   }
 
+  /* ---------- photos and mile proofs ---------- */
+  function photoSrc(p) { return p.kind === 'member' && p.raw.photo ? '/api/account?action=admin-photo&id=' + encodeURIComponent(p.id) : ''; }
+  function openLightbox(src) { $('lbImg').src = src; $('lb').hidden = false; }
+  $('lb').onclick = function () { $('lb').hidden = true; $('lbImg').removeAttribute('src'); };
+  var proofs = [];
+  function loadProofs() {
+    return api('admin-proofs').then(function (r) {
+      if (!r.ok) return; proofs = r.body.proofs || [];
+      var n = proofs.length; $('proofBanner').hidden = n === 0;
+      $('proofBannerText').textContent = n + (n === 1 ? ' mile proof is waiting' : ' mile proofs are waiting');
+      document.title = (n ? '(' + n + ') ' : '') + document.title.replace(/^\(\d+\) /, '');
+      if (!$('pmodal').hidden) renderProofs();
+    });
+  }
+  function renderProofs() {
+    var box = $('pmList'); box.textContent = '';
+    if (!proofs.length) { box.appendChild(el('p', 'empty', 'Nothing waiting.')); return; }
+    proofs.forEach(function (pr) {
+      var it = el('div', 'pitem'); it.appendChild(el('strong', '', pr.name)); it.appendChild(el('small', '', ' ' + pr.email + ' · ' + fmtWhen(pr.at)));
+      var img = document.createElement('img'); img.alt = 'Mile time screenshot'; img.loading = 'lazy'; img.src = '/api/account?action=admin-proof-image&id=' + encodeURIComponent(pr.id);
+      img.onclick = function () { openLightbox(img.src); }; it.appendChild(img);
+      var row = el('div', 'row');
+      function decide(ok) { return function () { if (!ok && !confirm('Reject this screenshot?')) return; api('admin-proof-review', { id: pr.id, approve: ok }).then(function (x) { if (x.ok) { say('', ok ? 'Badge awarded to ' + pr.name + '.' : 'Rejected.', true); load().then(loadProofs); } else say('', x.body.message || 'Could not save.'); }); }; }
+      var a = btn('Approve and award badge', 'pri'); a.onclick = decide(true); var d = btn('Reject', ''); d.onclick = decide(false);
+      row.appendChild(a); row.appendChild(d); it.appendChild(row); box.appendChild(it);
+    });
+  }
+  $('proofReview').onclick = function () { renderProofs(); $('pmodal').hidden = false; };
+  $('pmClose').onclick = function () { $('pmodal').hidden = true; };
+  setInterval(function () { if (!document.hidden && !$('shell').hidden) loadProofs(); }, 60000);
+
   /* ---------- people list ---------- */
   function renderPeople() {
     var q = $('pq').value.trim().toLowerCase();
@@ -312,7 +357,7 @@ body.adm{display:block}
     if (!rows.length) box.appendChild(el('div', 'empty', people.length ? 'No one matches.' : 'No one yet.'));
     rows.slice(0, limit).forEach(function (p) {
       var row = el('div', 'prow'); row.tabIndex = 0; row.setAttribute('role', 'button');
-      row.appendChild(MacAvatar.make({ src: '', name: p.name, captain: p.kind === 'member' && p.raw.captain, badass: p.kind === 'member' && p.raw.badass, size: 36 }));
+      row.appendChild(MacAvatar.make({ src: photoSrc(p), name: p.name, captain: p.kind === 'member' && p.raw.captain, badass: p.kind === 'member' && p.raw.badass, size: 36 }));
       var nm = el('div', 'nm'); nm.appendChild(el('strong', '', p.name)); nm.appendChild(el('small', '', p.email)); row.appendChild(nm);
       var st = el('div'); st.appendChild(el('span', 'pill ' + stageClass(p), stageLabel(p))); row.appendChild(st);
       row.appendChild(el('div', 'sig', signal(p))); row.appendChild(el('div', 'dt', fmtShort(p.created)));
@@ -337,7 +382,9 @@ body.adm{display:block}
   function renderDrawer() {
     var p = cur, r = p.raw, body = $('dbody'); body.textContent = '';
     var head = el('div', 'dhead');
-    head.appendChild(MacAvatar.make({ src: '', name: p.name, captain: p.kind === 'member' && r.captain, badass: p.kind === 'member' && r.badass, size: 56 }));
+    var bigAv = MacAvatar.make({ src: photoSrc(p), name: p.name, captain: p.kind === 'member' && r.captain, badass: p.kind === 'member' && r.badass, size: 56 });
+    if (photoSrc(p)) { bigAv.classList.add('zoomable'); bigAv.title = 'Tap to see the full photo'; bigAv.onclick = function () { openLightbox(photoSrc(p)); }; }
+    head.appendChild(bigAv);
     var hd = el('div'); hd.appendChild(el('h2', '', p.name));
     var pills = el('div'); pills.style.marginTop = '4px'; pills.appendChild(el('span', 'pill ' + stageClass(p), stageLabel(p)));
     if (p.kind === 'member' && r.admin) { pills.appendChild(document.createTextNode(' ')); pills.appendChild(el('span', 'pill admin', 'Admin')); }
@@ -350,7 +397,7 @@ body.adm{display:block}
     if (p.kind === 'member') {
       fact(f, 'Joined', fmtDay(r.joined)); fact(f, 'Login', r.account ? 'Account created' : 'Not set up yet');
       fact(f, 'Captain', r.captain ? (r.granted ? 'Yes (granted)' : 'Yes (paid)') : 'No'); fact(f, 'Badge', r.badass ? 'Awarded' : 'Not awarded');
-      fact(f, 'Profile photo', r.photo ? 'Yes' : 'No'); fact(f, 'Public profile', r.public ? 'Shown' : 'Hidden'); fact(f, 'Quiz', fitLine(r));
+      fact(f, 'Profile photo', r.photo ? 'Yes (tap the photo above to enlarge)' : 'No'); fact(f, 'Public profile', r.public ? 'Shown' : 'Hidden'); fact(f, 'Quiz', fitLine(r));
     } else if (p.kind === 'lead') {
       fact(f, 'Signed up', fmtWhen(r.created)); fact(f, 'Source', r.source || 'direct'); fact(f, 'Plan', r.plan); fact(f, 'Checkout', r.checkout ? 'Reached' : 'Not reached');
       fact(f, 'Qualified', r.qualified ? 'Yes' : 'No'); fact(f, 'SMS', r.sms ? 'Opted in' + (r.smsAt ? ' ' + fmtWhen(r.smsAt) : '') : 'Not opted in (email only)'); fact(f, 'Quiz', fitLine(r)); fact(f, 'Emails', sentLine(r));
@@ -475,7 +522,7 @@ body.adm{display:block}
     var first = (m.name || '').split(' ')[0] || 'there', link = location.origin + '/join?ref=' + encodeURIComponent(m.code) + '&utm_source=referral';
     var sh = tplAll.filter(function (x) { return x.key === 'referral-share'; })[0];
     var post = fill(sh ? sh.text : '', { first: first, code: m.code, link: link });
-    return { first: first, code: m.code, link: link, share: location.origin + '/share?ref=' + encodeURIComponent(m.code) + '&n=' + encodeURIComponent(first), fb: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link) + '&quote=' + encodeURIComponent(post) };
+    return { first: first, code: m.code, link: link, portal: location.origin + '/portal', share: location.origin + '/share?ref=' + encodeURIComponent(m.code) + '&n=' + encodeURIComponent(first), fb: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link) + '&quote=' + encodeURIComponent(post) };
   }
   function tplPreview() {
     var t = tplCur(); if (!t) return; var v = tplVars(t);
@@ -591,13 +638,105 @@ body.adm{display:block}
   function loadEvents() {
     return api('admin-events').then(function (r) {
       if (!r.ok) { say('', r.body.message || 'Could not load events.'); return; }
-      evAll = r.body.events; var c = r.body.counts, keys = Object.keys(c), sel = $('estatus'), cur2 = sel.value;
+      evAll = r.body.events; gbSpots = r.body.spots || []; var c = r.body.counts, keys = Object.keys(c), sel = $('estatus'), cur2 = sel.value;
       sel.textContent = ''; var allo = el('option', '', 'All statuses'); allo.value = ''; sel.appendChild(allo);
       keys.forEach(function (k) { var o = el('option', '', k + ' (' + c[k] + ')'); o.value = k; sel.appendChild(o); }); sel.value = cur2;
       $('esum').textContent = evAll.length + ' events total. ' + keys.map(function (k) { return k + ': ' + c[k]; }).join(' · ');
       renderEvents();
     });
   }
+
+  /* ---------- add games ---------- */
+  var gbSpots = [], gbDrafts = [], gbSeq = 0;
+  var GB_SPORTS = ['Trail running', '3v3 basketball', '4v4 sand volleyball', 'Ultimate frisbee', 'Softball', 'Flag football', 'Weighted-vest ruck', 'Pickleball', 'Soccer', 'Spikeball', 'Disc golf', 'Cycling', 'Strava segment challenge', 'Other'];
+  // Real Mansfield parks (coordinates from Google Places). Saved spots from past games are added to this list.
+  var GB_BUILTIN = [
+    { name: 'Clayton W Chandler Park', lat: 32.5961504, lng: -97.129991 }, { name: 'Town Park', lat: 32.571591, lng: -97.1429378 },
+    { name: 'Katherine Rose Memorial Park', lat: 32.5683326, lng: -97.1369698 }, { name: 'Elmer W. Oliver Nature Park', lat: 32.5865342, lng: -97.1029786 },
+    { name: 'James McKnight Park', lat: 32.573719, lng: -97.1204985 }, { name: 'Mansfield Linear Park Trailhead', lat: 32.5659282, lng: -97.1397397 } ];
+  // Starter schedule. dow: 6 = Saturday, 0 = Sunday. wk: 0 = the coming weekend, 1 = the one after.
+  var GB_PLAN = [
+    { sport: 'Trail running', dow: 6, wk: 0, time: '08:00', spot: 'Elmer W. Oliver Nature Park', cap: 12, sub: 2, notes: 'Easy to moderate pace. We finish together.' },
+    { sport: '3v3 basketball', dow: 6, wk: 0, time: '10:00', spot: 'Clayton W Chandler Park', cap: 6, sub: 2, notes: 'Two teams of three. Bring a light and a dark shirt.' },
+    { sport: '4v4 sand volleyball', dow: 6, wk: 0, time: '16:00', spot: 'Clayton W Chandler Park', cap: 8, sub: 2, notes: 'Two teams of four.' },
+    { sport: 'Weighted-vest ruck', dow: 0, wk: 0, time: '09:00', spot: 'Mansfield Linear Park Trailhead', cap: 10, sub: 0, notes: 'Weighted vest or loaded pack. Flat, paved route.' },
+    { sport: 'Ultimate frisbee', dow: 0, wk: 0, time: '12:00', spot: 'Katherine Rose Memorial Park', cap: 14, sub: 2, notes: 'Bring a light and a dark shirt.' },
+    { sport: 'Flag football', dow: 0, wk: 0, time: '15:00', spot: 'Clayton W Chandler Park', cap: 14, sub: 2, notes: 'Flags provided. Bring a light and a dark shirt.' },
+    { sport: 'Trail running', dow: 6, wk: 1, time: '08:00', spot: 'Mansfield Linear Park Trailhead', cap: 12, sub: 2, notes: 'Easy to moderate pace. We finish together.' },
+    { sport: '3v3 basketball', dow: 6, wk: 1, time: '10:00', spot: 'Town Park', cap: 6, sub: 2, notes: 'Two teams of three. Bring a light and a dark shirt.' },
+    { sport: 'Softball', dow: 0, wk: 1, time: '13:00', spot: 'James McKnight Park', cap: 16, sub: 2, notes: 'Bring a glove if you have one.' },
+    { sport: 'Soccer', dow: 0, wk: 1, time: '15:30', spot: 'Katherine Rose Memorial Park', cap: 14, sub: 2, notes: 'Bring a light and a dark shirt.' } ];
+  function gbDate(dow, wk) {
+    var d = new Date(); d.setHours(12, 0, 0, 0);
+    do { d.setDate(d.getDate() + 1); } while (d.getDay() !== dow);
+    d.setDate(d.getDate() + 7 * wk);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function gbAllSpots() {
+    var out = GB_BUILTIN.slice(), have = {}; out.forEach(function (x) { have[x.name.toLowerCase()] = 1; });
+    gbSpots.forEach(function (x) { if (!have[x.name.toLowerCase()]) { out.push({ name: x.name, lat: x.lat, lng: x.lng }); have[x.name.toLowerCase()] = 1; } });
+    return out;
+  }
+  function gbTimes() {
+    var out = [];
+    for (var m = 5 * 60; m <= 22 * 60 + 30; m += 30) {
+      var h = Math.floor(m / 60), mm = m % 60, h12 = h % 12 || 12;
+      out.push({ v: String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0'), t: h12 + ':' + String(mm).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM') });
+    }
+    return out;
+  }
+  function gbOpt(sel, v, t) { var o = el('option', '', t); o.value = v; sel.appendChild(o); }
+  function gbStepper(d, key, label, lo, hi, none) {
+    var w = el('div', 'gbstep'); w.style.cssText = 'display:flex;align-items:center;gap:6px';
+    var lab = el('span', 'sub', label), minus = el('button', '', '-'), val = el('strong', '', ''), plus = el('button', '', '+');
+    [minus, plus].forEach(function (b) { b.type = 'button'; b.style.cssText = 'min-width:44px;min-height:44px;font-size:22px'; });
+    val.style.cssText = 'min-width:72px;text-align:center';
+    function paint() { val.textContent = d[key] === 0 && none ? none : String(d[key]); }
+    minus.onclick = function () { d[key] = Math.max(lo, d[key] - 1); paint(); }; plus.onclick = function () { d[key] = Math.min(hi, d[key] + 1); paint(); };
+    paint(); [lab, minus, val, plus].forEach(function (x) { w.appendChild(x); }); return w;
+  }
+  function gbCard(d) {
+    var c = el('div', 'arow'); c.style.cssText = 'display:block;padding:12px 0;border-top:1px solid var(--edge)';
+    var r1 = el('div', 'toolbar'), r2 = el('div', 'toolbar'), r3 = el('div', 'toolbar'), r4 = el('div', 'btnrow');
+    var sp = el('select'); sp.setAttribute('aria-label', 'Sport'); GB_SPORTS.forEach(function (n) { gbOpt(sp, n, n); }); sp.value = d.sport; sp.onchange = function () { d.sport = sp.value; };
+    var st = el('select'); st.setAttribute('aria-label', 'Place'); gbAllSpots().forEach(function (x, i) { gbOpt(st, String(i), x.name); }); st.value = String(gbAllSpots().findIndex(function (x) { return x.name === d.spot; }));
+    st.onchange = function () { d.spot = gbAllSpots()[Number(st.value)].name; };
+    var dt = el('input'); dt.type = 'date'; dt.value = d.date; dt.style.maxWidth = '170px'; dt.setAttribute('aria-label', 'Date'); dt.onchange = function () { d.date = dt.value; };
+    var tm = el('select'); tm.setAttribute('aria-label', 'Start time'); tm.style.maxWidth = '140px'; gbTimes().forEach(function (x) { gbOpt(tm, x.v, x.t); }); tm.value = d.time; tm.onchange = function () { d.time = tm.value; };
+    var nt = el('input'); nt.placeholder = 'Notes (optional)'; nt.value = d.notes; nt.setAttribute('aria-label', 'Notes'); nt.oninput = function () { d.notes = nt.value; };
+    var rm = el('button', '', 'Remove'), go = el('button', 'pri', 'Publish this one'); rm.type = go.type = 'button';
+    rm.onclick = function () { gbDrafts = gbDrafts.filter(function (x) { return x !== d; }); gbPaint(); };
+    go.onclick = function () { gbPublish([d], go); };
+    r1.appendChild(sp); r1.appendChild(st); r2.appendChild(dt); r2.appendChild(tm);
+    r3.appendChild(gbStepper(d, 'cap', 'Players needed', 2, 200, '')); r3.appendChild(gbStepper(d, 'sub', 'Subs', 0, 20, 'None'));
+    r4.appendChild(go); r4.appendChild(rm);
+    [r1, r2, r3].forEach(function (x) { c.appendChild(x); }); var rn = el('div', 'toolbar'); rn.appendChild(nt); c.appendChild(rn); c.appendChild(r4); return c;
+  }
+  function gbPaint() {
+    var l = $('gbList'); l.textContent = ''; gbDrafts.forEach(function (d) { l.appendChild(gbCard(d)); });
+    $('gbBar').hidden = !gbDrafts.length; $('gbAll').textContent = 'Publish all ' + gbDrafts.length;
+  }
+  function gbPayload(d) {
+    var x = gbAllSpots().find(function (s) { return s.name === d.spot; }) || gbAllSpots()[0];
+    return { sport: d.sport, startsAt: new Date(d.date + 'T' + d.time).toISOString(), locationName: x.name, lat: x.lat, lng: x.lng, notes: d.notes, capacity: d.cap, subSpots: d.sub, repeatWeeks: 1 };
+  }
+  function gbPublish(list, btn) {
+    var m = $('gbMsg'); function bad(t) { m.textContent = t; m.style.color = '#e5484d'; }
+    for (var i = 0; i < list.length; i++) if (!list[i].date) return bad('Pick a date for every game.');
+    if (btn) btn.disabled = true; m.style.color = ''; m.textContent = 'Publishing...';
+    api('admin-event-create', { games: list.map(gbPayload), notify: $('gbNotify').checked }).then(function (r) {
+      if (btn) btn.disabled = false;
+      if (!r.ok) return bad(r.body.message || 'Could not publish.');
+      gbDrafts = gbDrafts.filter(function (x) { return list.indexOf(x) < 0; }); gbPaint();
+      m.style.color = ''; m.textContent = r.body.posted + ' posted' + (r.body.skipped ? ', ' + r.body.skipped + ' already on the schedule' : '') + '.'; $('gbBar').hidden = false;
+      loadEvents();
+    });
+  }
+  $('gbLoad').onclick = function () {
+    GB_PLAN.forEach(function (p) { gbDrafts.push({ id: ++gbSeq, sport: p.sport, spot: p.spot, date: gbDate(p.dow, p.wk), time: p.time, cap: p.cap, sub: p.sub, notes: p.notes }); }); gbPaint();
+  };
+  $('gbBlank').onclick = function () { gbDrafts.push({ id: ++gbSeq, sport: '3v3 basketball', spot: GB_BUILTIN[0].name, date: '', time: '10:00', cap: 6, sub: 2, notes: '' }); gbPaint(); };
+  $('gbAll').onclick = function () { gbPublish(gbDrafts.slice(), $('gbAll')); };
   $('eq').oninput = renderEvents; $('estatus').onchange = renderEvents;
 
   /* ---------- tools and sign-in ---------- */
@@ -622,7 +761,7 @@ body.adm{display:block}
       return Promise.all([api('admin-leads'), api('admin-waitlist')]).then(function (x) {
         if (x[0].ok) { leads = x[0].body.leads; leadFrom = x[0].body.from || ''; } else say('', x[0].body.message || 'Could not load leads.');
         if (x[1].ok) { waitAll = x[1].body.entries; wsum = x[1].body.summary; } else say('', x[1].body.message || 'Could not load the waitlist.');
-        build(); route();
+        build(); route(); loadProofs();
       });
     });
   }

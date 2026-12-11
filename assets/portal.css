@@ -228,6 +228,11 @@ textarea,input,select{color:var(--bone)}
 .pwwrap .pweye:hover,.pwwrap .pweye[aria-pressed="true"]{color:var(--gold)}
 .pwwrap .pweye svg{width:22px;height:22px}
 
+/* Bottom navigation bar: athletic gold with dark labels. */
+.tabbar{background:var(--gold);border-top:1px solid var(--gold)}
+.tabbar button{color:var(--void);opacity:.82}
+.tabbar button.on{color:var(--void);opacity:1;background:rgba(0,0,0,.14);box-shadow:inset 0 4px 0 var(--void)}
+
 /* Schedule header and the Add a pickup game button */
 .schedhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .schedhead .sub{margin-bottom:12px}
@@ -245,11 +250,11 @@ button.addgame[aria-expanded="true"]{background:transparent;color:var(--gold);bo
   main{padding:32px 24px 48px}
   main:has(#portal:not([hidden])){display:grid;grid-template-columns:220px minmax(0,1fr);gap:0 32px;max-width:1288px;width:100%;margin:0 auto;align-content:start;justify-content:stretch}
   body:has(.tabbar:not([hidden])){padding-bottom:0}
-  .tabbar,.tabbar.four{position:sticky;top:24px;left:auto;right:auto;bottom:auto;grid-column:1;grid-row:1;align-self:start;display:flex;flex-direction:column;border:1px solid var(--edge);padding-bottom:0}
-  .tabbar button,.tabbar.four button{text-align:left;padding:16px 20px;min-height:0;font-size:14px;letter-spacing:.14em;border-bottom:1px solid var(--edge)}
+  .tabbar,.tabbar.four{position:sticky;top:24px;left:auto;right:auto;bottom:auto;grid-column:1;grid-row:1;align-self:start;display:flex;flex-direction:column;border:1px solid var(--gold);padding-bottom:0}
+  .tabbar button,.tabbar.four button{text-align:left;padding:16px 20px;min-height:0;font-size:14px;letter-spacing:.14em;border-bottom:1px solid rgba(0,0,0,.18)}
   .tabbar button:last-child{border-bottom:0}
-  .tabbar button:hover{color:var(--bone)}
-  .tabbar button.on{box-shadow:inset 4px 0 0 var(--gold);background:var(--note)}
+  .tabbar button:hover{opacity:1}
+  .tabbar button.on{box-shadow:inset 4px 0 0 var(--void);background:rgba(0,0,0,.14)}
   #portal{grid-column:2;grid-row:1;max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start;align-content:start}
   #homeHero,#billingCard,#captainTools,#portal [data-tab="schedule"]{grid-column:1/-1}
   #inviteCard{grid-column:1/-1;max-width:760px}

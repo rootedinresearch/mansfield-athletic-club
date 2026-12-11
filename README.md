@@ -26,8 +26,8 @@ Google Sheets is no longer called. `google-apps-script.gs` remains only as a leg
 ## 2. Activity images
 
 The six-slide hero carousel uses the supplied images in `assets/`, in order:
-1. `park running.jpg` — trail running; also used on the running membership/meetup cards.
-2. `3v3 basketball.jpg` — outdoor basketball; also used on the brotherhood and basketball meetup cards.
+1. `park running.jpg` — trail running; also used on the running membership/game cards.
+2. `3v3 basketball.jpg` — outdoor basketball; also used on the brotherhood and basketball game cards.
 3. `sand volleyball.jpg` — sand volleyball.
 4. `ultimate frisbee.jpg` — ultimate frisbee.
 5. `cedar hill 3.jpg` — weighted-vest rucking; also used on the Cedar Hill Ridge Ruck card.
