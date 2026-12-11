@@ -160,7 +160,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 <div id="rosterFormContainer">
                     <div class="border-b border-edge pb-6 mb-7">
                         <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-bone">
-                            Claim Your Spot On The Roster.
+                            Start Your Free Trial.
                         </h2>
                         <p class="text-sm text-ash mt-2">
                             Take the quick qualifier. If you qualify, you join the Mansfield roster and get the schedule of upcoming pickup games by email or text. Play when it fits your schedule. A pickup game counts.
@@ -293,8 +293,8 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             #contactStep .mac-note { font-size:12px; color:#B4B4C0; }
                         </style>
                         <div class="rounded-sm px-4 py-3" style="background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.6)">
-                            <p class="font-display uppercase text-sm tracking-[0.12em]" style="color:#6EE7B7">The Starting Lineup · Founding Roster</p>
-                            <p class="text-sm text-bone mt-1">We are building Mansfield's roster from the ground up. The first twenty members get a free 1-month trial, applied automatically at checkout while spots last. No code needed. It is early, and you would be one of the people who starts this club.</p>
+                            <p class="font-display uppercase text-sm tracking-[0.12em]" style="color:#6EE7B7">Free trial · then $7.99/month</p>
+                            <p class="text-sm text-bone mt-1">Your free 1-month trial is applied automatically at checkout while spots last. No code needed. Then $7.99 per month. Cancel anytime.</p>
                         </div>
 
                         <section class="mac-panel" aria-labelledby="stepDetails">
@@ -388,7 +388,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                         <section class="mac-panel" aria-labelledby="stepPlan">
                             <h3 class="mac-h" id="stepPlan"><b>2</b> Choose your plan</h3>
                             <div class="space-y-3">
-                                <label class="mac-choice"><input type="radio" class="mac-radio" name="billingPeriod" value="monthly" checked> <span class="flex-1"><strong>Monthly</strong> · $7.99/month</span> <span id="firstMonthTag" hidden class="text-xs font-bold uppercase tracking-wider" style="color:#D9A441"><s style="color:#A0A0AE">$7.99</s> $0 first month</span></label>
+                                <label class="mac-choice"><input type="radio" class="mac-radio" name="billingPeriod" value="monthly" checked> <span class="flex-1"><strong>Monthly</strong> · $7.99/month after your free trial</span> <span id="firstMonthTag" hidden class="text-xs font-bold uppercase tracking-wider" style="color:#D9A441"><s style="color:#A0A0AE">$7.99</s> $0 first month</span></label>
                                 <details class="mac-more"><summary>Pay yearly instead</summary><div class="mt-3"><label class="mac-choice"><input type="radio" class="mac-radio" name="billingPeriod" value="annual"> <span class="flex-1"><strong>Annual</strong> · $79.99/year, billed annually</span></label></div></details>
                                 <input id="clubCaptain" type="checkbox" hidden aria-hidden="true">
                                 <details id="promoBox" class="mac-more" hidden>
@@ -403,7 +403,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                     <p id="promoNote" class="mac-note mt-2">A valid code makes your first month free, Club Captain included, and we add it to your checkout for you. It replaces the automatic founding offer (one free month per checkout). Monthly plans only.</p>
                                 </details>
                                 <p id="priceSummary" hidden class="text-sm font-semibold" style="color:#6EE7B7" role="status" aria-live="polite"></p>
-                                <p class="mac-note">Renews automatically until canceled. The founding offer and promo codes apply to monthly plans only. Want to schedule and host games? Add Club Captain (+$7/month) from your member account after you join.</p>
+                                <p class="mac-note">Renews monthly until canceled. Promo codes apply to monthly plans only. Cancel anytime.</p>
                             </div>
                         </section>
 
@@ -414,10 +414,10 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                 <span id="termsLabel" class="text-sm">I agree to the full <a href="/terms" target="_blank" rel="noopener" class="text-gold underline">Terms and Conditions</a>.</span>
                             </label>
                             <button type="submit" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base sm:text-lg py-4 rounded-sm transition cursor-pointer">
-                                CLAIM YOUR SPOT ON THE ROSTER →
+                                START MY FREE TRIAL →
                             </button>
                             <p id="rosterSubmitError" role="alert" hidden style="color:#fca5a5;" class="text-sm"></p>
-                            <p class="mac-note text-center mt-3">Secure checkout by Stripe · Cancel anytime in your member portal</p>
+                            <p class="mac-note text-center mt-3">Then $7.99/month · Secure checkout by Stripe · Cancel anytime</p>
                         </section>
                         </div>
                     </form>
@@ -1414,7 +1414,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
         async function submitRosterForm(event) {
             event.preventDefault();
             const submitBtn = event.target.querySelector('button[type="submit"]');
-            const originalBtnText = submitBtn ? submitBtn.textContent : 'CLAIM YOUR SPOT ON THE ROSTER →';
+            const originalBtnText = submitBtn ? submitBtn.textContent : 'START MY FREE TRIAL →';
             if (submitBtn) {
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'LOCKING IN SPOT...';
