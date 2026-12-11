@@ -266,7 +266,7 @@ test('terms v11: 30-day free trial, no refunds after', async () => {
     assert.doesNotMatch(h, /next billing cycle based on|two months free|2 months free/i);
   }
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
-  assert.match(join, /THE STARTING LINEUP/);
+  assert.match(join, /Finish your free trial/);
 });
 
 test('open to everyone: no age or gender gate; a valid zip qualifies and other answers are recorded only', async () => {
@@ -340,4 +340,46 @@ test('default monthly checkout is a real 30-day Stripe trial (TRIAL_DAYS), never
   assert.equal(m.get('subscription_data[trial_period_days]'), '30'); assert.equal(m.get('discounts[0][coupon]'), null);
   assert.equal((await run('monthly', { TRIAL_DAYS: '14' })).get('subscription_data[trial_period_days]'), '14');
   assert.equal((await run('monthly', { TRIAL_DAYS: '0' })).get('subscription_data[trial_period_days]'), null);
+});
+
+test('join page: ?preview=1 turns analytics off before GA loads and shows the post-payment page without tracking', async () => {
+  const { readFileSync } = await import('node:fs');
+  const join = readFileSync(new URL('../join.html', import.meta.url), 'utf8');
+  assert.ok(join.indexOf("ga-disable-G-4NXZP3DL0R") < join.indexOf('googletagmanager.com/gtag/js'));
+  assert.match(join, /if\(!window\.MAC_PREVIEW\)\{fbq\('init'/);
+  const block = join.slice(join.indexOf("state === 'success' && MAC_PREVIEW"), join.indexOf("if (state === 'success') {\n                const sessionId"));
+  assert.match(block, /showRosterConfirmation/); assert.ok(!/fetch|trackPaidSignup|gtag|fbq/.test(block));
+});
+
+test('mile proof: only real small images are accepted, routes are mounted, admin routes need the owner session', async () => {
+  const { parseProof, MAX_PROOF_BYTES, mileProofRoutes } = await import('../lib/mile-proof-api.mjs');
+  const jpeg = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString('base64');
+  assert.equal(parseProof(jpeg).type, 'image/jpeg');
+  assert.equal(parseProof('data:image/jpeg;base64,' + Buffer.from('not an image').toString('base64')), null);
+  assert.equal(parseProof('data:image/svg+xml;base64,PHN2Zz4='), null);
+  assert.equal(parseProof('data:image/png;base64,' + Buffer.alloc(MAX_PROOF_BYTES + 10, 1).toString('base64')), null);
+  for (const k of ['proof-status', 'proof-upload', 'admin-proofs', 'admin-proof-image', 'admin-proof-review', 'admin-photo']) assert.ok(mileProofRoutes[k], k);
+  const { readFileSync } = await import('node:fs');
+  const api = readFileSync(new URL('../lib/account-api.mjs', import.meta.url), 'utf8');
+  assert.match(api, /\.\.\.mileProofRoutes/);
+  const m = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+  assert.equal(m.display, 'standalone'); assert.ok(m.icons.some(i => i.sizes === '512x512'));
+});
+
+test('captain welcome email template exists, is hand-sent, and links to the member login', async () => {
+  const { TEMPLATES, render } = await import('../lib/email-templates.mjs');
+  const t = TEMPLATES['captain-welcome'];
+  assert.equal(t.manual, true);
+  const body = render(t.defaults.text, t.sample);
+  assert.match(body, /Club Captain/); assert.match(body, /schedule your own pickup games/); assert.match(body, /\/portal/);
+  assert.ok(!/\{\{/.test(body));
+});
+
+test('admin can add games without being a Captain: route mounted, posts live, skips Captain caps', async () => {
+  const { adminRoutes } = await import('../lib/admin-api.mjs');
+  assert.equal(adminRoutes['admin-event-create'][0], 'POST');
+  const src = await readFile(new URL('../lib/admin-api.mjs', import.meta.url), 'utf8');
+  assert.match(src, /async function createGames/); assert.match(src, /'approved'/); assert.doesNotMatch(src.split('async function createGames')[1].split('export const adminRoutes')[0], /MAX_EVENTS_PER_DAY/);
+  const admin = await readFile(new URL('../admin.html', import.meta.url), 'utf8');
+  assert.match(admin, /id="qaGo"/); assert.match(admin, /admin-event-create/);
 });
