@@ -280,3 +280,9 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Default monthly checkout now creates a real Stripe subscription trial (`trial_period_days`). Length: env `TRIAL_DAYS` (unset = 30, `0` = off and fall back to the capped Starting Lineup coupon, 1 to 90 = days). To shrink the trial later: set `TRIAL_DAYS` in Vercel (Production) and redeploy. No code change needed.
 - Promo codes and referral links keep their own free first month and never stack with the trial. Annual plans have no trial.
 - No refunds after the trial; cancel anytime, access ends at the end of the billing period (terms v11).
+
+## 2026-12-11 — Confirmation page, app install, mile proof
+- Confirmation page: one "Check your email for your login link" card; "Download The App" (home-screen web app via manifest.webmanifest, start /portal); optional "How to become a verified Badass" (collapsed).
+- App icon: default is concept A (MAC monogram). Concepts A/B/C live in assets/icons (concept-*.svg); swap by re-rendering icon-192/512, icon-maskable-512 and apple-touch-icon from the chosen SVG.
+- Mile proof: members upload in portal > Account (`proof-upload`); table `mile_proofs` is created on first use; owner gets an email and an admin banner ("N mile proofs waiting") with approve (awards badge) / reject. Admin can enlarge any member photo; admin list now shows photos (it was blank before). Portal home photo refreshes after saving.
+- Preview with no analytics: /join?checkout=success&preview=1 (&captain=1).
