@@ -145,40 +145,46 @@
   document.body.appendChild(chat);
   var log = chat.querySelector('#macChatLog'), history = [], busy = false, started = false;
   function bubble(text, who) { var d = document.createElement('div'); d.className = 'b ' + who; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
-  // Guided path: Discover -> Value -> Offer -> Join. Suggested prompts come back after EVERY answer so the visitor never has to
-  // think of the next question; they can tap a stage to jump, or just type their own question at any time.
+  // Guided path: Discover -> Value -> Offer -> Join. Common questions get instant, pre-written answers (short and always accurate);
+  // anything typed goes to the FAQ assistant. Fresh prompts return after every answer.
   var STAGES = [
     { name: 'Discover', chips: ['How does it work?', 'Who is it for?', 'What sports do you play?', 'Where do you play?'] },
-    { name: 'Value', chips: ['How do I find games?', 'How do games get scheduled?', 'Can I bring a friend?', 'What are the membership rules?'] },
-    { name: 'Offer', chips: ['What does it cost?', 'Is there a free trial?', 'How do I use a promo code?', 'How do I cancel?'] },
-    { name: 'Join', chips: [] }
+    { name: 'Value', chips: ['How do I find games?', 'Can I bring a friend?', 'What are the membership rules?'] },
+    { name: 'Offer', chips: ['What does it cost?', 'Is there a free trial?', 'How do I cancel?'] }
   ];
-  var stage = 0, tray = null;
+  var stage = 0, tray = null, asked = {};
+  var ANSWERS = {
+    'How does it work?': 'Captains post pickup games. Members get an alert with the open spots, tap "I\'m in" in their account, and the Captain checks you in when you arrive. Sport, place and time are for members only.',
+    'Who is it for?': 'Former athletes who want to play at their own level. High school, college, club or military experience. Take the quick qualifier to see if you fit.',
+    'What sports do you play?': '15 pickup sports, including flag football, softball, basketball, soccer, sand volleyball, pickleball, ultimate frisbee, disc golf, running and weighted-vest rucks. Captains pick the game.',
+    'Where do you play?': 'In and around Mansfield, TX. Exact locations and times are shown to members only.',
+    'How do I find games?': 'Log in to your member account with a one-tap email link. Upcoming pickups lists each game and its open spots. Tap "I\'m in" to reserve yours.',
+    'Can I bring a friend?': 'Yes. Your friend signs up through your referral link so they count on the roster and sign the waiver. No drop-ins.',
+    'What are the membership rules?': '1) Run a 13-minute mile. It earns the Badass Badge and is not required to join. 2) Stay active about 2 times per month on average. A pickup game counts. 3) Be a good teammate. Egos stay home.',
+    'What does it cost?': '$7.99 per month, or $79.99 per year. A free trial is available while it is offered. Checkout shows the current offer.',
+    'Is there a free trial?': 'Yes, while it is offered. Checkout shows the current offer.',
+    'How do I cancel?': 'Cancel anytime from your member account under Membership & billing, at least 7 days before your next billing date.'
+  };
   function clearTray() { if (tray) { tray.remove(); tray = null; } }
+  function nextChips() {
+    var out = [];
+    STAGES.forEach(function (st) { st.chips.forEach(function (q) { if (!asked[q] && out.length < 3) out.push(q); }); });
+    return out;
+  }
   function showTray() {
     clearTray();
     tray = document.createElement('div'); tray.className = 'chips';
-    var tabs = document.createElement('div'); tabs.className = 'stages';
-    STAGES.forEach(function (st, i) {
-      var t = document.createElement('button'); t.type = 'button'; t.textContent = (i + 1) + '. ' + st.name; t.setAttribute('aria-pressed', i === stage ? 'true' : 'false');
-      t.onclick = function () { stage = i; showTray(); }; tabs.appendChild(t);
-    });
-    tray.appendChild(tabs);
     var add = function (label, fn, cls) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.onclick = fn; tray.appendChild(b); };
-    if (STAGES[stage].chips.length) {
-      STAGES[stage].chips.forEach(function (q) { add(q, function () { clearTray(); if (stage < STAGES.length - 1 && STAGES[stage].chips.indexOf(q) === 0) { } asked[q] = 1; if (STAGES[stage].chips.every(function (c) { return asked[c]; })) stage++; send(q); }); });
-    } else {
-      add('Start the 60-second qualifier', function () { try { if (typeof gtag === 'function') gtag('event', 'chat_to_join'); } catch (x) {} location.href = '/join'; }, 'cta');
-      add('See the sports', function () { location.href = '/#lineup'; });
-      add('Email my question to Greg', function () { chat.classList.remove('on'); open(); });
-    }
-    add('Type my own question', function () { chat.querySelector('#macChatIn').focus(); }, 'ghost');
+    nextChips().forEach(function (q) { add(q, function () { ask(q); }); });
+    add('Join the club', function () { try { if (typeof gtag === 'function') gtag('event', 'chat_to_join'); } catch (x) {} location.href = '/join'; }, 'cta');
     log.appendChild(tray); log.scrollTop = log.scrollHeight;
   }
-  var asked = {};
+  function ask(q) {
+    asked[q] = 1; clearTray(); bubble(q, 'me'); bubble(ANSWERS[q], 'bot'); showTray();
+  }
   function startChat() {
     if (started) return; started = true;
-    bubble('I can walk you through the club in four steps: how it works, what you get, the offer, and joining. Tap a prompt, or type your own question any time.', 'bot');
+    bubble('Questions about the club? Tap one below or type your own.', 'bot');
     showTray();
   }
   function openChat() { last = document.activeElement; chat.classList.add('on'); startChat(); setTimeout(function () { chat.querySelector('#macChatIn').focus(); }, 30); try { if (typeof gtag === 'function') gtag('event', 'chat_open', { page: page }); } catch (x) {} }

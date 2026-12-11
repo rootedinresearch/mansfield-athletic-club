@@ -72,9 +72,11 @@ test('every suggested chat question has an answer in the FAQ', async () => {
   const need = { 'How does it work?': /## How does it work\?/, 'Who is it for?': /## Who can join\?/, 'What sports do you play?': /## What do we actually play and where\?/, 'Where do you play?': /## What do we actually play and where\?/,
     'How do I find games?': /## How do I find games and RSVP\?/, 'How do games get scheduled?': /## How do games get scheduled\?/, 'Can I bring a friend?': /## Can I bring a friend\?/, 'What are the membership rules?': /## What are the membership rules\?/,
     'What does it cost?': /## What does it cost\?/, 'Is there a free trial?': /## What does it cost\?/, 'How do I use a promo code?': /## How do I use a promo code\?/, 'How do I cancel?': /## How do I cancel\? Refunds\?/ };
-  assert.ok(chips.length >= 12);
-  assert.match(block, /Discover/); assert.match(block, /Value/); assert.match(block, /Offer/); assert.match(block, /Join/);
-  assert.match(w, /showTray\(\);\s*chat\.querySelector\('#macChatIn'\)\.focus\(\)/, 'prompts return after every answer');
+  assert.ok(chips.length >= 10);
+  for (const q of chips) assert.match(w, new RegExp("'" + q.replace(/[?]/g, '\\?') + "': '"), 'instant answer for ' + q);
+  assert.doesNotMatch(w.slice(w.indexOf('var ANSWERS')), /founding|30s|per week|twice a week/i);
+  assert.match(block, /Discover/); assert.match(block, /Value/); assert.match(block, /Offer/); assert.match(w, /Join the club/);
+  assert.match(w, /showTray\(\);\s*chat\.querySelector\('#macChatIn'\)\.focus\(\)/, 'prompts return after every typed answer'); assert.match(w, /bubble\(ANSWERS\[q\], 'bot'\); showTray\(\)/, 'and after every instant answer');
   const faq = faqText();
   for (const q of chips) assert.match(faq, need[q], q);
   assert.match(faq, /## Why are we doing this\?/);
