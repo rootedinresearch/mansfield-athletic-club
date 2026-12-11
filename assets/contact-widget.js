@@ -3,7 +3,7 @@
 (function () {
   if (window.__macContact) return; window.__macContact = true;
   var css = '\
-.mac-ask-fab{position:fixed;right:20px;bottom:20px;z-index:60;display:none;align-items:center;gap:10px;background:#D9A441;color:#08080A;border:0;border-radius:999px;padding:14px 18px;font:700 13px/1 Oswald,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45)}\
+.mac-ask-fab{position:fixed;right:max(20px,calc((100vw - 72rem)/2 + 24px));bottom:20px;z-index:60;display:none;align-items:center;gap:10px;background:#D9A441;color:#08080A;border:0;border-radius:999px;padding:14px 18px;font:700 13px/1 Oswald,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45)}\
 .mac-ask-fab:hover,.mac-ask-fab:focus-visible{background:#F5B841}\
 .mac-ask-fab svg{width:20px;height:20px;flex:none}\
 .mac-ask-fab .lbl{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .25s ease}\
@@ -29,7 +29,7 @@
 .mac-ask-card .go{margin-top:16px}\
 .mac-ask-card .close{float:right;background:none;border:0;color:#9A9AA3;font-size:26px;line-height:1;cursor:pointer}\
 .mac-ask-card .msg{margin:12px 0 0;min-height:1.2em;font-size:14px}\
-.mac-chat{position:fixed;right:20px;bottom:84px;z-index:100;width:380px;max-width:calc(100vw - 24px);height:520px;max-height:calc(100vh - 110px);display:none;flex-direction:column;background:#111114;color:#F4F4F6;border:1px solid rgba(217,164,65,.5);border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.55);font-family:Inter,Arial,sans-serif}\
+.mac-chat{position:fixed;right:max(20px,calc((100vw - 72rem)/2 + 24px));bottom:84px;z-index:100;width:380px;max-width:calc(100vw - 24px);height:520px;max-height:calc(100vh - 110px);display:none;flex-direction:column;background:#111114;color:#F4F4F6;border:1px solid rgba(217,164,65,.5);border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.55);font-family:Inter,Arial,sans-serif}\
 .mac-chat.on{display:flex}\
 @media(max-width:767px){.mac-chat{inset:0;right:0;bottom:0;width:auto;max-width:none;height:auto;max-height:none;border-radius:0}}\
 .mac-chat header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid #2a2a32}\
