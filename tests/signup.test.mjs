@@ -266,7 +266,7 @@ test('terms v11: 30-day free trial, no refunds after', async () => {
     assert.doesNotMatch(h, /next billing cycle based on|two months free|2 months free/i);
   }
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
-  assert.match(join, /THE STARTING LINEUP/);
+  assert.match(join, /Finish your free trial/);
 });
 
 test('open to everyone: no age or gender gate; a valid zip qualifies and other answers are recorded only', async () => {
@@ -340,4 +340,13 @@ test('default monthly checkout is a real 30-day Stripe trial (TRIAL_DAYS), never
   assert.equal(m.get('subscription_data[trial_period_days]'), '30'); assert.equal(m.get('discounts[0][coupon]'), null);
   assert.equal((await run('monthly', { TRIAL_DAYS: '14' })).get('subscription_data[trial_period_days]'), '14');
   assert.equal((await run('monthly', { TRIAL_DAYS: '0' })).get('subscription_data[trial_period_days]'), null);
+});
+
+test('join page: ?preview=1 turns analytics off before GA loads and shows the post-payment page without tracking', async () => {
+  const { readFileSync } = await import('node:fs');
+  const join = readFileSync(new URL('../join.html', import.meta.url), 'utf8');
+  assert.ok(join.indexOf("ga-disable-G-4NXZP3DL0R") < join.indexOf('googletagmanager.com/gtag/js'));
+  assert.match(join, /if\(!window\.MAC_PREVIEW\)\{fbq\('init'/);
+  const block = join.slice(join.indexOf("state === 'success' && MAC_PREVIEW"), join.indexOf("if (state === 'success') {\n                const sessionId"));
+  assert.match(block, /showRosterConfirmation/); assert.ok(!/fetch|trackPaidSignup|gtag|fbq/.test(block));
 });
