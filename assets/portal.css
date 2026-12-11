@@ -99,9 +99,9 @@ button.danger{border-color:var(--dangerb);color:var(--errc)}
 
 /* Member schedule */
 .weekbar{display:flex;align-items:center;gap:6px;margin-top:12px}
-.wknav{padding:8px 12px;font-size:20px;line-height:1}
+.wknav{padding:8px 10px;font-size:20px;line-height:1;flex:none}
 .wknav:disabled{opacity:.3;cursor:default}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:1}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;flex:1;min-width:0}
 .day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;background:transparent;color:var(--ash);border:1px solid transparent;font-family:Inter,Helvetica,Arial,sans-serif;font-weight:600;letter-spacing:0;text-transform:none;font-size:12px;position:relative}
 .day .num{font-size:17px;color:var(--bone);width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%}
 .day.today .num{border:1px solid var(--ash)}
@@ -232,3 +232,53 @@ textarea,input,select{color:var(--bone)}
 .tabbar{background:var(--gold);border-top:1px solid var(--gold)}
 .tabbar button{color:var(--void);opacity:.82}
 .tabbar button.on{color:var(--void);opacity:1;background:rgba(0,0,0,.14);box-shadow:inset 0 4px 0 var(--void)}
+
+/* Schedule header and the Add a pickup game button */
+.schedhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.schedhead .sub{margin-bottom:12px}
+button.addgame{flex:none;padding:14px 20px;font-size:16px;white-space:nowrap}
+button.addgame[aria-expanded="true"]{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+#hostPanel .callout{margin:4px 0 16px}
+@media(max-width:600px){.schedhead{display:block}button.addgame{width:100%;margin:0 0 14px}}
+
+/* Tablet: a little wider than the phone column */
+@media(min-width:768px) and (max-width:1023px){.wrap{max-width:720px}}
+
+/* Desktop: sidebar nav on the left, two-column content on the right */
+@media(min-width:1024px){
+  header{padding:18px max(24px,calc((100vw - 1240px)/2))}
+  main{padding:32px 24px 48px}
+  main:has(#portal:not([hidden])){display:grid;grid-template-columns:220px minmax(0,1fr);gap:0 32px;max-width:1288px;width:100%;margin:0 auto;align-content:start;justify-content:stretch}
+  body:has(.tabbar:not([hidden])){padding-bottom:0}
+  .tabbar,.tabbar.four{position:sticky;top:24px;left:auto;right:auto;bottom:auto;grid-column:1;grid-row:1;align-self:start;display:flex;flex-direction:column;border:1px solid var(--gold);padding-bottom:0}
+  .tabbar button,.tabbar.four button{text-align:left;padding:16px 20px;min-height:0;font-size:14px;letter-spacing:.14em;border-bottom:1px solid rgba(0,0,0,.18)}
+  .tabbar button:last-child{border-bottom:0}
+  .tabbar button:hover{opacity:1}
+  .tabbar button.on{box-shadow:inset 4px 0 0 var(--void);background:rgba(0,0,0,.14)}
+  #portal{grid-column:2;grid-row:1;max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start;align-content:start}
+  #homeHero,#billingCard,#captainTools,#portal [data-tab="schedule"]{grid-column:1/-1}
+  #inviteCard{grid-column:1/-1;max-width:760px}
+  .card{padding:28px}
+  h1{font-size:36px}
+
+  /* Schedule */
+  #events{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 32px;align-items:start}
+  #events>*{grid-column:1}
+  #events>.monthcal{grid-column:2;grid-row:1/span 40;position:sticky;top:24px;margin-top:12px}
+  #events>.monthtoggle{display:none}
+  #events>button:not(.sched){justify-self:start}
+  #events>.detail{grid-column:1/-1;max-width:760px}
+  #pastGames,#mine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
+  #mine>h3,#mine>p{grid-column:1/-1}
+  .event{margin-top:12px}
+
+  /* Captain form: details on the left, location and map on the right */
+  #eventForm{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:0 40px;align-items:start}
+  #eventForm .ftop{grid-column:1;grid-row:1;grid-template-columns:1fr}
+  #eventForm .fmap{grid-column:2;grid-row:1/span 2}
+  #eventForm .fmap>label:first-child{margin-top:0}
+  #eventForm .fdetails{grid-column:1;grid-row:2}
+  #pickMap{height:clamp(420px,62vh,640px)}
+
+  .toastbox{bottom:24px}
+}

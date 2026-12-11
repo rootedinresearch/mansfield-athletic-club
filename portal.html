@@ -109,8 +109,12 @@
 
   <div class="card" data-tab="schedule">
     <h1 class="sr">Schedule</h1>
-    <h2>Upcoming pickups</h2>
-    <p class="sub">Members only. Please don't share times or locations outside the club.</p>
+    <div class="schedhead">
+      <div><h2>Upcoming pickups</h2>
+      <p class="sub">Members only. Please don't share times or locations outside the club.</p></div>
+      <button type="button" class="addgame" id="addGame" aria-expanded="false" aria-controls="hostPanel"><span aria-hidden="true">+</span> Add a pickup game</button>
+    </div>
+    <div id="hostPanel" hidden></div>
     <div id="events"></div>
     <div id="eventsMsg" class="msg" role="status" aria-live="polite"></div>
     <h2 id="pastHead" hidden style="margin-top:22px">Past games</h2>
@@ -153,7 +157,7 @@
     <h2>Captain tools</h2>
     <p class="sub">Schedule a pickup game. <span id="approvalNote">New games are reviewed before they're posted to members.</span></p>
     <form id="eventForm">
-      <div class="grid2">
+      <div class="grid2 ftop">
         <div><label for="sport">Sport</label><select id="sport" required></select></div>
         <div><label id="whenLabel">Date and time (Central)</label>
           <button type="button" class="full" id="startNow" aria-pressed="false" style="margin:0 0 10px">Start now (happening right now)</button>
@@ -165,6 +169,7 @@
             <div class="count" id="calPick">Pick a date and time.</div>
           </div></div>
       </div>
+      <div class="fmap">
       <label for="locName">Location name</label><input id="locName" maxlength="120" placeholder="e.g. Cedar Hill Ridge trailhead" required>
       <label>Drop a pin (tap the map)</label>
       <div id="pickMap" role="application" aria-label="Map: tap to drop a pin"></div>
@@ -172,6 +177,8 @@
       <label>Nearby parks and trailheads</label>
       <div class="count" id="placeNote">Loading the map…</div>
       <div class="places" id="placeList"></div>
+      </div>
+      <div class="fdetails">
       <label for="spots">How many players are you looking for?</label>
       <div class="stepper" data-step="spots"><button type="button" class="ghost" aria-label="Fewer players">&minus;</button><input id="spots" type="number" inputmode="numeric" min="2" max="200" placeholder="No limit"><button type="button" class="ghost" aria-label="More players">+</button></div>
       <p class="hint" id="spotsHint">Optional. Leave blank for no limit.</p>
@@ -184,6 +191,7 @@
       <label for="notes">Notes (optional)</label><textarea id="notes" maxlength="500" placeholder="e.g. Wear a red shirt so we can find you."></textarea>
       <button class="full" type="submit">Schedule pickup</button>
       <div id="createMsg" class="msg" role="status" aria-live="polite"></div>
+      </div>
     </form>
     <h2 style="margin-top:22px">Your games</h2>
     <div id="mine"></div>
@@ -298,7 +306,7 @@
     return s ? 'Full · ' + s + (s === 1 ? ' sub spot open' : ' sub spots open') : 'Full · waitlist open';
   };
   const roleLabel = r => r === 'sub' ? 'Sub' : r === 'wait' ? 'Waitlist' : 'Going';
-  let sel = null, weekStart = null, openId = null, monthOpen = false, monthKey = null;
+  let sel = null, weekStart = null, openId = null, monthOpen = window.matchMedia('(min-width:1024px)').matches, monthKey = null, monthSyncSel = null;
 
   function toast(text) {
     let box = document.getElementById('toastbox');
@@ -383,7 +391,7 @@
   function renderSchedule() {
     const box = $('events'); box.textContent = '';
     const evs = state.events || [];
-    if (!evs.length) { box.appendChild(el('p', { class: 'sub', text: "No pickups scheduled yet. You'll get an email when one is posted." })); const c0 = captainCallout(); if (c0) box.appendChild(c0); return; }
+    if (!evs.length) { box.appendChild(el('p', { class: 'sub', text: "No pickups scheduled yet. You'll get an email when one is posted." })); return; }
     if (openId) { const ev = evs.find(x => x.id === openId); if (ev) { box.appendChild(detailView(ev)); return; } openId = null; }
     const byDay = {}; evs.forEach(e => (byDay[dayKey(e.starts_at)] = byDay[dayKey(e.starts_at)] || []).push(e));
     const days = Object.keys(byDay).sort(), today = dayKey(new Date());
@@ -407,7 +415,7 @@
     const toggle = el('button', { type: 'button', class: 'ghost small monthtoggle', 'aria-expanded': String(monthOpen), 'aria-controls': 'monthcal', text: monthOpen ? 'Hide calendar' : 'Show full calendar' });
     toggle.onclick = () => { monthOpen = !monthOpen; monthKey = sel.slice(0, 7); renderSchedule(); const t = document.querySelector('.monthtoggle'); if (t) t.focus(); };
     box.appendChild(toggle);
-    if (monthOpen) box.appendChild(monthCalendar(byDay, today));
+    if (monthOpen) { if (!monthKey || sel !== monthSyncSel) { monthKey = sel.slice(0, 7); monthSyncSel = sel; } box.appendChild(monthCalendar(byDay, today)); }
     box.appendChild(el('div', { class: 'dayhead', text: dayTitle(sel) }));
     const list = byDay[sel] || [];
     if (!list.length) {
@@ -429,17 +437,30 @@
         box.appendChild(schedCard(ev));
       });
     }
-    const cc = captainCallout(); if (cc) box.appendChild(cc);
   }
 
-  // Host your own pickups: members who are not Captains can add Captain in one tap (charged today, renews with membership).
+  // Add a pickup game. Captains go straight to the create form. Members who are not Captains get the one-tap upgrade
+  // (charged today, renews with membership) in a panel under the button.
+  const addBtn = $('addGame'), hostPanel = $('hostPanel');
+  function closeHostPanel() { hostPanel.hidden = true; hostPanel.textContent = ''; addBtn.setAttribute('aria-expanded', 'false'); }
+  addBtn.onclick = () => {
+    if (!state) return;
+    if (state.captain) {
+      showTab('captain');
+      setTimeout(() => { const f = $('sport'); if (f) f.focus({ preventScroll: true }); }, 60);
+      return;
+    }
+    if (!hostPanel.hidden) { closeHostPanel(); return; }
+    hostPanel.textContent = ''; hostPanel.appendChild(captainCallout());
+    hostPanel.hidden = false; addBtn.setAttribute('aria-expanded', 'true');
+    const g = hostPanel.querySelector('button'); if (g) g.focus();
+  };
   function captainCallout() {
-    if (!state || state.captain) return null;
     const annual = state.profile && state.profile.billingPeriod === 'annual';
     const price = annual ? '$84 a year' : '$7 a month', today = annual ? '$84.00' : '$7.00';
     const box = el('section', { class: 'callout', 'aria-labelledby': 'cc-h' });
-    const head = el('h3', { id: 'cc-h', class: 'subhead', text: 'Host your own pickups' });
-    const body = el('p', { class: 'sub', text: 'Pick the sport, the park and the time. Club Captains create their own games for the roster. ' + price + ', added to your membership.' });
+    const head = el('h3', { id: 'cc-h', class: 'subhead', text: 'Adding games is for Club Captains' });
+    const body = el('p', { class: 'sub', text: 'Pick the sport, the park and the time, and your game goes on the schedule for the whole roster. Become a Club Captain to host your own pickups. ' + price + ', added to your membership.' });
     const go = el('button', { type: 'button', text: 'Become a Captain' });
     const msg = el('p', { class: 'count', role: 'status', 'aria-live': 'polite' });
     const confirm = el('div', { class: 'confirmrow', hidden: '' });
@@ -448,6 +469,7 @@
     confirm.append(el('p', { class: 'sub', text: "You'll be charged " + today + ' today on the card you already use. Then ' + price + ' is added to each renewal, with no change to your billing date. You can give up your Captain status at any point in your Account.' }), yes, no);
     go.onclick = () => { go.hidden = true; confirm.hidden = false; yes.focus(); };
     no.onclick = () => { confirm.hidden = true; go.hidden = false; go.focus(); msg.textContent = ''; };
+    const later = el('button', { type: 'button', class: 'ghost', text: 'Close' }); later.onclick = () => { closeHostPanel(); addBtn.focus(); };
     yes.onclick = async () => {
       yes.disabled = no.disabled = true; msg.textContent = 'Working on it. Please do not close this page.';
       const r = await api('/api/account?action=captain-upgrade', { confirm: true });
@@ -455,7 +477,7 @@
       msg.textContent = r.body.message || 'Could not add Captain. You were not charged.';
       yes.disabled = no.disabled = false;
     };
-    box.append(head, body, go, confirm, msg);
+    box.append(head, body, go, ' ', later, confirm, msg);
     return box;
   }
 
@@ -868,6 +890,7 @@
     if (!keepScroll) { window.scrollTo(0, 0); const h = document.querySelector('#portal [data-tab="' + t + '"]:not(.tabhide) :is(h1,h2)'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
     if (t === 'home') loadHome();
     if (t === 'invite') loadInvite();
+    if (t === 'captain' && map) setTimeout(() => map.invalidateSize(), 50);
   }
   document.querySelectorAll('#tabbar button').forEach(b => { b.onclick = () => {
     // Tapping Schedule while a game is open returns to the list.
