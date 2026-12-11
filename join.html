@@ -309,7 +309,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                     <label for="emailAddress" class="mac-lbl">Email</label>
                                     <input type="email" id="emailAddress" required="" autocomplete="email" inputmode="email" placeholder="jake@email.com" class="mac-input">
                                 </div>
-                                <details class="mac-more">
+                                <details class="mac-more" hidden>
                                     <summary>Add a phone number for game-day texts (optional)</summary>
                                     <div class="space-y-4 mt-4">
                                         <div>
@@ -414,10 +414,9 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                 <span id="termsLabel" class="text-sm">I agree to the full <a href="/terms" target="_blank" rel="noopener" class="text-gold underline">Terms and Conditions</a>.</span>
                             </label>
                             <button type="submit" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-base sm:text-lg py-4 rounded-sm transition cursor-pointer">
-                                START MY FREE TRIAL →
+                                1-Month Free Trial, Then $7.99/mo →
                             </button>
                             <p id="rosterSubmitError" role="alert" hidden style="color:#fca5a5;" class="text-sm"></p>
-                            <p class="mac-note text-center mt-3">Then $7.99/month · Secure checkout by Stripe · Cancel anytime</p>
                         </section>
                         </div>
                     </form>
@@ -1414,7 +1413,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
         async function submitRosterForm(event) {
             event.preventDefault();
             const submitBtn = event.target.querySelector('button[type="submit"]');
-            const originalBtnText = submitBtn ? submitBtn.textContent : 'START MY FREE TRIAL →';
+            const originalBtnText = submitBtn ? submitBtn.textContent : '1-Month Free Trial, Then $7.99/mo →';
             if (submitBtn) {
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'LOCKING IN SPOT...';
