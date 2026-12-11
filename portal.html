@@ -117,8 +117,8 @@
     <div id="hostPanel" hidden></div>
     <div id="events"></div>
     <div id="eventsMsg" class="msg" role="status" aria-live="polite"></div>
-    <h2 id="pastHead" hidden style="margin-top:22px">Past games</h2>
-    <p class="sub" id="pastSub" hidden>Games you joined or hosted. Rate them, and ask to run a good one again.</p>
+    <h2 id="pastHead" style="margin-top:22px">Past games</h2>
+    <p class="sub" id="pastSub">Games you joined or hosted. Rate them 1 to 5 stars, and ask to run a good one again.</p>
     <div id="pastGames"></div>
   </div>
 
@@ -607,7 +607,12 @@
   function renderPast() {
     const box = $('pastGames'); box.textContent = '';
     const list = state.past || [];
-    $('pastHead').hidden = $('pastSub').hidden = !list.length;
+    if (!list.length) {
+      const hint = el('div', { class: 'event' }, [el('div', { class: 'where', text: 'No past games yet. When a game you joined starts, it moves here and you can rate it.' })]);
+      const demo = el('div', { class: 'row', 'aria-hidden': 'true', style: 'opacity:.45' });
+      for (let n = 1; n <= 5; n++) demo.appendChild(el('span', { style: 'font-size:22px;padding:6px 10px', text: '\u2606' }));
+      hint.appendChild(demo); box.appendChild(hint); return;
+    }
     list.forEach(p => {
       const card = el('div', { class: 'event' }, [el('div', { class: 'sport', text: p.sport }), el('div', { class: 'when', text: fmt(p.starts_at) }), el('div', { class: 'where', text: p.location_name })]);
       if (p.hosted) {
