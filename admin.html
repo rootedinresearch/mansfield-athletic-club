@@ -169,25 +169,15 @@ body.adm{display:block}
 
 <section id="v-events" hidden>
   <h1>Events</h1><p class="lede">Every game on the schedule, any status. New Captain games also reach you by email to approve or decline.</p>
-  <div class="panel" id="qa" style="margin-top:10px">
-    <h2 style="margin:0 0 4px;font-size:18px">Quick add a game</h2>
-    <p class="sub" style="margin:0 0 10px">Posts live right away. No Captain needed. Hosted by your account.</p>
-    <div class="toolbar">
-      <select id="qaSport" aria-label="Sport"></select>
-      <select id="qaSpot" aria-label="Spot"></select>
+  <div class="panel" id="gb" style="margin-top:10px">
+    <h2 style="margin:0 0 4px;font-size:18px">Add games</h2>
+    <p class="sub" style="margin:0 0 10px">Tap Preload 10 games for a starter schedule, then change the date, time or anything else. Games post live when you publish.</p>
+    <div class="btnrow"><button class="pri" id="gbLoad" type="button">Preload 10 games</button><button id="gbBlank" type="button">Add one blank game</button></div>
+    <div id="gbList" style="margin-top:12px"></div>
+    <div id="gbBar" hidden style="margin-top:8px">
+      <label class="sub" style="display:block;margin:0 0 10px"><input id="gbNotify" type="checkbox"> Email members about each first game now (otherwise they get it in their digest)</label>
+      <div class="btnrow"><button class="pri" id="gbAll" type="button">Publish all</button><span class="sub" id="gbMsg" style="margin-left:10px"></span></div>
     </div>
-    <div class="toolbar" id="qaNew" hidden>
-      <input id="qaName" placeholder="New spot name" aria-label="New spot name">
-      <input id="qaLatLng" placeholder="Paste coordinates from Google Maps, like 32.5632, -97.1417" aria-label="Coordinates">
-    </div>
-    <div class="toolbar">
-      <input id="qaDate" type="date" aria-label="Date" style="max-width:170px"><input id="qaTime" type="time" step="900" aria-label="Start time" style="max-width:140px">
-      <input id="qaCap" type="number" min="2" max="200" placeholder="Spots" aria-label="Spots" style="max-width:100px"><input id="qaSub" type="number" min="0" max="20" placeholder="Subs" aria-label="Sub spots" style="max-width:100px">
-      <select id="qaWeeks" aria-label="Repeat" style="max-width:180px"></select>
-    </div>
-    <div class="toolbar"><input id="qaNotes" placeholder="Notes (optional)" aria-label="Notes"></div>
-    <label class="sub" style="display:block;margin:0 0 10px"><input id="qaNotify" type="checkbox"> Email members about this game now (otherwise it goes out in their digest)</label>
-    <div class="btnrow"><button class="pri" id="qaGo" type="button">Publish</button><span class="sub" id="qaMsg" style="margin-left:10px"></span></div>
   </div>
   <div class="count" id="esum"></div>
   <div class="toolbar" style="margin-top:10px"><select id="estatus" aria-label="Filter by status" style="max-width:220px"><option value="">All statuses</option></select><input id="eq" placeholder="Search sport, place or captain" aria-label="Search events"></div>
@@ -648,7 +638,7 @@ body.adm{display:block}
   function loadEvents() {
     return api('admin-events').then(function (r) {
       if (!r.ok) { say('', r.body.message || 'Could not load events.'); return; }
-      evAll = r.body.events; evSpots = r.body.spots || []; qaFill(); var c = r.body.counts, keys = Object.keys(c), sel = $('estatus'), cur2 = sel.value;
+      evAll = r.body.events; gbSpots = r.body.spots || []; var c = r.body.counts, keys = Object.keys(c), sel = $('estatus'), cur2 = sel.value;
       sel.textContent = ''; var allo = el('option', '', 'All statuses'); allo.value = ''; sel.appendChild(allo);
       keys.forEach(function (k) { var o = el('option', '', k + ' (' + c[k] + ')'); o.value = k; sel.appendChild(o); }); sel.value = cur2;
       $('esum').textContent = evAll.length + ' events total. ' + keys.map(function (k) { return k + ': ' + c[k]; }).join(' · ');
@@ -656,45 +646,97 @@ body.adm{display:block}
     });
   }
 
-  /* ---------- quick add a game ---------- */
-  var evSpots = [], QA_SPORTS = ['Trail running', '3v3 basketball', '4v4 sand volleyball', 'Ultimate frisbee', 'Softball', 'Flag football', 'Weighted-vest ruck', 'Pickleball', 'Soccer', 'Spikeball', 'Disc golf', 'Cycling', 'Strava segment challenge', 'Other'];
-  function qaFill() {
-    var sp = $('qaSport'), wk = $('qaWeeks'), st = $('qaSpot'), cur = st.value;
-    if (!sp.options.length) {
-      QA_SPORTS.forEach(function (n) { var o = el('option', '', n); o.value = n; sp.appendChild(o); });
-      for (var i = 1; i <= 12; i++) { var w = el('option', '', i === 1 ? 'One game' : 'Repeat weekly, ' + i + ' weeks'); w.value = String(i); wk.appendChild(w); }
-    }
-    st.textContent = '';
-    evSpots.forEach(function (x, i) { var o = el('option', '', x.name); o.value = String(i); st.appendChild(o); });
-    var n = el('option', '', evSpots.length ? 'New spot...' : 'New spot (none saved yet)...'); n.value = 'new'; st.appendChild(n);
-    st.value = cur && st.querySelector('option[value="' + cur + '"]') ? cur : (evSpots.length ? '0' : 'new');
-    qaSpotChange(false);
+  /* ---------- add games ---------- */
+  var gbSpots = [], gbDrafts = [], gbSeq = 0;
+  var GB_SPORTS = ['Trail running', '3v3 basketball', '4v4 sand volleyball', 'Ultimate frisbee', 'Softball', 'Flag football', 'Weighted-vest ruck', 'Pickleball', 'Soccer', 'Spikeball', 'Disc golf', 'Cycling', 'Strava segment challenge', 'Other'];
+  // Real Mansfield parks (coordinates from Google Places). Saved spots from past games are added to this list.
+  var GB_BUILTIN = [
+    { name: 'Clayton W Chandler Park', lat: 32.5961504, lng: -97.129991 }, { name: 'Town Park', lat: 32.571591, lng: -97.1429378 },
+    { name: 'Katherine Rose Memorial Park', lat: 32.5683326, lng: -97.1369698 }, { name: 'Elmer W. Oliver Nature Park', lat: 32.5865342, lng: -97.1029786 },
+    { name: 'James McKnight Park', lat: 32.573719, lng: -97.1204985 }, { name: 'Mansfield Linear Park Trailhead', lat: 32.5659282, lng: -97.1397397 } ];
+  // Starter schedule. dow: 6 = Saturday, 0 = Sunday. wk: 0 = the coming weekend, 1 = the one after.
+  var GB_PLAN = [
+    { sport: 'Trail running', dow: 6, wk: 0, time: '08:00', spot: 'Elmer W. Oliver Nature Park', cap: 12, sub: 2, notes: 'Easy to moderate pace. We finish together.' },
+    { sport: '3v3 basketball', dow: 6, wk: 0, time: '10:00', spot: 'Clayton W Chandler Park', cap: 6, sub: 2, notes: 'Two teams of three. Bring a light and a dark shirt.' },
+    { sport: '4v4 sand volleyball', dow: 6, wk: 0, time: '16:00', spot: 'Clayton W Chandler Park', cap: 8, sub: 2, notes: 'Two teams of four.' },
+    { sport: 'Weighted-vest ruck', dow: 0, wk: 0, time: '09:00', spot: 'Mansfield Linear Park Trailhead', cap: 10, sub: 0, notes: 'Weighted vest or loaded pack. Flat, paved route.' },
+    { sport: 'Ultimate frisbee', dow: 0, wk: 0, time: '12:00', spot: 'Katherine Rose Memorial Park', cap: 14, sub: 2, notes: 'Bring a light and a dark shirt.' },
+    { sport: 'Flag football', dow: 0, wk: 0, time: '15:00', spot: 'Clayton W Chandler Park', cap: 14, sub: 2, notes: 'Flags provided. Bring a light and a dark shirt.' },
+    { sport: 'Trail running', dow: 6, wk: 1, time: '08:00', spot: 'Mansfield Linear Park Trailhead', cap: 12, sub: 2, notes: 'Easy to moderate pace. We finish together.' },
+    { sport: '3v3 basketball', dow: 6, wk: 1, time: '10:00', spot: 'Town Park', cap: 6, sub: 2, notes: 'Two teams of three. Bring a light and a dark shirt.' },
+    { sport: 'Softball', dow: 0, wk: 1, time: '13:00', spot: 'James McKnight Park', cap: 16, sub: 2, notes: 'Bring a glove if you have one.' },
+    { sport: 'Soccer', dow: 0, wk: 1, time: '15:30', spot: 'Katherine Rose Memorial Park', cap: 14, sub: 2, notes: 'Bring a light and a dark shirt.' } ];
+  function gbDate(dow, wk) {
+    var d = new Date(); d.setHours(12, 0, 0, 0);
+    do { d.setDate(d.getDate() + 1); } while (d.getDay() !== dow);
+    d.setDate(d.getDate() + 7 * wk);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  function qaSpotChange(prefill) {
-    var v = $('qaSpot').value; $('qaNew').hidden = v !== 'new';
-    var x = v === 'new' ? null : evSpots[Number(v)];
-    if (x && prefill) { if (x.sport) $('qaSport').value = x.sport; $('qaCap').value = x.capacity || ''; $('qaSub').value = x.subSpots || ''; $('qaNotes').value = x.notes || ''; }
+  function gbAllSpots() {
+    var out = GB_BUILTIN.slice(), have = {}; out.forEach(function (x) { have[x.name.toLowerCase()] = 1; });
+    gbSpots.forEach(function (x) { if (!have[x.name.toLowerCase()]) { out.push({ name: x.name, lat: x.lat, lng: x.lng }); have[x.name.toLowerCase()] = 1; } });
+    return out;
   }
-  $('qaSpot').onchange = function () { qaSpotChange(true); };
-  $('qaGo').onclick = function () {
-    var m = $('qaMsg'), v = $('qaSpot').value, x = v === 'new' ? null : evSpots[Number(v)], name, lat, lng;
-    function bad(t) { m.textContent = t; m.style.color = '#e5484d'; }
-    if (x) { name = x.name; lat = x.lat; lng = x.lng; }
-    else {
-      name = $('qaName').value.trim(); var p = $('qaLatLng').value.split(/[ ,]+/).filter(Boolean); lat = Number(p[0]); lng = Number(p[1]);
-      if (!name || p.length < 2 || !isFinite(lat) || !isFinite(lng)) return bad('Add a spot name and paste its coordinates from Google Maps.');
+  function gbTimes() {
+    var out = [];
+    for (var m = 5 * 60; m <= 22 * 60 + 30; m += 30) {
+      var h = Math.floor(m / 60), mm = m % 60, h12 = h % 12 || 12;
+      out.push({ v: String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0'), t: h12 + ':' + String(mm).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM') });
     }
-    if (!$('qaDate').value || !$('qaTime').value) return bad('Pick a date and a time.');
-    var when = new Date($('qaDate').value + 'T' + $('qaTime').value);
-    $('qaGo').disabled = true; m.style.color = ''; m.textContent = 'Publishing...';
-    api('admin-event-create', { sport: $('qaSport').value, startsAt: when.toISOString(), locationName: name, lat: lat, lng: lng, notes: $('qaNotes').value, capacity: $('qaCap').value, subSpots: $('qaSub').value,
-      repeatWeeks: Number($('qaWeeks').value), notify: $('qaNotify').checked }).then(function (r) {
-      $('qaGo').disabled = false;
+    return out;
+  }
+  function gbOpt(sel, v, t) { var o = el('option', '', t); o.value = v; sel.appendChild(o); }
+  function gbStepper(d, key, label, lo, hi, none) {
+    var w = el('div', 'gbstep'); w.style.cssText = 'display:flex;align-items:center;gap:6px';
+    var lab = el('span', 'sub', label), minus = el('button', '', '-'), val = el('strong', '', ''), plus = el('button', '', '+');
+    [minus, plus].forEach(function (b) { b.type = 'button'; b.style.cssText = 'min-width:44px;min-height:44px;font-size:22px'; });
+    val.style.cssText = 'min-width:72px;text-align:center';
+    function paint() { val.textContent = d[key] === 0 && none ? none : String(d[key]); }
+    minus.onclick = function () { d[key] = Math.max(lo, d[key] - 1); paint(); }; plus.onclick = function () { d[key] = Math.min(hi, d[key] + 1); paint(); };
+    paint(); [lab, minus, val, plus].forEach(function (x) { w.appendChild(x); }); return w;
+  }
+  function gbCard(d) {
+    var c = el('div', 'arow'); c.style.cssText = 'display:block;padding:12px 0;border-top:1px solid var(--edge)';
+    var r1 = el('div', 'toolbar'), r2 = el('div', 'toolbar'), r3 = el('div', 'toolbar'), r4 = el('div', 'btnrow');
+    var sp = el('select'); sp.setAttribute('aria-label', 'Sport'); GB_SPORTS.forEach(function (n) { gbOpt(sp, n, n); }); sp.value = d.sport; sp.onchange = function () { d.sport = sp.value; };
+    var st = el('select'); st.setAttribute('aria-label', 'Place'); gbAllSpots().forEach(function (x, i) { gbOpt(st, String(i), x.name); }); st.value = String(gbAllSpots().findIndex(function (x) { return x.name === d.spot; }));
+    st.onchange = function () { d.spot = gbAllSpots()[Number(st.value)].name; };
+    var dt = el('input'); dt.type = 'date'; dt.value = d.date; dt.style.maxWidth = '170px'; dt.setAttribute('aria-label', 'Date'); dt.onchange = function () { d.date = dt.value; };
+    var tm = el('select'); tm.setAttribute('aria-label', 'Start time'); tm.style.maxWidth = '140px'; gbTimes().forEach(function (x) { gbOpt(tm, x.v, x.t); }); tm.value = d.time; tm.onchange = function () { d.time = tm.value; };
+    var nt = el('input'); nt.placeholder = 'Notes (optional)'; nt.value = d.notes; nt.setAttribute('aria-label', 'Notes'); nt.oninput = function () { d.notes = nt.value; };
+    var rm = el('button', '', 'Remove'), go = el('button', 'pri', 'Publish this one'); rm.type = go.type = 'button';
+    rm.onclick = function () { gbDrafts = gbDrafts.filter(function (x) { return x !== d; }); gbPaint(); };
+    go.onclick = function () { gbPublish([d], go); };
+    r1.appendChild(sp); r1.appendChild(st); r2.appendChild(dt); r2.appendChild(tm);
+    r3.appendChild(gbStepper(d, 'cap', 'Players needed', 2, 200, '')); r3.appendChild(gbStepper(d, 'sub', 'Subs', 0, 20, 'None'));
+    r4.appendChild(go); r4.appendChild(rm);
+    [r1, r2, r3].forEach(function (x) { c.appendChild(x); }); var rn = el('div', 'toolbar'); rn.appendChild(nt); c.appendChild(rn); c.appendChild(r4); return c;
+  }
+  function gbPaint() {
+    var l = $('gbList'); l.textContent = ''; gbDrafts.forEach(function (d) { l.appendChild(gbCard(d)); });
+    $('gbBar').hidden = !gbDrafts.length; $('gbAll').textContent = 'Publish all ' + gbDrafts.length;
+  }
+  function gbPayload(d) {
+    var x = gbAllSpots().find(function (s) { return s.name === d.spot; }) || gbAllSpots()[0];
+    return { sport: d.sport, startsAt: new Date(d.date + 'T' + d.time).toISOString(), locationName: x.name, lat: x.lat, lng: x.lng, notes: d.notes, capacity: d.cap, subSpots: d.sub, repeatWeeks: 1 };
+  }
+  function gbPublish(list, btn) {
+    var m = $('gbMsg'); function bad(t) { m.textContent = t; m.style.color = '#e5484d'; }
+    for (var i = 0; i < list.length; i++) if (!list[i].date) return bad('Pick a date for every game.');
+    if (btn) btn.disabled = true; m.style.color = ''; m.textContent = 'Publishing...';
+    api('admin-event-create', { games: list.map(gbPayload), notify: $('gbNotify').checked }).then(function (r) {
+      if (btn) btn.disabled = false;
       if (!r.ok) return bad(r.body.message || 'Could not publish.');
-      m.style.color = ''; m.textContent = r.body.posted + ' posted' + (r.body.skipped ? ', ' + r.body.skipped + ' already on the schedule' : '') + '.';
+      gbDrafts = gbDrafts.filter(function (x) { return list.indexOf(x) < 0; }); gbPaint();
+      m.style.color = ''; m.textContent = r.body.posted + ' posted' + (r.body.skipped ? ', ' + r.body.skipped + ' already on the schedule' : '') + '.'; $('gbBar').hidden = false;
       loadEvents();
     });
+  }
+  $('gbLoad').onclick = function () {
+    GB_PLAN.forEach(function (p) { gbDrafts.push({ id: ++gbSeq, sport: p.sport, spot: p.spot, date: gbDate(p.dow, p.wk), time: p.time, cap: p.cap, sub: p.sub, notes: p.notes }); }); gbPaint();
   };
+  $('gbBlank').onclick = function () { gbDrafts.push({ id: ++gbSeq, sport: '3v3 basketball', spot: GB_BUILTIN[0].name, date: '', time: '10:00', cap: 6, sub: 2, notes: '' }); gbPaint(); };
+  $('gbAll').onclick = function () { gbPublish(gbDrafts.slice(), $('gbAll')); };
   $('eq').oninput = renderEvents; $('estatus').onchange = renderEvents;
 
   /* ---------- tools and sign-in ---------- */

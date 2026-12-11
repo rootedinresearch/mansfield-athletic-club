@@ -381,5 +381,5 @@ test('admin can add games without being a Captain: route mounted, posts live, sk
   const src = await readFile(new URL('../lib/admin-api.mjs', import.meta.url), 'utf8');
   assert.match(src, /async function createGames/); assert.match(src, /'approved'/); assert.doesNotMatch(src.split('async function createGames')[1].split('export const adminRoutes')[0], /MAX_EVENTS_PER_DAY/);
   const admin = await readFile(new URL('../admin.html', import.meta.url), 'utf8');
-  assert.match(admin, /id="qaGo"/); assert.match(admin, /admin-event-create/);
+  assert.match(admin, /id="gbAll"/); assert.match(admin, /Preload 10 games/); assert.match(admin, /admin-event-create/);
 });
