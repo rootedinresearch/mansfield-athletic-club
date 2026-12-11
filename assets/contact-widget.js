@@ -40,6 +40,11 @@
 .mac-chat .b.bot{align-self:flex-start;background:#1c1c22;border:1px solid #2a2a32}\
 .mac-chat .b.me{align-self:flex-end;background:#D9A441;color:#08080A}\
 .mac-chat .chips{display:flex;flex-wrap:wrap;gap:6px}\
+.mac-chat .stages{display:flex;gap:4px;width:100%;margin-bottom:2px}\
+.mac-chat .stages button{flex:1;border-radius:2px;padding:6px 4px;font-size:11px;color:#9A9AA3;border-color:#3a3a44}\
+.mac-chat .stages button[aria-pressed=true]{color:#08080A;background:#D9A441;border-color:#D9A441}\
+.mac-chat .chips .cta{background:#D9A441;color:#08080A;border-color:#D9A441}\
+.mac-chat .chips .ghost{color:#9A9AA3;border-color:#3a3a44}\
 .mac-chat .chips button{background:#08080A;color:#D9A441;border:1px solid rgba(217,164,65,.5);border-radius:999px;padding:7px 11px;font:600 12px Inter,Arial,sans-serif;cursor:pointer}\
 .mac-chat form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #2a2a32}\
 .mac-chat form input{flex:1;min-width:0;background:#08080A;color:#F4F4F6;border:1px solid #3a3a44;border-radius:2px;padding:11px 12px;font:15px Inter,Arial,sans-serif}\
@@ -140,14 +145,41 @@
   document.body.appendChild(chat);
   var log = chat.querySelector('#macChatLog'), history = [], busy = false, started = false;
   function bubble(text, who) { var d = document.createElement('div'); d.className = 'b ' + who; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  // Guided path: Discover -> Value -> Offer -> Join. Suggested prompts come back after EVERY answer so the visitor never has to
+  // think of the next question; they can tap a stage to jump, or just type their own question at any time.
+  var STAGES = [
+    { name: 'Discover', chips: ['How does it work?', 'Who is it for?', 'What sports do you play?', 'Where do you play?'] },
+    { name: 'Value', chips: ['How do I find games?', 'How do games get scheduled?', 'Can I bring a friend?', 'What are the membership rules?'] },
+    { name: 'Offer', chips: ['What does it cost?', 'Is there a free trial?', 'How do I use a promo code?', 'How do I cancel?'] },
+    { name: 'Join', chips: [] }
+  ];
+  var stage = 0, tray = null;
+  function clearTray() { if (tray) { tray.remove(); tray = null; } }
+  function showTray() {
+    clearTray();
+    tray = document.createElement('div'); tray.className = 'chips';
+    var tabs = document.createElement('div'); tabs.className = 'stages';
+    STAGES.forEach(function (st, i) {
+      var t = document.createElement('button'); t.type = 'button'; t.textContent = (i + 1) + '. ' + st.name; t.setAttribute('aria-pressed', i === stage ? 'true' : 'false');
+      t.onclick = function () { stage = i; showTray(); }; tabs.appendChild(t);
+    });
+    tray.appendChild(tabs);
+    var add = function (label, fn, cls) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.onclick = fn; tray.appendChild(b); };
+    if (STAGES[stage].chips.length) {
+      STAGES[stage].chips.forEach(function (q) { add(q, function () { clearTray(); if (stage < STAGES.length - 1 && STAGES[stage].chips.indexOf(q) === 0) { } asked[q] = 1; if (STAGES[stage].chips.every(function (c) { return asked[c]; })) stage++; send(q); }); });
+    } else {
+      add('Start the 60-second qualifier', function () { try { if (typeof gtag === 'function') gtag('event', 'chat_to_join'); } catch (x) {} location.href = '/join'; }, 'cta');
+      add('See the sports', function () { location.href = '/#lineup'; });
+      add('Email my question to Greg', function () { chat.classList.remove('on'); open(); });
+    }
+    add('Type my own question', function () { chat.querySelector('#macChatIn').focus(); }, 'ghost');
+    log.appendChild(tray); log.scrollTop = log.scrollHeight;
+  }
+  var asked = {};
   function startChat() {
     if (started) return; started = true;
-    bubble('Ask me how the club works: who it is for, what it costs, where we play, and how games get scheduled. For anything else, email Greg.', 'bot');
-    var chips = document.createElement('div'); chips.className = 'chips';
-    ['How does it work?', 'Who qualifies?', 'Where do you play?', 'How do I find games?', 'What does it cost?', 'How do I use a promo code?', 'Can I bring a friend?', 'How do I manage my account?'].forEach(function (q) {
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = function () { chips.remove(); send(q); }; chips.appendChild(b);
-    });
-    log.appendChild(chips);
+    bubble('I can walk you through the club in four steps: how it works, what you get, the offer, and joining. Tap a prompt, or type your own question any time.', 'bot');
+    showTray();
   }
   function openChat() { last = document.activeElement; chat.classList.add('on'); startChat(); setTimeout(function () { chat.querySelector('#macChatIn').focus(); }, 30); try { if (typeof gtag === 'function') gtag('event', 'chat_open', { page: page }); } catch (x) {} }
   function closeChat() { chat.classList.remove('on'); if (last && last.focus) last.focus(); }
@@ -170,7 +202,7 @@
     text = String(text || '').trim(); if (!text || busy) return;
     if (text.length > 1000) { bubble('Keep it under 1000 characters, or use "Email Greg instead".', 'bot'); return; }
     busy = true; chat.querySelector('#macChatGo').disabled = true;
-    bubble(text, 'me'); history.push({ role: 'user', content: text });
+    clearTray(); bubble(text, 'me'); history.push({ role: 'user', content: text });
     var wait = bubble('...', 'bot');
     fetch('/api/account?action=chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-10) }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
@@ -180,7 +212,7 @@
         if (r.ok && r.j.handoff) handoff(text);
       })
       .catch(function () { wait.textContent = 'I could not answer that just now. Please use "Email Greg instead".'; history.pop(); })
-      .then(function () { busy = false; chat.querySelector('#macChatGo').disabled = false; log.scrollTop = log.scrollHeight; });
+      .then(function () { busy = false; chat.querySelector('#macChatGo').disabled = false; showTray(); chat.querySelector('#macChatIn').focus(); });
   }
   chat.querySelector('#macChatForm').addEventListener('submit', function (e) { e.preventDefault(); var i = chat.querySelector('#macChatIn'); var v = i.value; i.value = ''; send(v); });
   chat.querySelector('.x').addEventListener('click', closeChat);

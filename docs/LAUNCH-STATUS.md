@@ -269,3 +269,9 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Nav: MEETUPS is now SCHEDULE and PICKUP LINEUP is now SPORTS on every page.
 - Home page: each of the 15 sports opens a picker (View the schedule / Schedule a game). Both go to `/join?sport=...&intent=view|host`; a banner on /join explains what joining unlocks and links to member login. Scheduling a game requires Club Captain.
 - Still stale: the "Weekend afternoon meetups ... 75 minutes" section on the home page (#meetups) and the intro paragraph on /join (4 options sent to Greg).
+
+## 2026-12-11 — Open to everyone + guided chat
+- Quiz is now 4 steps: zip code, "Did you play sports?" (High school, college, club or military), "Can you run a 13-minute mile?", "Do you want a free trial before your membership begins?". No gender or age gate; any valid 5-digit zip qualifies; other answers are recorded only.
+- Home page: removed "Men 30s & 40s" and the founding-member box. Sports renamed (Flag Football, Soccer, Sand Volleyball, Disc Golf, Mountain Biking / Cycling, etc.).
+- Chat widget: four guided steps (Discover, Value, Offer, Join); prompts return after every answer; visitor can jump steps or type freely.
+- Still open: /pickup-games-mansfield-tx page and server-side free-month logic still mention the first-20 offer.

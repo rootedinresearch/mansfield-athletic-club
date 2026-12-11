@@ -17,12 +17,12 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Mansfield Athletic Club">
     <meta property="og:title" content="Mansfield Athletic Club - Now Open">
-    <meta property="og:description" content="Competitive pickup games for former athletes, ages 30-49, every weekend in Mansfield, TX. Claim a free first month.">
+    <meta property="og:description" content="Pickup games for former athletes in Mansfield, TX. See if you qualify and claim a free trial.">
     <meta property="og:url" content="https://mansfield-athletic-club.vercel.app/join">
     <meta property="og:image" content="https://mansfield-athletic-club.vercel.app/assets/og-now-open.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Mansfield Athletic Club - Now Open">
-    <meta name="twitter:description" content="Competitive pickup games for former athletes, ages 30-49, every weekend in Mansfield, TX. Claim a free first month.">
+    <meta name="twitter:description" content="Pickup games for former athletes in Mansfield, TX. See if you qualify and claim a free trial.">
     <meta name="twitter:image" content="https://mansfield-athletic-club.vercel.app/assets/og-now-open.jpg">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -190,22 +190,20 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             <p class="text-xs mt-1"><a href="/portal" class="underline text-gold">Already a member? Log in</a></p>
                         </div>
                         <div id="quizCard" class="bg-card border border-gold/35 p-5 sm:p-7 rounded-sm" tabindex="-1">
-                            <input type="hidden" id="quiz_gender" data-quiz="gender" data-question="Are you male or female?" data-options='[["male","Male"],["female","Female"]]' value="">
-                            <input type="hidden" id="quiz_age" data-quiz="age" data-question="How old are you?" data-options='[["20s","20s"],["30s","30s"],["40s","40s"],["50s","50s"],["60s","60s"]]' value="">
-                            <input type="hidden" id="quiz_local" data-quiz="local" data-question="Do you live or work in or near Mansfield (76063)?" value="">
-                            <input type="hidden" id="quiz_athlete" data-quiz="athlete" data-question="Did you play competitive sports (high school, college, club, or military)?" value="">
-                            <input type="hidden" id="quiz_mile" data-quiz="mile" data-question="Can you run one mile in under 13 minutes? Send proof after you join and we verify it with a Badass Badge on your profile." value="">
-                            <input type="hidden" id="quiz_commit" data-quiz="commit" data-question="Can you participate in a pickup game once a month or more, on average?" value="">
-                            <input type="hidden" id="quiz_afford" data-quiz="afford" data-question="Can you afford $7.99 per month to be a part of this community? (Your first month is free, automatically, if you are one of the first 20 founding members.)" value="">
+                            <input type="hidden" id="quiz_zip" data-quiz="zip" data-type="zip" data-question="What is your zip code?" value="">
+                            <input type="hidden" id="quiz_athlete" data-quiz="athlete" data-question="Did you play sports?" data-hint="(High school, college, club or military)" value="">
+                            <input type="hidden" id="quiz_mile" data-quiz="mile" data-question="Can you run a 13-minute mile?" value="">
+                            <input type="hidden" id="quiz_trial" data-quiz="trial" data-question="Do you want a free trial before your membership begins?" value="">
                             <div class="flex items-center justify-between gap-3 mb-5">
                                 <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
                                     Quick Qualifier // Do You Fit The Roster?
                                 </p>
-                                <span id="quizCounter" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash shrink-0">1 / 7</span>
+                                <span id="quizCounter" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash shrink-0">1 / 4</span>
                             </div>
-                            <div class="flex items-center gap-1.5 mb-6" aria-hidden="true"><span class="quiz-dot" data-dot="0"></span><span class="quiz-dot" data-dot="1"></span><span class="quiz-dot" data-dot="2"></span><span class="quiz-dot" data-dot="3"></span><span class="quiz-dot" data-dot="4"></span><span class="quiz-dot" data-dot="5"></span><span class="quiz-dot" data-dot="6"></span></div>
+                            <div class="flex items-center gap-1.5 mb-6" aria-hidden="true"><span class="quiz-dot" data-dot="0"></span><span class="quiz-dot" data-dot="1"></span><span class="quiz-dot" data-dot="2"></span><span class="quiz-dot" data-dot="3"></span></div>
                             <div id="quizStage" class="quiz-stage" aria-live="polite">
                                 <h3 id="quizQuestion" class="font-display text-2xl sm:text-3xl font-bold uppercase text-bone leading-tight min-h-[4.5rem] sm:min-h-[5rem]"></h3>
+                                <p id="quizSub" class="text-sm text-ash mt-1" hidden></p>
                                 <div id="quizAnswers" class="grid grid-cols-2 gap-3 mt-6" role="group" aria-labelledby="quizQuestion"></div>
                                 <div class="flex items-center justify-between mt-5">
                                     <button type="button" id="quizBackButton" onclick="goBackQuiz()" class="text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold cursor-pointer disabled:opacity-30" disabled>← Back</button>
@@ -963,9 +961,30 @@ fbq('init','1146083675004600');fbq('track','PageView');
             const draw = () => {
                 const input = inputs[quizIndex];
                 document.getElementById('quizQuestion').textContent = input.dataset.question;
+                const sub = document.getElementById('quizSub');
+                if (sub) { sub.textContent = input.dataset.hint || ''; sub.hidden = !input.dataset.hint; }
                 document.getElementById('quizCounter').textContent = `${quizIndex + 1} / ${inputs.length}`;
                 const opts = quizOptions(input), grid = document.getElementById('quizAnswers'), many = opts.length > 2;
                 grid.textContent = '';
+                if (input.dataset.type === 'zip') {
+                    grid.className = 'grid grid-cols-1 gap-3 mt-6';
+                    const box = document.createElement('input');
+                    box.type = 'text'; box.id = 'quizZip'; box.inputMode = 'numeric'; box.maxLength = 5; box.autocomplete = 'postal-code';
+                    box.placeholder = 'Zip code'; box.value = input.value || '';
+                    box.setAttribute('aria-label', 'Your zip code');
+                    box.className = 'w-full bg-void border border-edge focus:border-gold text-bone font-display text-2xl tracking-[0.2em] text-center py-5 rounded-sm';
+                    box.oninput = () => { box.value = box.value.replace(/\D/g, '').slice(0, 5); };
+                    box.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); answerQuiz(box.value); } };
+                    const next = document.createElement('button');
+                    next.type = 'button'; next.textContent = 'NEXT →';
+                    next.className = 'quiz-btn bg-gold text-void font-display font-bold uppercase tracking-[0.16em] rounded-sm cursor-pointer text-lg py-4';
+                    next.onclick = () => answerQuiz(box.value);
+                    grid.appendChild(box); grid.appendChild(next);
+                    document.getElementById('quizHint').textContent = 'So we can find games near you';
+                    document.getElementById('quizBackButton').disabled = quizIndex === 0;
+                    document.querySelectorAll('[data-dot]').forEach(dot => { const n = Number(dot.dataset.dot); dot.classList.toggle('is-done', n < quizIndex); dot.classList.toggle('is-current', n === quizIndex); });
+                    return;
+                }
                 grid.className = 'grid gap-3 mt-6 ' + (many ? 'grid-cols-3' : 'grid-cols-2');
                 opts.forEach(([value, label]) => {
                     const btn = document.createElement('button');
@@ -994,19 +1013,21 @@ fbq('init','1146083675004600');fbq('track','PageView');
         }
 
         function quizQualified() {
-            // Any man qualifies. The other answers are saved with the signup so the owner can report on them.
-            const gender = QUIZ_INPUTS().find(input => input.dataset.quiz === 'gender');
-            return Boolean(gender) && gender.value === 'male';
+            // Open to everyone: a valid zip code qualifies. The other answers are saved so the owner can report on them.
+            const zip = QUIZ_INPUTS().find(input => input.dataset.quiz === 'zip');
+            return Boolean(zip) && /^\d{5}$/.test(zip.value);
         }
 
         function answerQuiz(answer) {
             if (quizAnswerPending || document.getElementById('quizStage').hidden) return;
             const inputs = QUIZ_INPUTS();
-            if (!quizOptions(inputs[quizIndex]).some(o => o[0] === answer)) return;
+            const isZip = inputs[quizIndex].dataset.type === 'zip';
+            if (isZip) { answer = String(answer || '').trim(); if (!/^\d{5}$/.test(answer)) { const z = document.getElementById('quizZip'); if (z) { z.setAttribute('aria-invalid', 'true'); if (z.focus) z.focus(); } return; } }
+            else if (!quizOptions(inputs[quizIndex]).some(o => o[0] === answer)) return;
             quizAnswerPending = true;
             inputs[quizIndex].value = answer;
             if (!quizStartedSent) { quizStartedSent = true; trackEvent('quiz_start'); }
-            trackEvent('quiz_answer', { quiz_step: quizIndex + 1, quiz_question: inputs[quizIndex].dataset.quiz || '', quiz_answer: answer });
+            trackEvent('quiz_answer', { quiz_step: quizIndex + 1, quiz_question: inputs[quizIndex].dataset.quiz || '', quiz_answer: isZip ? 'zip' : answer });
             document.querySelectorAll('#quizAnswers .quiz-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.answer === answer)));
             quizAnswerTimer = setTimeout(() => {
                 if (quizIndex < inputs.length - 1) { quizIndex += 1; renderQuiz(1); return; }
@@ -1124,7 +1145,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
         // ---- Waitlist for visitors who do not qualify (coed, women's, other zip codes) ----
         function prefillWaitlist() {
             const get = id => { const el = document.getElementById('quiz_' + id); return el ? el.value : ''; };
-            const want = get('gender') === 'female' ? 'womens' : get('local') === 'no' ? 'mens-other-area' : '';
+            const want = '';
             const box = want && document.querySelector('input[name="qwInterest"][value="' + want + '"]');
             if (box) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); }
         }
@@ -1190,7 +1211,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
             try {
                 const quiz = QUIZ_INPUTS().map(i => i.value);
                 const contact = !document.getElementById('contactStep').hidden;
-                if (!contact && !(quiz.every(Boolean) && quiz[0] === 'male')) { sessionStorage.removeItem(DRAFT_KEY); return; }
+                if (!contact && !quiz.every(Boolean)) { sessionStorage.removeItem(DRAFT_KEY); return; }
                 const f = {};
                 DRAFT_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) f[id] = el.value; });
                 const period = document.querySelector('input[name="billingPeriod"]:checked');
@@ -1205,7 +1226,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
             try { d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
             if (!d || !Array.isArray(d.quiz)) return false;
             const inputs = QUIZ_INPUTS();
-            if (d.quiz.length !== inputs.length || !d.quiz.every(Boolean) || d.quiz[0] !== 'male') return false;
+            if (d.quiz.length !== inputs.length || !d.quiz.every(Boolean)) return false;
             inputs.forEach((el, n) => { el.value = d.quiz[n]; });
             document.querySelectorAll('[data-dot]').forEach(dot => { dot.classList.add('is-done'); dot.classList.remove('is-current'); });
             document.getElementById('quizStage').hidden = true;
