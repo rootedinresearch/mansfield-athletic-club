@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { randomUUID } from 'node:crypto';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 
-const payload = { elapsedMs: 20000, name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), termsAccepted: true, dob: '1990-05-01', quiz: { zip: '76063', athlete: 'yes', mile: 'yes', trial: 'yes' } };
+const payload = { elapsedMs: 20000, name: 'Integration Test', phone: '202-555-0147', email: 'signup-test@example.com', competitions: 'Trail running', pageUrl: 'https://example.com/?private=omit', requestId: randomUUID(), termsAccepted: true, dob: '1990-05-01', quiz: { gender: 'male', zip: '76063', athlete: 'yes', mile: 'yes', trial: 'yes' } };
 function request(data = payload, origin = 'https://example.com') {
   return new Request('https://example.com/api/signup', { method: 'POST', headers: { origin }, body: JSON.stringify(data) });
 }
@@ -201,7 +201,7 @@ test('terms block replaces the 3 rules and is required', async () => {
 test('4-question quiz, cancel/contact pages, workouts messaging', async () => {
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   const { QUIZ, scoreQuiz } = await import('../lib/qualify.mjs');
-  assert.equal(QUIZ.length, 4);
+  assert.equal(QUIZ.length, 5);
   assert.deepEqual(scoreQuiz({ ...payload.quiz, mile: 'no' }, '1990-05-01', new Date('2026-11-30')).reasons, ['mile']);
   assert.doesNotMatch(html, /<select/);
   for (const q of QUIZ) assert.match(html, new RegExp(`id="quiz_${q.id}"`));
@@ -298,9 +298,9 @@ test('join page has no nested form and no hidden required inputs that block the 
   }
 });
 
-test('quiz: zip, played sports, 13-minute mile and free-trial questions with the requested wording', async () => {
+test('quiz: gender gate (female goes to waitlist), zip, played sports, 13-minute mile and free-trial questions with the requested wording', async () => {
   const { QUIZ } = await import('../lib/qualify.mjs');
-  assert.deepEqual(QUIZ.map(q => q.id), ['zip', 'athlete', 'mile', 'trial']);
+  assert.deepEqual(QUIZ.map(q => q.id), ['gender', 'zip', 'athlete', 'mile', 'trial']);
   assert.equal(QUIZ.find(q => q.id === 'athlete').question, 'Did you play sports?');
   assert.equal(QUIZ.find(q => q.id === 'athlete').hint, '(High school, college, club or military)');
   assert.equal(QUIZ.find(q => q.id === 'mile').question, 'Can you run a 13-minute mile?');
@@ -389,4 +389,12 @@ test('homepage waitlist: women\'s and coed groups, name + email + zip required, 
   assert.match(home, /id="wlHome"/); assert.match(home, /COMING SOON/); assert.match(home, /Women's and coed groups are coming/);
   assert.match(home, /action=waitlist-join/); assert.match(home, /Enter your 5-digit zip code/);
   assert.match(home, /value="womens"/); assert.match(home, /value="coed"/); assert.doesNotMatch(home.split('id="wlHome"')[1].split('</form>')[0], /mens-other-area/);
+});
+
+test('quiz gender gate: only a man with a zip qualifies', async () => {
+  const { scoreQuiz } = await import('../lib/qualify.mjs');
+  const q = { gender: 'male', zip: '76063', athlete: 'yes', mile: 'yes', trial: 'yes' };
+  assert.equal(scoreQuiz(q, '').qualified, true);
+  assert.equal(scoreQuiz({ ...q, gender: 'female' }, '').qualified, false);
+  assert.equal(scoreQuiz({ ...q, gender: '' }, '').qualified, false);
 });

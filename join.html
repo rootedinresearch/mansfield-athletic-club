@@ -196,6 +196,7 @@ if(!window.MAC_PREVIEW){fbq('init','1146083675004600');fbq('track','PageView');}
                             <p class="text-xs mt-1"><a href="/portal" class="underline text-gold">Already a member? Log in</a></p>
                         </div>
                         <div id="quizCard" class="bg-card border border-gold/35 p-5 sm:p-7 rounded-sm" tabindex="-1">
+                            <input type="hidden" id="quiz_gender" data-quiz="gender" data-question="Select your gender." data-options='[["male","Male"],["female","Female"]]' value="">
                             <input type="hidden" id="quiz_zip" data-quiz="zip" data-type="zip" data-question="What is your zip code?" value="">
                             <input type="hidden" id="quiz_athlete" data-quiz="athlete" data-question="Did you play sports?" data-hint="(High school, college, club or military)" value="">
                             <input type="hidden" id="quiz_mile" data-quiz="mile" data-question="Can you run a 13-minute mile?" value="">
@@ -204,9 +205,9 @@ if(!window.MAC_PREVIEW){fbq('init','1146083675004600');fbq('track','PageView');}
                                 <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
                                     Quick Qualifier // Do You Fit The Roster?
                                 </p>
-                                <span id="quizCounter" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash shrink-0">1 / 4</span>
+                                <span id="quizCounter" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash shrink-0">1 / 5</span>
                             </div>
-                            <div class="flex items-center gap-1.5 mb-6" aria-hidden="true"><span class="quiz-dot" data-dot="0"></span><span class="quiz-dot" data-dot="1"></span><span class="quiz-dot" data-dot="2"></span><span class="quiz-dot" data-dot="3"></span></div>
+                            <div class="flex items-center gap-1.5 mb-6" aria-hidden="true"><span class="quiz-dot" data-dot="0"></span><span class="quiz-dot" data-dot="1"></span><span class="quiz-dot" data-dot="2"></span><span class="quiz-dot" data-dot="3"></span><span class="quiz-dot" data-dot="4"></span></div>
                             <div id="quizStage" class="quiz-stage" aria-live="polite">
                                 <h3 id="quizQuestion" class="font-display text-2xl sm:text-3xl font-bold uppercase text-bone leading-tight min-h-[4.5rem] sm:min-h-[5rem]"></h3>
                                 <p id="quizSub" class="text-sm text-ash mt-1" hidden></p>
@@ -1024,7 +1025,8 @@ if(!window.MAC_PREVIEW){fbq('init','1146083675004600');fbq('track','PageView');}
         function quizQualified() {
             // Open to everyone: a valid zip code qualifies. The other answers are saved so the owner can report on them.
             const zip = QUIZ_INPUTS().find(input => input.dataset.quiz === 'zip');
-            return Boolean(zip) && /^\d{5}$/.test(zip.value);
+            const gender = QUIZ_INPUTS().find(input => input.dataset.quiz === 'gender');
+            return Boolean(zip) && /^\d{5}$/.test(zip.value) && Boolean(gender) && gender.value === 'male';
         }
 
         function answerQuiz(answer) {
@@ -1039,6 +1041,7 @@ if(!window.MAC_PREVIEW){fbq('init','1146083675004600');fbq('track','PageView');}
             trackEvent('quiz_answer', { quiz_step: quizIndex + 1, quiz_question: inputs[quizIndex].dataset.quiz || '', quiz_answer: isZip ? 'zip' : answer });
             document.querySelectorAll('#quizAnswers .quiz-btn').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.answer === answer)));
             quizAnswerTimer = setTimeout(() => {
+                if (inputs[quizIndex].dataset.quiz === 'gender' && answer !== 'male') { quizAnswerPending = false; showQuizResult(); return; }
                 if (quizIndex < inputs.length - 1) { quizIndex += 1; renderQuiz(1); return; }
                 quizAnswerPending = false;
                 showCapture();
@@ -1154,7 +1157,7 @@ if(!window.MAC_PREVIEW){fbq('init','1146083675004600');fbq('track','PageView');}
         // ---- Waitlist for visitors who do not qualify (coed, women's, other zip codes) ----
         function prefillWaitlist() {
             const get = id => { const el = document.getElementById('quiz_' + id); return el ? el.value : ''; };
-            const want = '';
+            const want = get('gender') === 'female' ? 'womens' : '';
             const box = want && document.querySelector('input[name="qwInterest"][value="' + want + '"]');
             if (box) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); }
         }

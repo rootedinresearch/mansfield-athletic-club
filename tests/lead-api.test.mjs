@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanQuizLead } from '../lib/lead-api.mjs';
 
-const quiz = { zip: '76063', athlete: 'yes', mile: 'yes', trial: 'yes' };
+const quiz = { gender: 'male', zip: '76063', athlete: 'yes', mile: 'yes', trial: 'yes' };
 const ok = { name: '  Jake Mercer ', email: 'Jake@Email.com ', requestId: '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b', quiz, utmSource: 'facebook', pageUrl: 'https://x.test/join?a=1' };
 
 test('cleanQuizLead trims, lowercases the email and keeps the quiz', () => {
