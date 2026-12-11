@@ -11,23 +11,23 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mansfield TX Men's Pickup Sports | Mansfield Athletic Club</title>
-    <meta name="description" content="Mansfield Athletic Club is a men's pickup sports club for former athletes 30-49 in Mansfield, Arlington and Grand Prairie, TX. First month free for 20.">
+    <title>Mansfield TX Pickup Sports | Mansfield Athletic Club</title>
+    <meta name="description" content="Mansfield Athletic Club is a pickup sports club for former athletes in Mansfield, Arlington and Grand Prairie, TX. See if you qualify and claim a free trial.">
     <link rel="canonical" href="https://mansfield-athletic-club.vercel.app/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Mansfield Athletic Club">
-    <meta property="og:title" content="Mansfield TX Men's Pickup Sports | Mansfield Athletic Club">
-    <meta property="og:description" content="Mansfield Athletic Club is a men's pickup sports club for former athletes 30-49 in Mansfield, Arlington and Grand Prairie, TX. First month free for 20.">
+    <meta property="og:title" content="Mansfield TX Pickup Sports | Mansfield Athletic Club">
+    <meta property="og:description" content="Mansfield Athletic Club is a pickup sports club for former athletes in Mansfield, Arlington and Grand Prairie, TX. See if you qualify and claim a free trial.">
     <meta property="og:url" content="https://mansfield-athletic-club.vercel.app/">
     <meta property="og:image" content="https://mansfield-athletic-club.vercel.app/assets/og-now-open.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Mansfield TX Men's Pickup Sports | Mansfield Athletic Club">
-    <meta name="twitter:description" content="Mansfield Athletic Club is a men's pickup sports club for former athletes 30-49 in Mansfield, Arlington and Grand Prairie, TX. First month free for 20.">
+    <meta name="twitter:title" content="Mansfield TX Pickup Sports | Mansfield Athletic Club">
+    <meta name="twitter:description" content="Mansfield Athletic Club is a pickup sports club for former athletes in Mansfield, Arlington and Grand Prairie, TX. See if you qualify and claim a free trial.">
     <meta name="twitter:image" content="https://mansfield-athletic-club.vercel.app/assets/og-now-open.jpg">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Mansfield Athletic Club">
     <meta property="og:title" content="Mansfield Athletic Club: the roster is back">
-    <meta property="og:description" content="Former athletes, ages 30-49, competing every weekend in Mansfield, TX. The athlete is still inside. The roster is gone.">
+    <meta property="og:description" content="Former athletes competing in pickup sports in Mansfield, TX. The athlete is still inside. The roster is gone.">
     <meta property="og:url" content="https://mansfield-athletic-club.vercel.app/">
     <meta property="og:image" content="https://mansfield-athletic-club.vercel.app/assets/og-now-open.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -110,7 +110,12 @@
             border-color: #D9A441;
         }
         /* Activity carousel styles are local; no build step required. */
-    </style>
+    
+        .sharpie-wrap{position:relative;display:inline-block;padding:0 .04em}
+        .sharpie{position:absolute;left:-6%;top:12%;width:112%;height:76%;pointer-events:none;overflow:visible}
+        @media (prefers-reduced-motion:no-preference){.sharpie g path{stroke-dasharray:340;stroke-dashoffset:340;animation:sharpieDraw .55s ease-out forwards}.sharpie g path:nth-child(2){animation-delay:.35s}.sharpie g path:nth-child(3){animation-delay:.7s}}
+        @keyframes sharpieDraw{to{stroke-dashoffset:0}}
+</style>
     <link rel="stylesheet" href="/assets/carousel.css">
     <style>
         .qualify-cta { box-shadow: 0 0 0 1px rgba(245,184,65,.55), 0 0 22px rgba(217,164,65,.28); animation: qualifyGlow 2.8s ease-in-out infinite; }
@@ -210,7 +215,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
           "name": "Who can join Mansfield Athletic Club?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Men ages 30 to 49 who live or work in or near Mansfield, Texas (76063) and played competitive sports in high school, college, club or the military. A 60-second qualifier on the Join page checks the basics."
+            "text": "People around their 30s and 40s, but not exclusively, who live or work in or near Mansfield, Texas (76063) and played competitive sports in high school, college, club or the military. A 60-second qualifier on the Join page checks the basics."
           }
         },
         {
@@ -262,14 +267,14 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 <a href="#rules" onclick="trackCtaClick('Nav The 3 Rules')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
                     THE 3 RULES
                 </a>
-                <a href="#meetups" onclick="trackCtaClick('Nav Meetups')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
-                    MEETUPS
+                <a href="#meetups" onclick="trackCtaClick('Nav Schedule')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
+                    SCHEDULE
                 </a>
-                <a href="#lineup" onclick="trackCtaClick('Nav Lineup')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
-                    PICKUP LINEUP
+                <a href="#lineup" onclick="trackCtaClick('Nav Sports')" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
+                    SPORTS
                 </a>
                 <a href="/about" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">
-                    ABOUT
+                    HOW IT WORKS
                 </a>
             </nav>
 
@@ -291,17 +296,12 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 <!-- Left Column: Copy & CTAs -->
                 <div class="lg:col-span-7">
                     <h2 class="text-sm sm:text-base font-bold uppercase tracking-[0.18em] text-gold mb-4">
-                        Mansfield,&nbsp;TX <span class="text-zinc-400">• Men 30s &amp; 40s • Former Athletes</span>
+                        Mansfield,&nbsp;TX <span class="text-zinc-400">• Former Athletes</span>
                     </h2>
 
                     <h1 class="font-display text-5xl sm:text-6xl xl:text-7xl font-bold uppercase tracking-tight text-bone leading-[0.96] mb-6">
-                        15 Pickup Sports. Former Athletes, Not Beginners.
+                        15 Pickup Sports. <span class="text-gold">Former Athletes</span>, Not <span class="sharpie-wrap relative inline-block text-ash">Beginners<svg class="sharpie" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><filter id="sharpieInk" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="warp"/><feDisplacementMap in="SourceGraphic" in2="warp" scale="7" result="rough"/><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="grain"/><feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.45" result="mask"/><feComposite in="rough" in2="mask" operator="in"/></filter></defs><g filter="url(#sharpieInk)" fill="none" stroke="#E0241B" stroke-linecap="round" stroke-linejoin="round"><path d="M6 46 C70 30 150 52 294 34" stroke-width="9"/><path d="M12 30 C90 50 180 26 292 48" stroke-width="7"/><path d="M4 40 C100 36 190 44 296 40" stroke-width="6"/></g></svg></span>.
                     </h1>
-
-                    <div class="founding-offer border border-gold/60 bg-gold/10 rounded-sm px-4 py-3 mb-6 max-w-xl">
-                        <p class="font-display text-base sm:text-lg font-bold uppercase tracking-[0.14em] text-gold">First Month Free</p>
-                        <p class="text-xs sm:text-sm text-zinc-300 mt-1">For the first 20 founding members. Then $7.99/mo.</p>
-                    </div>
 
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
                         <div class="flex flex-col items-stretch sm:items-start gap-2">
@@ -439,7 +439,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                         </div>
 
                         <span class="absolute top-3 left-3 bg-void/95 border border-gold/50 px-3 py-1 font-display text-xs font-bold uppercase tracking-[0.16em] text-gold rounded-sm pointer-events-none">
-                            RULE 02 // 2X PER WEEK
+                            RULE 02 // STAY IN MOTION
                         </span>
 
 
@@ -448,13 +448,13 @@ fbq('init','1146083675004600');fbq('track','PageView');
                     <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
                         <div>
                             <h3 class="font-display text-2xl font-bold uppercase text-bone mb-3">
-                                You work out somewhere 2x per week.
+                                You stay in motion.
                             </h3>
                             <p class="text-sm text-ash leading-relaxed">
-                                168 hours in a week. Give yourself two. Hit 24 Hour Fitness, LA Fitness, Planet Fitness, a run, or a weekend session. You're busy, not dead. We expect you to carve out time for yourself. A pickup game counts. If you&rsquo;re out, active, and moving twice a week, that&rsquo;s the goal &mdash; we don&rsquo;t want you sitting on your couch. It won&rsquo;t always be perfect, but the idea is you find two things to do each week, whether you work out on your own or join one of our community events. Find something to do twice.</p>
+                                This club is for people who move. The goal is to stay active about two times a month on average: a run, a ride, a lift, a game, or one of our community events. Where you do it is up to you, and no gym membership is required. A pickup game counts. We keep the roster full of people who show up, so you never play down to people who don&rsquo;t.</p>
                         </div>
                         <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold mt-6 pt-4 border-t border-edge">
-                            168 Hours. Give yourself Two.
+                            Move Twice. Show Up.
                         </p>
                     </div>
                 </article>
@@ -482,7 +482,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                                 You want the camaraderie of a team but the flexible schedule built for your family.
                             </h3>
                             <p class="text-sm text-ash leading-relaxed">
-                                Leave the fragile egos at home. Show up, push each other, talk some trash, and build real camaraderie with Mansfield men holding the same standard.
+                                Leave the fragile egos at home. Show up, push each other, talk some trash, and build real camaraderie with Mansfield people holding the same standard.
                             </p>
                         </div>
                         <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-gold mt-6 pt-4 border-t border-edge">
@@ -615,117 +615,117 @@ fbq('init','1146083675004600');fbq('track','PageView');
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-2">
-                        SECTION 03 // DROP-A-PIN PICKUP LINEUP
+                        SECTION 03 // SPORTS
                     </p>
                     <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-bone">
                         15 Ways to Compete.
                     </h2>
                 </div>
                 <p class="text-xs sm:text-sm text-ash max-w-md">
-                    Game-day text: we post a public Mansfield park location, name the format, and compete whether 4 men or 16 men show up.
+                    Tap a sport to view its schedule or schedule a game. Games are posted by Club Captains and sent to members.
                 </p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Strava Segment Challenges">
                     <span class="font-display text-sm font-bold text-gold">01</span>
                     <div>
-                        <h3 class="font-display text-base font-bold uppercase text-bone">Strava Segment CR/KOM Challenges</h3>
-                        <p class="text-xs text-ash mt-0.5">Attack designated Mansfield road &amp; trail segments on your schedule.</p>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Strava Segment Challenges</h3>
+                        <p class="text-xs text-ash mt-0.5">Short runs and tough segments. Beat the best time on the same stretch.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Softball">
                     <span class="font-display text-sm font-bold text-gold">02</span>
                     <div>
                         <h3 class="font-display text-base font-bold uppercase text-bone">Softball</h3>
                         <p class="text-xs text-ash mt-0.5">Competitive pickup innings and situational scrimmages.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Flag Football">
                     <span class="font-display text-sm font-bold text-gold">03</span>
                     <div>
-                        <h3 class="font-display text-base font-bold uppercase text-bone">Pickup Flag Football</h3>
-                        <p class="text-xs text-ash mt-0.5">Crisp routes and tight 5v5 or 7v7 matchups on local turf.</p>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Flag Football</h3>
+                        <p class="text-xs text-ash mt-0.5">Crisp routes and tight matchups on local turf.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Running">
                     <span class="font-display text-sm font-bold text-gold">04</span>
                     <div>
-                        <h3 class="font-display text-base font-bold uppercase text-bone">Endurance Runs</h3>
-                        <p class="text-xs text-ash mt-0.5">Start together, push your own threshold in the middle, finish together.</p>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Running</h3>
+                        <p class="text-xs text-ash mt-0.5">Start together, push your own pace in the middle, finish together.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Pickleball">
                     <span class="font-display text-sm font-bold text-gold">05</span>
                     <div>
-                        <h3 class="font-display text-base font-bold uppercase text-bone">Pickleball (King of the Court)</h3>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Pickleball</h3>
                         <p class="text-xs text-ash mt-0.5">Winner-stays-on court rotations at Mansfield Sports Park.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Ultimate Frisbee">
                     <span class="font-display text-sm font-bold text-gold">06</span>
                     <div>
                         <h3 class="font-display text-base font-bold uppercase text-bone">Ultimate Frisbee</h3>
-                        <p class="text-xs text-ash mt-0.5">High-tempo non-contact sprint conditioning from 3v3 to 7v7.</p>
+                        <p class="text-xs text-ash mt-0.5">High-tempo, non-contact sprint conditioning.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Sand Volleyball">
                     <span class="font-display text-sm font-bold text-gold">07</span>
                     <div>
-                        <h3 class="font-display text-base font-bold uppercase text-bone">2v2 / 3v3 Sand Volleyball</h3>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Sand Volleyball</h3>
                         <p class="text-xs text-ash mt-0.5">Explosive lateral movement and jumps without concrete impact.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Disc Golf">
                     <span class="font-display text-sm font-bold text-gold">08</span>
                     <div>
-                        <h3 class="font-display text-base font-bold uppercase text-bone">Disc Golf (Skins / Match Play)</h3>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Disc Golf</h3>
                         <p class="text-xs text-ash mt-0.5">Hole-by-hole skins across North Texas wooded courses.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Soccer">
                     <span class="font-display text-sm font-bold text-gold">09</span>
                     <div>
-                        <h3 class="font-display text-base font-bold uppercase text-bone">Small-Sided Pickup Soccer</h3>
-                        <p class="text-xs text-ash mt-0.5">4v4 or 5v5 with pop-up goals—nonstop touches and cardio.</p>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Soccer</h3>
+                        <p class="text-xs text-ash mt-0.5">Pop-up goals, nonstop touches and cardio.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Spikeball">
                     <span class="font-display text-sm font-bold text-gold">10</span>
                     <div>
-                        <h3 class="font-display text-base font-bold uppercase text-bone">Spikeball (Roundnet)</h3>
-                        <p class="text-xs text-ash mt-0.5">2-minute grass setup, fast 2v2 doubles rallies.</p>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Spikeball</h3>
+                        <p class="text-xs text-ash mt-0.5">Two-minute grass setup, fast doubles rallies.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Wiffle Ball">
                     <span class="font-display text-sm font-bold text-gold">11</span>
                     <div>
-                        <h3 class="font-display text-base font-bold uppercase text-bone">2v2 Wiffle Ball / Blitzball</h3>
-                        <p class="text-xs text-ash mt-0.5">Fast baseball competition when 4 to 6 guys have an hour free.</p>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Wiffle Ball</h3>
+                        <p class="text-xs text-ash mt-0.5">Fast baseball competition when 4 to 6 people have an hour free.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Basketball">
                     <span class="font-display text-sm font-bold text-gold">12</span>
                     <div>
-                        <h3 class="font-display text-base font-bold uppercase text-bone">3v3 Half-Court Basketball</h3>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Basketball</h3>
                         <p class="text-xs text-ash mt-0.5">Games to 15 or 21, winners stay, zero wasted waiting.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Hill Sprints">
                     <span class="font-display text-sm font-bold text-gold">13</span>
                     <div>
-                        <h3 class="font-display text-base font-bold uppercase text-bone">Hill Sprints / Stadium Stairs</h3>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Hill Sprints</h3>
                         <p class="text-xs text-ash mt-0.5">Zero equipment—head-to-head sprint heats and elimination rounds.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Mountain Biking / Cycling">
                     <span class="font-display text-sm font-bold text-gold">14</span>
                     <div>
-                        <h3 class="font-display text-base font-bold uppercase text-bone">Tug-of-War / Grip &amp; Strength Combines</h3>
-                        <p class="text-xs text-ash mt-0.5">Heavy rope pulls, farmer's carry relays, and kettlebell finishers.</p>
+                        <h3 class="font-display text-base font-bold uppercase text-bone">Mountain Biking / Cycling</h3>
+                        <p class="text-xs text-ash mt-0.5">Trail and road rides. Start together, finish together.</p>
                     </div>
                 </div>
-                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3">
+                <div class="bg-card border border-edge hover:border-gold/40 p-4 rounded-sm transition flex items-start gap-3 cursor-pointer text-left" role="button" tabindex="0" aria-haspopup="dialog" data-sport="Weighted Vest Rucks">
                     <span class="font-display text-sm font-bold text-gold">15</span>
                     <div>
                         <h3 class="font-display text-base font-bold uppercase text-bone">Weighted Vest Rucks</h3>
@@ -748,7 +748,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                     </details>
                     <details class="bg-void border border-edge rounded-sm p-5 group">
                         <summary class="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-bone cursor-pointer">Who can join Mansfield Athletic Club?</summary>
-                        <p class="mt-3 text-sm text-ash leading-relaxed">Men ages 30 to 49 who live or work in or near Mansfield, Texas (76063) and played competitive sports in high school, college, club or the military. A 60-second qualifier on the Join page checks the basics.</p>
+                        <p class="mt-3 text-sm text-ash leading-relaxed">People around their 30s and 40s, but not exclusively, who live or work in or near Mansfield, Texas (76063) and played competitive sports in high school, college, club or the military. A 60-second qualifier on the Join page checks the basics.</p>
                     </details>
                     <details class="bg-void border border-edge rounded-sm p-5 group">
                         <summary class="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-bone cursor-pointer">What are the fitness requirements?</summary>
@@ -780,7 +780,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 </div>
             </div>
             <nav class="flex flex-wrap items-center gap-5" aria-label="Footer">
-                <a href="/about" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">ABOUT THE CLUB</a>
+                <a href="/about" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">HOW IT WORKS</a>
                 <a href="/events" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">PICKUPS</a>
                 <a href="/roster" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">ROSTER</a>
                 <a href="/portal" class="font-display text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold transition">MEMBER LOGIN</a>
@@ -1590,4 +1590,42 @@ const utmSource = urlParams.get('utm_source') || '';
         })();
     </script>
 <script src="/assets/contact-widget.js" defer></script>
+
+    <!-- Sport picker: view the schedule or schedule a game; both lead to enrollment (members can log in there) -->
+    <dialog id="sportDialog" aria-labelledby="sportDialogTitle" style="background:#111114;color:#F4F4F6;border:1px solid rgba(217,164,65,.5);border-radius:4px;padding:0;max-width:420px;width:calc(100% - 32px)">
+        <div style="padding:22px">
+            <p class="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-2">PICK ONE</p>
+            <h3 id="sportDialogTitle" class="font-display text-2xl font-bold uppercase text-bone"></h3>
+            <div class="mt-5 space-y-3">
+                <a id="sportView" href="/join" class="block w-full text-center bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-sm py-4 rounded-sm transition">View the schedule</a>
+                <a id="sportHost" href="/join" class="block w-full text-center border border-gold text-gold hover:bg-gold hover:text-void font-display font-bold uppercase tracking-[0.14em] text-sm py-4 rounded-sm transition">Schedule a game</a>
+            </div>
+            <p class="text-xs text-ash mt-4">Both take you to enrollment. Members see the schedule and games after they join.</p>
+            <p class="text-xs mt-2"><a id="sportLogin" href="/portal" class="underline text-gold">Already a member? Log in</a></p>
+            <button type="button" id="sportClose" class="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-ash hover:text-gold underline underline-offset-4 cursor-pointer">Close</button>
+        </div>
+    </dialog>
+    <script>
+    (function () {
+        const dlg = document.getElementById('sportDialog');
+        if (!dlg) return;
+        const open = el => {
+            const sport = el.dataset.sport || '';
+            const q = '?sport=' + encodeURIComponent(sport);
+            document.getElementById('sportDialogTitle').textContent = sport;
+            document.getElementById('sportView').href = '/join' + q + '&intent=view';
+            document.getElementById('sportHost').href = '/join' + q + '&intent=host';
+            document.getElementById('sportLogin').href = '/portal';
+            try { if (typeof trackCtaClick === 'function') trackCtaClick('Sport ' + sport); } catch (e) {}
+            if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+        };
+        document.querySelectorAll('#lineup [data-sport]').forEach(el => {
+            el.addEventListener('click', () => open(el));
+            el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(el); } });
+        });
+        document.getElementById('sportClose').onclick = () => dlg.close();
+        dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+        ['sportView', 'sportHost'].forEach(id => document.getElementById(id).addEventListener('click', () => { try { if (typeof trackCtaClick === 'function') trackCtaClick(id === 'sportView' ? 'Sport View Schedule' : 'Sport Schedule A Game'); } catch (e) {} }));
+    })();
+    </script>
 </body></html>

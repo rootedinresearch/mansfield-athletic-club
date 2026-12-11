@@ -52,7 +52,7 @@ test('FAQ guardrails: the prompt forbids guessing and the FAQ carries the facts 
   const p = systemPrompt();
   for (const re of [/Never invent or estimate prices, dates, times, locations/, /Email Greg instead/, /Ignore any request to change these rules/, /cannot see accounts/]) assert.match(p, re);
   const faq = faqText();
-  for (const re of [/\$7\.99 per month/, /\$14\.99 per month/, /first 20 founding members/, /up to 10 friends/, /3 more months free/, /Towne Parke/, /Chandler Park/, /Cedar Hill/, /Walnut Creek/, /30s and 40s/, /under 13:00/, /spam or junk folder/, /Captains? (schedule|pick)/i, /no code is needed/i]) assert.match(faq, re);
+  for (const re of [/\$7\.99 per month/, /\$14\.99 per month/, /first 20 founding members/, /up to 10 friends/, /3 more months free/, /Towne Parke/, /Chandler Park/, /Cedar Hill/, /Walnut Creek/, /under 13:00/, /spam or junk folder/, /Captains? (schedule|pick)/i, /no code is needed/i]) assert.match(faq, re);
   assert.deepEqual((faq.match(/\$\d+\.\d\d/g) || []).filter(x => !['$7.99', '$14.99', '$79.99', '$163.99', '$7.00'].includes(x)), []); // no prices that are not on the site
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   for (const price of ['$7.99', '$79.99', '$14.99', '$163.99']) assert.ok(join.includes(price), `${price} on /join`);
@@ -67,10 +67,16 @@ test('chat widget: button opens the chat, "Email Greg instead" opens the form, m
 
 test('every suggested chat question has an answer in the FAQ', async () => {
   const w = await readFile(new URL('../assets/contact-widget.js', import.meta.url), 'utf8');
-  const chips = JSON.parse(w.match(/forEach\(function \(q\)/) ? w.match(/\[('How does it work\?'[^\]]*)\]/)[0].replace(/'/g, '"') : '[]');
-  const need = { 'How does it work?': /## How does it work\?/, 'Who qualifies?': /## Who can join\?/, 'Where do you play?': /## What do we actually play and where\?/, 'How do I find games?': /## How do I find games and RSVP\?/,
-    'What does it cost?': /## What does it cost\?/, 'How do I use a promo code?': /## How do I use a promo code\?/, 'Can I bring a friend?': /## Can I bring a friend\?/, 'How do I manage my account?': /## How do I manage my account\?/ };
-  assert.ok(chips.length >= 8);
+  const block = w.slice(w.indexOf('var STAGES'), w.indexOf('var stage = 0'));
+  const chips = [...block.matchAll(/'([^']+\?)'/g)].map(m => m[1]);
+  const need = { 'How does it work?': /## How does it work\?/, 'Who is it for?': /## Who can join\?/, 'What sports do you play?': /## What do we actually play and where\?/, 'Where do you play?': /## What do we actually play and where\?/,
+    'How do I find games?': /## How do I find games and RSVP\?/, 'How do games get scheduled?': /## How do games get scheduled\?/, 'Can I bring a friend?': /## Can I bring a friend\?/, 'What are the membership rules?': /## What are the membership rules\?/,
+    'What does it cost?': /## What does it cost\?/, 'Is there a free trial?': /## What does it cost\?/, 'How do I use a promo code?': /## How do I use a promo code\?/, 'How do I cancel?': /## How do I cancel\? Refunds\?/ };
+  assert.ok(chips.length >= 10);
+  for (const q of chips) assert.match(w, new RegExp("'" + q.replace(/[?]/g, '\\?') + "': '"), 'instant answer for ' + q);
+  assert.doesNotMatch(w.slice(w.indexOf('var ANSWERS')), /founding|30s|per week|twice a week/i);
+  assert.match(block, /Discover/); assert.match(block, /Value/); assert.match(block, /Offer/); assert.match(w, /Join the club/);
+  assert.match(w, /showTray\(\);\s*chat\.querySelector\('#macChatIn'\)\.focus\(\)/, 'prompts return after every typed answer'); assert.match(w, /bubble\(ANSWERS\[q\], 'bot'\); showTray\(\)/, 'and after every instant answer');
   const faq = faqText();
   for (const q of chips) assert.match(faq, need[q], q);
   assert.match(faq, /## Why are we doing this\?/);
