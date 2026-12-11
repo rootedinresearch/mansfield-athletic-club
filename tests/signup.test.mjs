@@ -215,7 +215,7 @@ test('4-question quiz, cancel/contact pages, workouts messaging', async () => {
   }
   const cancel = await readFile(new URL('../cancel.html', import.meta.url), 'utf8');
   assert.match(cancel, /mailto:pickupgames@agentmail\.to\?subject=Cancel%20my%20membership/);
-  assert.match(cancel, /end of your current billing cycle/);
+  assert.match(cancel, /end of your current billing period/);
 });
 
 test('homepage has no form; CTAs go to /join; SMS consent optional and stored', async () => {
@@ -257,12 +257,12 @@ test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MOD
   assert.match(join, /Monthly members can enter eligible promo codes/);
 });
 
-test('terms v7: flat 14-day refund; founding offer is first month free', async () => {
+test('terms v11: 30-day free trial, no refunds after', async () => {
   const { TERMS_VERSION } = await import('../lib/signup-handler.mjs');
-  assert.equal(TERMS_VERSION, '2026-12-11-v10');
+  assert.equal(TERMS_VERSION, '2026-12-11-v11');
   for (const f of ['terms.html']) {
     const h = await readFile(new URL(`../${f}`, import.meta.url), 'utf8');
-    assert.match(h, /You have 14 days from your first payment to try us/);
+    assert.match(h, /Your first 30 days are a free trial/);
     assert.doesNotMatch(h, /next billing cycle based on|two months free|2 months free/i);
   }
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');

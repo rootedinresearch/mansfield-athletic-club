@@ -163,7 +163,7 @@
     'What are the membership rules?': '1) Run a 13-minute mile. It earns the Badass Badge and is not required to join. 2) Stay active about 2 times per month on average. A pickup game counts. 3) Be a good teammate. Egos stay home.',
     'What does it cost?': '$7.99 per month, or $79.99 per year. A free trial is available while it is offered. Checkout shows the current offer.',
     'Is there a free trial?': 'Yes, while it is offered. Checkout shows the current offer.',
-    'How do I cancel?': 'Cancel anytime from your member account under Membership & billing, at least 7 days before your next billing date.'
+    'How do I cancel?': 'Cancel anytime from your member account under Membership & billing. Your access ends at the end of your current billing period. Your first 30 days are a free trial, and payments after the trial are not refundable.'
   };
   function clearTray() { if (tray) { tray.remove(); tray = null; } }
   function nextChips() {

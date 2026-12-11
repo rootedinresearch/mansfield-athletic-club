@@ -241,7 +241,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             </div>
                             <div id="quizFail" class="quiz-stage text-center py-4" hidden>
                                 <h3 class="font-display text-2xl sm:text-3xl font-bold uppercase text-bone">Thanks for your interest.</h3>
-                                <p class="text-sm text-ash mt-2">This first club is a men's club in Mansfield. We are planning coed clubs, women's clubs, and clubs in other zip codes. Join the waitlist and we will email you when one opens near you. No payment.</p>
+                                <p class="text-sm text-ash mt-2">This first club is in Mansfield. We are planning coed clubs, women's clubs, and clubs in other zip codes. Join the waitlist and we will email you when one opens near you. No payment.</p>
                                 <div id="quizWl" class="mt-5 text-left space-y-3">
                                     <input id="qwName" autocomplete="given-name" maxlength="80" placeholder="First name" aria-label="First name" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm">
                                     <input id="qwEmail" type="email" autocomplete="email" maxlength="160" placeholder="Email" aria-label="Email" class="w-full bg-card border border-edge px-4 py-3 text-sm text-bone placeholder-zinc-600 rounded-sm">
@@ -294,7 +294,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                         </style>
                         <div class="rounded-sm px-4 py-3" style="background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.6)">
                             <p class="font-display uppercase text-sm tracking-[0.12em]" style="color:#6EE7B7">The Starting Lineup · Founding Roster</p>
-                            <p class="text-sm text-bone mt-1">We are building Mansfield's roster from the ground up. The first twenty members get a free 1-month trial, applied automatically at checkout while spots last. No code needed. It is early, and you would be one of the guys who starts this club.</p>
+                            <p class="text-sm text-bone mt-1">We are building Mansfield's roster from the ground up. The first twenty members get a free 1-month trial, applied automatically at checkout while spots last. No code needed. It is early, and you would be one of the people who starts this club.</p>
                         </div>
 
                         <section class="mac-panel" aria-labelledby="stepDetails">
@@ -473,7 +473,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
 
                     <div id="membershipCheckout" class="bg-card border border-gold/35 p-4 space-y-3 rounded-sm" hidden>
                         <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">THE STARTING LINEUP</p>
-                        <p class="text-xs sm:text-sm text-bone">Twenty guys. The original roster. Where Mansfield Athletic Club began. First base monthly invoice free; Captain is extra. Annual plans excluded.</p>
+                        <p class="text-xs sm:text-sm text-bone">Twenty people. The original roster. Where Mansfield Athletic Club began. First base monthly invoice free; Captain is extra. Annual plans excluded.</p>
                         <p class="text-[11px] text-ash">Monthly members can enter eligible promo codes at checkout when no automatic founding discount applies.</p>
                         <p id="checkoutError" role="alert" hidden style="color:#fca5a5;"></p>
                         <button type="button" onclick="startMembershipCheckout()" id="checkoutBtn" class="w-full bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs sm:text-sm py-3.5 rounded-sm transition cursor-pointer">
@@ -1167,7 +1167,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                 const picks = Array.from(f.querySelectorAll('input[name="qwInterest"]:checked')).map(el => el.value);
                 const zip = document.getElementById('qwZip').value.trim();
                 if (!picks.length) { say('Check at least one club.', false); return; }
-                if (picks.includes('mens-other-area') && !/^\d{5}$/.test(zip)) { say('Enter your 5-digit zip code for the men\'s club in your area.', false); document.getElementById('qwZip').focus(); return; }
+                if (picks.includes('mens-other-area') && !/^\d{5}$/.test(zip)) { say('Enter your 5-digit zip code for a club in your area.', false); document.getElementById('qwZip').focus(); return; }
                 go.disabled = true; go.textContent = 'SENDING...';
                 try {
                     // One waitlist entry per club checked, so each can be counted on its own.

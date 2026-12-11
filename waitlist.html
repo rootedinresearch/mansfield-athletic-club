@@ -133,7 +133,7 @@
             <div class="max-w-xl mx-auto px-4 sm:px-6">
                 <p class="text-xs font-bold uppercase tracking-[0.22em] text-gold mb-2">WAITLIST // NEW CLUBS</p>
                 <h1 class="font-display text-4xl sm:text-6xl font-bold uppercase tracking-tight text-bone">Not Here Yet? Get On The List.</h1>
-                <p class="mt-5 text-sm sm:text-base text-ash leading-relaxed">Mansfield Athletic Club is the first club. We are planning more: coed clubs, women's clubs, and men's clubs in other zip codes. Tell us what you want and where, and we will email you when a club opens near you. No payment, no commitment.</p>
+                <p class="mt-5 text-sm sm:text-base text-ash leading-relaxed">Mansfield Athletic Club is the first club. We are planning more: coed clubs, women's clubs, and clubs in other zip codes. Tell us what you want and where, and we will email you when a club opens near you. No payment, no commitment.</p>
                 <form id="wl" class="mt-8 bg-card border border-edge p-5 rounded-sm space-y-4" novalidate>
                     <div>
                         <label for="wlName" class="block text-[11px] font-bold uppercase tracking-[0.18em] text-gold">First name</label>
@@ -177,7 +177,7 @@
             var picks = Array.prototype.map.call(f.querySelectorAll('input[name="interest"]:checked'), function (el) { return el.value; });
             var zip = f.zip.value.trim();
             if (!picks.length) { say('Check at least one club.', false); return; }
-            if (picks.indexOf('mens-other-area') > -1 && !/^\d{5}$/.test(zip)) { say("Enter your 5-digit zip code for the men's club in your area.", false); f.zip.focus(); return; }
+            if (picks.indexOf('mens-other-area') > -1 && !/^\d{5}$/.test(zip)) { say("Enter your 5-digit zip code for a club in your area.", false); f.zip.focus(); return; }
             go.disabled = true; go.textContent = 'SENDING...';
             // One waitlist entry per club checked, so each can be counted on its own.
             picks.reduce(function (chain, interest) {
