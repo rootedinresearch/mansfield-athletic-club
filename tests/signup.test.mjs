@@ -221,7 +221,7 @@ test('4-question quiz, cancel/contact pages, workouts messaging', async () => {
 test('homepage has no form; CTAs go to /join; SMS consent optional and stored', async () => {
   const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.doesNotMatch(home, /id="rosterForm"|id="roster"/);
-  assert.match(home, /href="\/join"[^>]*>\s*<span aria-hidden="true" class="text-xs">◆<\/span> See If You Qualify/);
+  assert.match(home, /href="\/join"[^>]*>\s*<span aria-hidden="true" class="text-xs">◆<\/span> Start Your Free Trial/);
   assert.doesNotMatch(home, /href="#roster"/);
   assert.doesNotMatch(home, /gym squad|10:00|10-minute|7 days/i);
   const join = await readFile(new URL('../join.html', import.meta.url), 'utf8');

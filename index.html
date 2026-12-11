@@ -283,7 +283,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                     MEMBER LOGIN
                 </a>
                 <a href="/join" onclick="trackCtaClick('Nav Join Roster')" class="bg-gold hover:bg-goldbright text-void font-display text-xs sm:text-sm font-bold uppercase tracking-[0.15em] px-4 sm:px-5 py-2.5 rounded-sm transition shrink-0">
-                    JOIN ROSTER
+                    START FREE TRIAL
                 </a>
             </div>
         </div>
@@ -306,7 +306,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
                         <div class="flex flex-col items-stretch sm:items-start gap-2">
                             <a href="/join" onclick="trackCtaClick('Hero See If You Qualify')" class="qualify-cta relative inline-flex items-center justify-center gap-2.5 bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-sm sm:text-base px-8 py-4 rounded-sm transition text-center">
-                                <span aria-hidden="true" class="text-xs">◆</span> See If You Qualify <span aria-hidden="true" class="text-xs">→</span>
+                                <span aria-hidden="true" class="text-xs">◆</span> Start Your Free Trial <span aria-hidden="true" class="text-xs">→</span>
                             </a>
                         </div>
                     </div>
@@ -401,6 +401,8 @@ fbq('init','1146083675004600');fbq('track','PageView');
                     <div class="photo-slot h-56 border-b border-edge flex items-center justify-center">
                         <img id="img_rule_1_img" src="/assets/park%20running.jpg" onerror="this.style.display='none'; document.getElementById('placeholder_rule_1_img').classList.remove('hidden');" alt="Sub-13:00 Mile Trail Run Standard" class="w-full h-full object-cover object-center" style="display: block;">
 
+                        <div class="absolute bottom-3 right-3 flex items-center gap-2 bg-void/90 border border-gold/60 rounded-sm px-2.5 py-1.5 pointer-events-none"><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true" focusable="false"><path d="M17 1 31 6v11c0 9-6 16-14 20C9 33 3 26 3 17V6z" fill="#D9A441" stroke="#F5B841" stroke-width="2"/><path d="M10 18l5 5 9-10" fill="none" stroke="#08080A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="font-display text-xs font-bold uppercase tracking-[0.16em] text-gold leading-tight">Badass<br>Badge</span></div>
+
                         <div id="placeholder_rule_1_img" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center pointer-events-none">
                             <p class="font-display text-xs font-bold uppercase tracking-[0.16em] text-gold">Click to Upload Your Photo</p>
                             <p class="text-[11px] text-ash mt-1">Suggested: e876d11e.jpeg</p>
@@ -416,7 +418,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                     <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
                         <div>
                             <h3 class="font-display text-2xl font-bold uppercase text-bone mb-3">
-                                Run a 13-minute mile or less. Earn the Badass Badge.
+                                Run a 13-minute mile or less. Earn the Badass Badge <svg width="22" height="25" style="display:inline-block;vertical-align:-3px" viewBox="0 0 34 38" aria-hidden="true" focusable="false"><path d="M17 1 31 6v11c0 9-6 16-14 20C9 33 3 26 3 17V6z" fill="#D9A441" stroke="#F5B841" stroke-width="2"/><path d="M10 18l5 5 9-10" fill="none" stroke="#08080A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>.
                             </h3>
                             <p class="text-sm text-ash leading-relaxed">
                                 Send proof that you can run one mile in under 13 minutes (a Strava, Apple Fitness, or Garmin screenshot) and we verify it with the Badass Badge on your profile. Only members who show their mile wear the badge, so everyone knows who can keep the pace.
@@ -509,6 +511,10 @@ fbq('init','1146083675004600');fbq('track','PageView');
                     <p class="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-bone">
                         "Weekend afternoon meetups. 75 minutes of real competition, then home to your family.<span style="color: rgb(154, 154, 163); font-family: Inter, sans-serif; font-size: 14px; font-weight: 400; letter-spacing: normal; text-transform: none;">&nbsp;&nbsp;</span></p>
                 </div>
+                <div class="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <a href="/join?intent=view" onclick="trackCtaClick('Meetups View Schedule')" class="inline-flex items-center justify-center gap-2 bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.16em] text-sm sm:text-base px-8 py-4 rounded-sm transition">View The Upcoming Schedule <span aria-hidden="true">→</span></a>
+                    <p class="text-xs sm:text-sm text-ash">Join to see the sport, place, time and open spots. Free trial, then $7.99/month.</p>
+                </div>
             </div>
 
             <!-- 4 Meetup RSVP Cards -->
@@ -535,7 +541,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             <span class="text-xs font-bold uppercase tracking-wider text-ash">
                                 <span id="rsvpCount0" class="text-gold">9</span> Locked In
                             </span>
-                            <button type="button" onclick="toggleRsvp(0, this)" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-2.5 rounded-sm transition cursor-pointer">
+                            <button type="button" onclick=\"trackCtaClick('Meetup Card I\'m In'); location.href='/join?intent=view'\" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-2.5 rounded-sm transition cursor-pointer">
                                 I'M IN
                             </button>
                         </div>
@@ -566,7 +572,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             <span class="text-xs font-bold uppercase tracking-wider text-ash">
                                 <span id="rsvpCount1" class="text-gold">11</span> Locked In
                             </span>
-                            <button type="button" onclick="toggleRsvp(1, this)" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-2.5 rounded-sm transition cursor-pointer">
+                            <button type="button" onclick=\"trackCtaClick('Meetup Card I\'m In'); location.href='/join?intent=view'\" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-2.5 rounded-sm transition cursor-pointer">
                                 I'M IN
                             </button>
                         </div>
@@ -598,7 +604,7 @@ fbq('init','1146083675004600');fbq('track','PageView');
                             <span class="text-xs font-bold uppercase tracking-wider text-ash">
                                 <span id="rsvpCount2" class="text-gold">8</span> Locked In
                             </span>
-                            <button type="button" onclick="toggleRsvp(2, this)" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-2.5 rounded-sm transition cursor-pointer">
+                            <button type="button" onclick=\"trackCtaClick('Meetup Card I\'m In'); location.href='/join?intent=view'\" class="bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-xs px-4 py-2.5 rounded-sm transition cursor-pointer">
                                 I'M IN
                             </button>
                         </div>
@@ -1573,7 +1579,7 @@ const utmSource = urlParams.get('utm_source') || '';
     <!-- Sticky mobile CTA: keeps the qualifier one tap away on phones -->
     <div id="stickyCta" class="sticky-cta md:hidden fixed inset-x-0 bottom-0 z-40 bg-void/95 border-t border-gold/40 px-4 py-3 backdrop-blur" hidden>
         <a href="/join" onclick="trackCtaClick('Sticky Mobile Qualify')" class="flex items-center justify-center gap-2 bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-sm py-3.5 rounded-sm">
-            See If You Qualify <span aria-hidden="true">→</span> <span class="text-[10px] tracking-[0.18em] opacity-80">First month free</span>
+            Start Your Free Trial <span aria-hidden="true">→</span> <span class="text-[10px] tracking-[0.18em] opacity-80">$7.99/mo</span>
         </a>
     </div>
     <script>
