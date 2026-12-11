@@ -36,3 +36,9 @@ test('schedule delivery defaults to email; text needs a phone number and consent
   assert.equal(t.scheduleDelivery, 'both'); assert.equal(t.smsConsent, true); assert.equal(t.phone, '(817) 555-0148');
   assert.equal(cleanQuizLead({ ...ok, scheduleDelivery: 'carrier-pigeon' }).lead.scheduleDelivery, 'email');
 });
+
+test('texts are never selected without the consent box (server side)', async () => {
+  assert.ok(cleanQuizLead({ ...ok, scheduleDelivery: 'text', phone: '8175550100', smsConsent: false }).error);
+  assert.ok(cleanQuizLead({ ...ok, scheduleDelivery: 'both', phone: '8175550100' }).error);
+  assert.equal(cleanQuizLead({ ...ok, scheduleDelivery: 'text', phone: '8175550100', smsConsent: true }).error, undefined);
+});
