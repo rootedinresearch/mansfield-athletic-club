@@ -227,3 +227,8 @@ textarea,input,select{color:var(--bone)}
 .pwwrap .pweye{position:absolute;right:0;top:0;bottom:0;width:46px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--ash);cursor:pointer;padding:0}
 .pwwrap .pweye:hover,.pwwrap .pweye[aria-pressed="true"]{color:var(--gold)}
 .pwwrap .pweye svg{width:22px;height:22px}
+
+/* Bottom navigation bar: athletic gold with dark labels. */
+.tabbar{background:var(--gold);border-top:1px solid var(--gold)}
+.tabbar button{color:var(--void);opacity:.82}
+.tabbar button.on{color:var(--void);opacity:1;background:rgba(0,0,0,.14);box-shadow:inset 0 4px 0 var(--void)}
