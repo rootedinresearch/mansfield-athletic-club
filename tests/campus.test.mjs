@@ -39,7 +39,7 @@ test('summarize counts per campus and ranks sports', () => {
 });
 
 test('the Arlington page lists every sport and carries no school names or marks', async () => {
-  const page = await read('campus-arlington.html'), hub = await read('campus.html');
+  const page = await read('campus/arlington.html'), hub = await read('campus.html');
   for (const k of Object.keys(SPORTS)) assert.ok(page.includes(`value="${k}"`), `sport checkbox ${k}`);
   for (const html of [page, hub, await read('assets/campus.css'), await read('assets/campus.js')]) {
     assert.doesNotMatch(html, /\bUTA\b|Maverick|\bMavs?\b|University of Texas|\bUT Arlington|uta\.edu/i, 'no school names or marks');
@@ -49,8 +49,9 @@ test('the Arlington page lists every sport and carries no school names or marks'
   assert.ok(Object.hasOwn(CAMPUSES, 'arlington'));
 });
 
-test('routing: clean campus URL is rewritten and the flat file URL redirects', async () => {
+test('routing: the campus page is a real file, so clean URLs serve /campus/arlington with no rewrite', async () => {
+  await read('campus/arlington.html');
   const v = JSON.parse(await read('vercel.json'));
-  assert.ok(v.rewrites.some(r => r.source === '/campus/arlington' && r.destination === '/campus-arlington.html'));
-  assert.ok(v.redirects.some(r => r.source === '/campus-arlington' && r.destination === '/campus/arlington'));
+  assert.equal(v.cleanUrls, true);
+  assert.ok(!(v.rewrites || []).some(r => r.source.startsWith('/campus')));
 });

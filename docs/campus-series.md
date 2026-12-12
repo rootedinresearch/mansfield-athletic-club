@@ -11,7 +11,7 @@ Siloed community pages, one per college campus. Each has its own page, nav and s
 ## Where things live
 | Thing | Where |
 | --- | --- |
-| Pages | `campus.html`, `campus-arlington.html` (served via `vercel.json` rewrite) |
+| Pages | `campus.html` (/campus), `campus/arlington.html` (/campus/arlington; clean URLs, no rewrite) |
 | Styles / theme | `assets/campus.css` (one `html[data-campus="slug"]` block per campus) |
 | Form script | `assets/campus.js` (any `form[data-campus-form][data-campus]`) |
 | API | `lib/campus-api.mjs`: `campus-join` (public), `admin-campus` (owner) via `/api/account?action=` |
@@ -22,10 +22,9 @@ Siloed community pages, one per college campus. Each has its own page, nav and s
 ## Add a campus
 1. Add it to `CAMPUSES` in `lib/campus.mjs`.
 2. Add a theme block in `assets/campus.css` (colors only).
-3. Copy `campus-arlington.html` to `campus-<slug>.html`; change title, description, canonical, JSON-LD, copy, form `data-campus`.
-4. `vercel.json`: add the `/campus/<slug>` rewrite and `/campus-<slug>` redirect.
-5. Add the card to `campus.html`, the URL to `sitemap.xml` and `llms.txt`, and the page to `tests/seo.test.mjs`.
-6. Make a share image like `assets/og-campus-arlington.jpg`.
+3. Copy `campus/arlington.html` to `campus/<slug>.html`; change title, description, canonical, JSON-LD, copy, form `data-campus`.
+4. Add the card to `campus.html`, the URL to `sitemap.xml` and `llms.txt`, and the page to `tests/seo.test.mjs`.
+5. Make a share image like `assets/og-campus-arlington.jpg`.
 
 ## Open items
 - [OWNER] Decide when campus games go live and who hosts them (Captains per campus is not built; events are still Mansfield-only).
