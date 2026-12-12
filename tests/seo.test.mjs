@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 // SEO standard (docs/template/SEO-STANDARD.md): every public page in the sitemap needs a unique title and
 // description, a canonical URL, Open Graph tags and valid JSON-LD; robots.txt and llms.txt must exist.
 const BASE = 'https://mansfield-athletic-club.vercel.app';
-const PAGES = { '/': 'index', '/join': 'join', '/about': 'about', '/contact': 'contact', '/pickup-games-mansfield-tx': 'pickup-games-mansfield-tx' };
+const PAGES = { '/': 'index', '/join': 'join', '/about': 'about', '/contact': 'contact', '/pickup-games-mansfield-tx': 'pickup-games-mansfield-tx', '/campus': 'campus', '/campus/arlington': 'campus-arlington' };
 const read = f => readFile(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('every public page has unique title/description, canonical, Open Graph and valid JSON-LD', async () => {

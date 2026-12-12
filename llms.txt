@@ -17,3 +17,7 @@
 - [About](https://mansfield-athletic-club.vercel.app/about): why the club exists and who it is for
 - [Contact](https://mansfield-athletic-club.vercel.app/contact): questions about membership and games
 - [Club waitlist](https://mansfield-athletic-club.vercel.app/waitlist): coed, women's and other zip codes
+
+## Campus Pickup Series
+- [Campus Pickup Series](https://mansfield-athletic-club.vercel.app/campus): independent pickup game communities built around college campuses
+- [Arlington campus pickup](https://mansfield-athletic-club.vercel.app/campus/arlington): free founding roster for students, alumni, faculty and staff near the Arlington, TX campus (18 and older)

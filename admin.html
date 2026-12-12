@@ -51,7 +51,7 @@ body.adm{display:block}
 .prow .sig{color:var(--ash);font-size:12px;line-height:1.4}.prow .dt{color:var(--ash);font-size:12px;text-align:right}
 @media(max-width:820px){.prow{grid-template-columns:40px minmax(0,1fr) 84px}.prow .sig,.prow .dt{display:none}.prow.head .sig,.prow.head .dt{display:none}}
 .pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 8px;border:1px solid var(--edge);color:var(--ash);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
-.pill.lead{border-color:var(--blue);color:var(--blue)}.pill.member{border-color:var(--gold);color:var(--gold)}.pill.captain{background:var(--gold);border-color:var(--gold);color:var(--void)}.pill.admin{border-color:var(--bone);color:var(--bone)}.pill.waitlist{color:var(--ash)}
+.pill.campus{border-color:#F58025;color:#F58025}.pill.lead{border-color:var(--blue);color:var(--blue)}.pill.member{border-color:var(--gold);color:var(--gold)}.pill.captain{background:var(--gold);border-color:var(--gold);color:var(--void)}.pill.admin{border-color:var(--bone);color:var(--bone)}.pill.waitlist{color:var(--ash)}
 .more{display:block;width:100%;margin-top:10px}
 .empty{padding:26px;text-align:center;color:var(--ash);font-size:14px}
 .pbanner{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#2a2108;border:1px solid var(--gold,#D9A441);border-radius:4px;padding:12px 14px;margin-bottom:16px}.pbanner strong{color:#F4F4F6}.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}.lb img{max-width:100%;max-height:100%;object-fit:contain;border:1px solid var(--edge)}.pmodal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:55;overflow:auto;padding:16px}.pmodal .box{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--edge);border-radius:4px;padding:16px}.pitem{border-top:1px solid var(--edge);padding:14px 0}.pitem img{max-width:100%;max-height:60vh;display:block;margin:10px 0;cursor:zoom-in;border:1px solid var(--edge)}.pitem .row{display:flex;gap:8px;flex-wrap:wrap}.mav.zoomable{cursor:zoom-in}
@@ -118,7 +118,7 @@ body.adm{display:block}
 </section>
 
 <section id="v-people" hidden>
-  <h1>People</h1><p class="lede">Everyone in one place: waitlist, leads and members. Tap a person to see their details and take action.</p>
+  <h1>People</h1><p class="lede">Everyone in one place: waitlist, campus rosters, leads and members. Tap a person to see their details and take action.</p>
   <div class="toolbar"><input id="pq" placeholder="Search name, email, phone or zip" aria-label="Search people"></div>
   <div class="filters" id="pfilters"></div>
   <div class="plist" id="plist"></div>
@@ -235,7 +235,10 @@ body.adm{display:block}
   function fmtShort(d) { return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
 
   /* ---------- data ---------- */
-  var members = [], leads = [], waitAll = [], wsum = null, leadFrom = '', people = [];
+  var members = [], leads = [], waitAll = [], campusAll = [], csum = null, wsum = null, leadFrom = '', people = [];
+  var CROLE = { student: 'Student', grad: 'Grad student', alum: 'Alum', staff: 'Faculty or staff', other: 'Nearby' };
+  var CSPORT = { basketball: 'Basketball', 'sand-volleyball': 'Sand volleyball', 'ultimate-frisbee': 'Ultimate frisbee', softball: 'Softball', 'flag-football': 'Flag football', soccer: 'Soccer', pickleball: 'Pickleball', spikeball: 'Spikeball', 'wiffle-ball': 'Wiffle ball', 'disc-golf': 'Disc golf', running: 'Running', 'hill-sprints': 'Hill sprints', cycling: 'Mountain biking / cycling', rucks: 'Weighted vest rucks', 'strava-challenges': 'Strava segment challenges' };
+  function campusLabel(r) { return r.campus === 'other' ? 'Campus request: ' + (r.campusName || 'unnamed') : r.campus === 'arlington' ? 'Arlington campus' : r.campus; }
   var WLABEL = { coed: 'Coed club', womens: "Women's club", 'mens-other-area': "Men's club, other zip" };
   var REASON = { man: 'not a man', age: 'age outside 30-49', local: 'not local', athlete: 'no athletic background', mile: 'mile no', commit: 'cannot commit 2x/week', afford: 'cannot afford' };
   function fitLine(m) { return m.meets === true ? 'Meets the full profile' : m.meets === false ? 'Outside profile (' + (m.reasons || '').split(',').filter(Boolean).map(function (r) { return REASON[r] || r; }).join(', ') + ')' : ''; }
@@ -251,19 +254,21 @@ body.adm{display:block}
     members.forEach(function (m) { people.push({ key: 'm' + m.id, kind: 'member', id: m.id, name: m.name, email: m.email, phone: '', zip: '', created: m.joined, raw: m }); });
     leads.forEach(function (l) { people.push({ key: 'l' + l.id, kind: 'lead', id: l.id, name: l.name, email: l.email, phone: l.phone || '', zip: '', created: l.created, raw: l }); });
     waitAll.forEach(function (w) { people.push({ key: 'w' + w.id, kind: 'waitlist', id: w.id, name: w.name, email: w.email, phone: '', zip: w.zip || '', created: w.created, raw: w }); });
+    campusAll.forEach(function (c) { people.push({ key: 'c' + c.id, kind: 'campus', id: c.id, name: c.name, email: c.email, phone: '', zip: '', created: c.created, raw: c }); });
     people.sort(function (a, b) { return new Date(b.created) - new Date(a.created); });
     $('navCount').textContent = people.length ? String(people.length) : '';
   }
   function matches(p, f) {
-    return f === 'all' || (f === 'lead' && p.kind === 'lead') || (f === 'member' && p.kind === 'member') || (f === 'waitlist' && p.kind === 'waitlist') ||
+    return f === 'all' || (f === 'lead' && p.kind === 'lead') || (f === 'member' && p.kind === 'member') || (f === 'waitlist' && p.kind === 'waitlist') || (f === 'campus' && p.kind === 'campus') ||
       (f === 'captain' && p.kind === 'member' && p.raw.captain) || (f === 'admin' && p.kind === 'member' && p.raw.admin);
   }
-  function stageLabel(p) { return p.kind === 'member' ? (p.raw.captain ? 'Captain' : 'Member') : p.kind === 'lead' ? 'Lead' : 'Waitlist'; }
+  function stageLabel(p) { if (p.kind === 'campus') return 'Campus'; return p.kind === 'member' ? (p.raw.captain ? 'Captain' : 'Member') : p.kind === 'lead' ? 'Lead' : 'Waitlist'; }
   function stageClass(p) { return p.kind === 'member' ? (p.raw.captain ? 'captain' : 'member') : p.kind; }
   function signal(p) {
     var r = p.raw;
     if (p.kind === 'lead') return (r.checkout ? 'Reached checkout' : 'Form only') + ' · ' + (r.sentCount ? 'emailed ' + r.sentCount + 'x' : 'not emailed') + (r.source ? ' · ' + r.source : '');
     if (p.kind === 'member') return (r.account ? 'Account set up' : 'No account yet') + (r.badass ? ' · Badge' : '') + (r.admin ? ' · Admin' : '');
+    if (p.kind === 'campus') return campusLabel(r) + (r.role ? ' · ' + (CROLE[r.role] || r.role) : '') + (r.source ? ' · ' + r.source : '');
     return (WLABEL[r.interest] || r.interest) + ' · ' + r.zip;
   }
 
@@ -291,7 +296,7 @@ body.adm{display:block}
     var recent = people.filter(function (p) { return now - new Date(p.created) < day; }).length;
     var captains = members.filter(function (m) { return m.captain; }).length;
     var tiles = $('tiles'); tiles.textContent = '';
-    [['Members', members.length, 'member'], ['Captains', captains, 'captain'], ['Leads', leads.length, 'lead'], ['Waitlist', waitAll.length, 'waitlist'], ['New this week', recent, 'all']].forEach(function (t) {
+    [['Members', members.length, 'member'], ['Captains', captains, 'captain'], ['Leads', leads.length, 'lead'], ['Waitlist', waitAll.length, 'waitlist'], ['Campus', campusAll.length, 'campus'], ['New this week', recent, 'all']].forEach(function (t) {
       var d = el('button', 'tile'); d.type = 'button'; d.appendChild(el('b', '', String(t[1]))); d.appendChild(el('span', '', t[0])); d.onclick = function () { goPeople(t[2]); }; tiles.appendChild(d);
     });
     var form = leads.length + members.length, chk = leads.filter(function (l) { return l.checkout; }).length + members.length;
@@ -312,6 +317,7 @@ body.adm{display:block}
     noacct.slice(0, 5).forEach(function (m) { su.appendChild(miniRow('m' + m.id, m.name, 'Joined ' + fmtShort(m.joined))); });
     var dm = $('demand'); dm.textContent = '';
     dm.appendChild(el('p', '', fitSummary(members.concat(leads))));
+    if (csum && csum.total) dm.appendChild(el('p', '', 'Campus rosters: ' + csum.total + ' total. ' + Object.keys(csum.byCampus).map(function (k) { return k + ' (' + csum.byCampus[k] + ')'; }).join(', ') + (csum.topSports && csum.topSports.length ? '. Top sports: ' + csum.topSports.map(function (z) { return z.label + ' (' + z.n + ')'; }).join(', ') : '') + '.'));
     if (wsum) dm.appendChild(el('p', '', 'Waitlist: ' + wsum.total + ' total' + (wsum.topZips && wsum.topZips.length ? '. Top zips: ' + wsum.topZips.map(function (z) { return z.zip + ' (' + z.n + ')'; }).join(', ') : '') + '.'));
   }
   function miniRow(key, name, sub) {
@@ -356,7 +362,7 @@ body.adm{display:block}
   function renderPeople() {
     var q = $('pq').value.trim().toLowerCase();
     var fl = $('pfilters'); fl.textContent = '';
-    [['all', 'All'], ['lead', 'Leads'], ['member', 'Members'], ['captain', 'Captains'], ['admin', 'Admins'], ['waitlist', 'Waitlist']].forEach(function (f) {
+    [['all', 'All'], ['lead', 'Leads'], ['member', 'Members'], ['captain', 'Captains'], ['admin', 'Admins'], ['waitlist', 'Waitlist'], ['campus', 'Campus']].forEach(function (f) {
       var n = people.filter(function (p) { return matches(p, f[0]); }).length;
       var b = btn(f[1], stage === f[0] ? 'on' : '', function () { stage = f[0]; limit = 100; renderPeople(); });
       b.appendChild(el('em', '', String(n))); fl.appendChild(b);
@@ -411,6 +417,8 @@ body.adm{display:block}
     } else if (p.kind === 'lead') {
       fact(f, 'Signed up', fmtWhen(r.created)); fact(f, 'Source', r.source || 'direct'); fact(f, 'Plan', r.plan); fact(f, 'Checkout', r.checkout ? 'Reached' : 'Not reached');
       fact(f, 'Qualified', r.qualified ? 'Yes' : 'No'); fact(f, 'SMS', r.sms ? 'Opted in' + (r.smsAt ? ' ' + fmtWhen(r.smsAt) : '') : 'Not opted in (email only)'); fact(f, 'Quiz', fitLine(r)); fact(f, 'Emails', sentLine(r));
+    } else if (p.kind === 'campus') {
+      fact(f, 'Joined', fmtWhen(r.created)); fact(f, 'Campus', campusLabel(r)); fact(f, 'Connection', CROLE[r.role] || r.role); fact(f, 'Sports', String(r.sports || '').split(',').filter(Boolean).map(function (x) { return CSPORT[x] || x; }).join(', ')); fact(f, 'Source', r.source || 'direct'); fact(f, 'Note', r.note);
     } else {
       fact(f, 'Joined', fmtWhen(r.created)); fact(f, 'Zip', r.zip); fact(f, 'Wants', WLABEL[r.interest] || r.interest); fact(f, 'Source', r.source || 'direct'); fact(f, 'Note', r.note);
     }
@@ -447,6 +455,8 @@ body.adm{display:block}
       var hist = el('div'); hist.appendChild(el('h3', '', 'Email history')); var sent = el('div'); hist.appendChild(sent); body.appendChild(hist);
       var loadSent = function () { return api('admin-lead-emails&id=' + p.id).then(function (x) { renderSent(sent, x.ok ? x.body.emails : []); if (!x.ok) say('', x.body.message || 'Could not load sent emails.'); }); };
       loadSent();
+    } else if (p.kind === 'campus') {
+      ac.appendChild(el('p', 'count', 'No actions yet. Campus roster members are contacted when that campus schedules its first games.'));
     } else {
       ac.appendChild(el('p', 'count', 'No actions. Use the zip counts on the dashboard to decide where to open next.'));
     }
@@ -454,6 +464,7 @@ body.adm{display:block}
     action(dz, 'Delete', 'Permanently removes this record.', delBtn(p.kind, p, function (x) {
       if (p.kind === 'member') members = members.filter(function (y) { return y.id !== x.id; });
       else if (p.kind === 'lead') leads = leads.filter(function (y) { return y.id !== x.id; });
+      else if (p.kind === 'campus') campusAll = campusAll.filter(function (y) { return y.id !== x.id; });
       else waitAll = waitAll.filter(function (y) { return y.id !== x.id; });
       closeDrawer(); refresh();
     }));
@@ -477,7 +488,7 @@ body.adm{display:block}
       api('admin-delete', { kind: kind, id: p.id }).then(function (r) {
         if (!r.ok) { b.disabled = false; say('', r.body.message || 'Could not check.'); return; }
         var pv = r.body.preview, extra = '';
-        if (kind !== 'waitlist') extra = (pv.hostedGames ? '\n' + pv.hostedGames + ' game(s) they host will be deleted.' : '') + (pv.rsvps ? '\n' + pv.rsvps + ' RSVP(s) will be deleted.' : '');
+        if (kind !== 'waitlist' && kind !== 'campus') extra = (pv.hostedGames ? '\n' + pv.hostedGames + ' game(s) they host will be deleted.' : '') + (pv.rsvps ? '\n' + pv.rsvps + ' RSVP(s) will be deleted.' : '');
         if (!confirm('Permanently delete ' + pv.name + ' (' + pv.email + ')?' + extra + '\nThis cannot be undone.')) { b.disabled = false; return; }
         var ok = function (r2) { if (r2.ok) { say('', 'Deleted ' + pv.name + '.', true); after(p); return; } b.disabled = false; say('', r2.body.message || 'Could not delete.'); };
         api('admin-delete', { kind: kind, id: p.id, confirm: true }).then(function (r2) {
@@ -805,9 +816,10 @@ body.adm{display:block}
     return api('admin-members').then(function (r) {
       if (!r.ok) { showSignin(); return; }
       members = r.body.members; $('signin').hidden = true; $('shell').hidden = false; $('out').hidden = false;
-      return Promise.all([api('admin-leads'), api('admin-waitlist')]).then(function (x) {
+      return Promise.all([api('admin-leads'), api('admin-waitlist'), api('admin-campus')]).then(function (x) {
         if (x[0].ok) { leads = x[0].body.leads; leadFrom = x[0].body.from || ''; } else say('', x[0].body.message || 'Could not load leads.');
         if (x[1].ok) { waitAll = x[1].body.entries; wsum = x[1].body.summary; } else say('', x[1].body.message || 'Could not load the waitlist.');
+        if (x[2].ok) { campusAll = x[2].body.entries; csum = x[2].body.summary; } else say('', x[2].body.message || 'Could not load campus rosters.');
         build(); route(); loadProofs();
       });
     });

@@ -220,6 +220,20 @@ async function setup() {
     utm_source TEXT,
     environment TEXT)`;
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS waitlist_signups_unique ON waitlist_signups (email, interest, zip)`;
+  await sql`CREATE TABLE IF NOT EXISTS campus_signups (
+    id BIGSERIAL PRIMARY KEY,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    campus TEXT NOT NULL,
+    campus_key TEXT NOT NULL,
+    campus_name TEXT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    role TEXT,
+    sports TEXT,
+    note TEXT,
+    utm_source TEXT,
+    environment TEXT)`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS campus_signups_unique ON campus_signups (email, campus_key)`;
   console.log('Neon roster_signups table ready.');
   await setupStripeSandbox();
 
