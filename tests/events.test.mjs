@@ -42,12 +42,13 @@ test('digest schedule: daily and real-time catch-up every run, weekly only on Mo
   assert.equal(validPref('hourly'), false);
 });
 
-test('member email includes details and a per-member RSVP link, and escapes content', () => {
+test('member email includes details and a one-tap Reserve link to the game, and escapes content', () => {
   const env = { DATABASE_URL: 'postgres://secret', SITE_URL: 'https://club.test' };
   const ev = { id: 7, sport: 'Soccer', starts_at: '2026-12-05T20:00:00Z', location_name: 'Park <script>', lat: 1.5, lng: 2.5, notes: 'Red shirt' };
   const m = eventsEmail({ events: [ev], member: { id: 42, full_name: 'Greg H' }, env, kind: 'realtime' });
   assert.match(m.subject, /^New pickup: Soccer/);
-  assert.ok(m.text.includes(`https://club.test/rsvp?e=7&m=42&t=${rsvpToken(env, 7, 42)}`));
+  assert.ok(m.text.includes('Reserve: https://club.test/games#g-7'));
+  assert.ok(!m.text.includes('/rsvp') && !/I'm in/.test(m.html), 'no RSVP confirmation page and no I\'m in button');
   assert.ok(m.text.includes(mapsLink(1.5, 2.5)));
   assert.ok(!m.html.includes('<script>'));
   const d = eventsEmail({ events: [ev, { ...ev, id: 8 }], member: { id: 42, full_name: 'Greg' }, env, kind: 'digest' });

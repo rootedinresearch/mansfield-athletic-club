@@ -14,6 +14,7 @@
 <script>window.MAC_DEFAULT_THEME = 'dark';</script>
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/portal.css">
+<link rel="stylesheet" href="/assets/games.css">
 </head>
 <body>
 <header><a class="brand" href="/"><i></i>Mansfield Athletic Club</a><a class="nav" id="headerLogout" href="#" hidden>Log out</a></header>
@@ -22,7 +23,7 @@
   <div class="card">
     <section id="login">
       <h1>Member Login</h1>
-      <p class="sub">Your personal portal: pickup games, RSVPs and notification settings. No password needed. We email you a one-tap login link. Check your spam folder; it typically lands there.</p>
+      <p class="sub">Your personal portal: games, reservations, group chat and notification settings. No password needed. We email you a one-tap login link. Check your spam folder; it typically lands there.</p>
       <form id="magicForm">
         <label for="memail">Email</label><input id="memail" type="email" autocomplete="username" required>
         <button class="full" type="submit">Email me a login link</button>
@@ -107,6 +108,8 @@
     <div id="photoMsg" class="msg" role="status" aria-live="polite"></div>
   </div>
 
+  <div class="card" data-tab="games" id="gamesCard"><div id="gamesRoot"></div></div>
+
   <div class="card" data-tab="schedule">
     <h1 class="sr">Schedule</h1>
     <div class="schedhead">
@@ -117,9 +120,6 @@
     <div id="hostPanel" hidden></div>
     <div id="events"></div>
     <div id="eventsMsg" class="msg" role="status" aria-live="polite"></div>
-    <h2 id="pastHead" style="margin-top:22px">Past games</h2>
-    <p class="sub" id="pastSub">Games you joined or hosted. Rate them 1 to 5 stars, and ask to run a good one again.</p>
-    <div id="pastGames"></div>
   </div>
 
   <div class="card" id="billingCard" data-tab="account">
@@ -197,7 +197,7 @@
     <div id="mine"></div>
   </div>
 
-  <div class="card" id="inviteCard" data-tab="invite">
+  <div class="card" id="inviteCard" data-tab="account">
     <h2>Share 10 free trials</h2>
     <p class="sub" id="inviteSub">Loading your codes...</p>
     <div id="inviteBar" style="height:8px;background:var(--edge);margin:10px 0"><div id="inviteFill" style="height:8px;width:0;background:var(--gold)"></div></div>
@@ -209,11 +209,12 @@
   <div class="card" data-tab="account"><a id="adminLink" href="/admin" hidden style="display:block;text-align:center;margin-bottom:10px;padding:12px 18px;background:var(--gold);color:var(--void);font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:15px;text-decoration:none">Open admin</a><button class="ghost" id="logout" type="button">Log out</button></div>
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Member sections" hidden>
-  <button type="button" data-go="home">Home</button><button type="button" data-go="schedule">Schedule</button><button type="button" data-go="captain" id="captainTab" hidden>Captain</button><button type="button" data-go="invite">Invite</button><button type="button" data-go="account">Account</button>
+  <button type="button" data-go="home">Home</button><button type="button" data-go="games"><span class="tlabel">Games<span class="tbadge" id="badgeGames" hidden></span></span></button><button type="button" data-go="schedule"><span class="tlabel">Schedule<span class="tbadge" id="badgeSchedule" hidden></span></span></button><button type="button" data-go="captain" id="captainTab" hidden>Captain</button><button type="button" data-go="account">Account</button>
 </nav>
 </main>
 <script src="/assets/map-places.js"></script>
 <script src="/assets/avatar.js"></script>
+<script src="/assets/games.js"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -315,24 +316,6 @@
     box.appendChild(t); setTimeout(() => t.remove(), 4500);
   }
 
-  async function reserve(ev, want) {
-    const r = await api('/api/events?action=rsvp', { e: ev.id, going: want });
-    if (r.ok) {
-      ev.me = r.body.me; ev.my_role = r.body.myRole; ev.going = r.body.going; ev.attendees = r.body.attendees; ev.people = r.body.people; ev.subs = r.body.subs; ev.waitlist = r.body.waitlist;
-      toast(!ev.me ? 'Spot released.' : ev.my_role === 'sub' ? "You're a sub. If someone drops, you move up." : ev.my_role === 'wait' ? "You're on the waitlist. We'll move you up if a spot opens." : "You're in. See you there.");
-    } else {
-      toast(r.body.message || 'Could not save your RSVP.');
-      if (r.status === 409) { const f = await api('/api/events?action=members'); if (f.ok) state.events = f.body.events || state.events; }
-    }
-    refreshEvents();
-  }
-
-  function actionButton(ev) {
-    const left = spotsLeft(ev);
-    if (ev.me) { const b = el('button', { type: 'button', class: 'ghost', text: ev.my_role === 'wait' ? 'Leave waitlist' : ev.my_role === 'sub' ? 'Cancel sub spot' : 'Cancel reservation' }); b.onclick = () => { b.disabled = true; reserve(ev, false); }; return b; }
-    const b = el('button', { type: 'button', text: left === 0 ? (subsLeft(ev) ? 'Join as sub' : 'Join waitlist') : 'Reserve' }); b.onclick = () => { b.disabled = true; reserve(ev, true); }; return b;
-  }
-
   function faces(ev, max) {
     const people = ev.people || [];
     const row = el('span', { class: 'facestack', 'aria-hidden': 'true' });
@@ -353,46 +336,14 @@
       el('span', { class: 'capt' }, ev.captainPerson ? [personAvatar(ev.captainPerson, 24), el('span', { text: ev.captain })] : []),
       el('span', { class: 'cap' }, [faces(ev, 4), el('span', { text: ev.going + ' going · ' + spotsText(ev) })]),
     ]));
-    card.onclick = () => { openId = ev.id; try { history.pushState({ ev: ev.id }, '', '#ev-' + ev.id); } catch (e) {} refreshEvents(); window.scrollTo({ top: 0 }); const t = document.querySelector('.dtitle'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } };
+    card.onclick = () => MacGames.open(ev.id);
     return card;
-  }
-
-  function detailView(ev) {
-    const back = el('button', { type: 'button', class: 'back', 'aria-label': 'Back to schedule', text: '← Schedule' });
-    back.onclick = () => { if (history.state && history.state.ev) { history.back(); return; } openId = null; try { history.replaceState(null, '', '#schedule'); } catch (e) {} refreshEvents(); const h = document.querySelector('.dayhead'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } };
-    const row = (label, kid) => el('div', { class: 'drow' }, [el('div', { class: 'dlabel', text: label }), kid]);
-    const attendees = el('div', { class: 'attendees' });
-    if (!(ev.people || []).length) attendees.appendChild(el('p', { class: 'sub', text: 'No one yet. Be the first.' }));
-    (ev.people || []).forEach(pp => attendees.appendChild(el('div', { class: 'att' }, [personAvatar(pp, 40), el('span', { text: pp.name + (pp.captain ? ' (Captain)' : '') })])));
-    const extra = (title, list, ranked) => {
-      if (!(list || []).length) return el('span');
-      const g = el('div', { class: 'attendees' });
-      list.forEach((pp, n) => g.appendChild(el('div', { class: 'att' }, [personAvatar(pp, 40), el('span', { text: (ranked ? (n + 1) + '. ' : '') + pp.name })])));
-      return el('div', { class: 'drow' }, [el('div', { class: 'dlabel', text: title }), g]);
-    };
-    const bar = el('div', { class: 'stickybar' }, [actionButton(ev)]);
-    return el('div', { class: 'detail' }, [
-      back,
-      el('div', { class: 'sport', text: ev.sport }),
-      el('h3', { class: 'dtitle', text: fmt(ev.starts_at) }),
-      ev.needs_captain ? el('p', { class: 'needcap', text: 'This game needs a Captain. The host stepped down. It stays on the calendar, and your spot is kept. A Captain can pick it up by hosting a game of their own.' }) : el('span'),
-      row('Captain', el('div', { class: 'capt big' }, ev.captainPerson ? [personAvatar(ev.captainPerson, 40), el('span', { text: ev.captain })] : [el('span', { text: ev.captain || '' })])),
-      row('Where', el('div', {}, [el('div', { text: ev.location_name }), el('a', { href: `https://www.google.com/maps/search/?api=1&query=${ev.lat},${ev.lng}`, target: '_blank', rel: 'noopener', text: 'Open map' })])),
-      ev.notes ? row('Details', el('div', { class: 'notes', text: ev.notes })) : el('span'),
-      row('Spots', el('div', { text: ev.going + ' going · ' + spotsText(ev) + (ev.capacity ? ' (limit ' + ev.capacity + ')' : '') })),
-      ev.sub_spots ? row('Subs', el('div', { text: 'Alternates who step in if someone does not show. ' + (ev.subs || []).length + ' of ' + ev.sub_spots + ' sub spots taken.' })) : el('span'),
-      el('div', { class: 'drow' }, [el('div', { class: 'dlabel', text: 'Attendees' }), attendees]),
-      extra('Subs', ev.subs, false),
-      extra('Waitlist', ev.waitlist, true),
-      bar,
-    ]);
   }
 
   function renderSchedule() {
     const box = $('events'); box.textContent = '';
     const evs = state.events || [];
     if (!evs.length) { box.appendChild(el('p', { class: 'sub', text: "No pickups scheduled yet. You'll get an email when one is posted." })); return; }
-    if (openId) { const ev = evs.find(x => x.id === openId); if (ev) { box.appendChild(detailView(ev)); return; } openId = null; }
     const byDay = {}; evs.forEach(e => (byDay[dayKey(e.starts_at)] = byDay[dayKey(e.starts_at)] || []).push(e));
     const days = Object.keys(byDay).sort(), today = dayKey(new Date());
     if (!sel || !weekStart) { sel = days[0]; weekStart = weekStartOf(sel); }
@@ -509,7 +460,7 @@
   let state = null, hashHandled = false;
   function refreshEvents() {
     const box = $('events'); box.textContent = '';
-    renderSchedule(); renderPast();
+    renderSchedule();
     const mine = $('mine'); mine.textContent = '';
     const list = state.mine || [];
     const nowMs = Date.now();
@@ -521,8 +472,8 @@
       mine.appendChild(el('h3', { class: 'subhead', text: 'Past games (last 30 days)' }));
       past.forEach(m => mine.appendChild(mineCard(m)));
     }
+    // /portal#ev-<id> links (Captain emails) open the game page; a request in "Your games" is flashed if it is not a live game yet.
     const h = location.hash.match(/^#ev-(\d+)$/);
-    if (h && !openId && !hashHandled) { hashHandled = true; const ev = state.events.find(x => String(x.id) === h[1]); if (ev) { openId = ev.id; sel = dayKey(ev.starts_at); weekStart = weekStartOf(sel); renderSchedule(); } }
     if (h && !state.events.find(x => String(x.id) === h[1])) { const t = document.getElementById('ev-' + h[1]); if (t) { t.classList.add('flash'); t.scrollIntoView({ block: 'center' }); } }
   }
 
@@ -603,41 +554,6 @@
     say('createMsg', 'Copied. Pick the new date and time, and choose a weekly repeat if you want one, then schedule it.', true);
     $('eventForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  // Past games for everyone: rate what you joined and ask to do it again. Hosts see how it landed.
-  function renderPast() {
-    const box = $('pastGames'); box.textContent = '';
-    const list = state.past || [];
-    if (!list.length) {
-      const hint = el('div', { class: 'event' }, [el('div', { class: 'where', text: 'No past games yet. When a game you joined starts, it moves here and you can rate it.' })]);
-      const demo = el('div', { class: 'row', 'aria-hidden': 'true', style: 'opacity:.45' });
-      for (let n = 1; n <= 5; n++) demo.appendChild(el('span', { style: 'font-size:22px;padding:6px 10px', text: '\u2606' }));
-      hint.appendChild(demo); box.appendChild(hint); return;
-    }
-    list.forEach(p => {
-      const card = el('div', { class: 'event' }, [el('div', { class: 'sport', text: p.sport }), el('div', { class: 'when', text: fmt(p.starts_at) }), el('div', { class: 'where', text: p.location_name })]);
-      if (p.hosted) {
-        card.appendChild(el('div', { class: 'count', text: resultsLine(p.attended, p.going, p.avgStars, p.ratingCount, p.againCount) }));
-        card.appendChild(el('div', { class: 'row' }, [el('button', { type: 'button', class: 'ghost', text: 'Run it again', onclick: () => { duplicate(p); showTab('captain'); } })]));
-      } else {
-        const note = el('div', { class: 'count', text: p.myStars ? 'You rated this ' + p.myStars + ' of 5.' : 'How was it?' });
-        const stars = el('div', { class: 'row', role: 'group', 'aria-label': 'Rate this game' });
-        const paint = () => [...stars.children].forEach((b, i) => { b.textContent = i < (p.myStars || 0) ? '\u2605' : '\u2606'; b.setAttribute('aria-pressed', String(i + 1 === p.myStars)); });
-        for (let n = 1; n <= 5; n++) stars.appendChild(el('button', { type: 'button', class: 'ghost', 'aria-label': n + (n === 1 ? ' star' : ' stars'), style: 'font-size:22px;padding:6px 10px', onclick: async () => {
-          const r = await api('/api/events?action=rate', { id: p.id, stars: n });
-          if (r.ok) { p.myStars = n; note.textContent = 'You rated this ' + n + ' of 5.'; paint(); } else note.textContent = r.body.message || 'Could not save your rating.';
-        } }));
-        paint();
-        const again = el('button', { type: 'button', class: 'ghost', onclick: async () => {
-          const want = !p.myAgain; const r = await api('/api/events?action=rate', { id: p.id, again: want });
-          if (r.ok) { p.myAgain = want; again.textContent = want ? 'You asked to do this again' : 'Do this again'; again.setAttribute('aria-pressed', String(want)); }
-        } });
-        again.textContent = p.myAgain ? 'You asked to do this again' : 'Do this again'; again.setAttribute('aria-pressed', String(Boolean(p.myAgain)));
-        card.append(note, stars, el('div', { class: 'row' }, [again]));
-      }
-      box.appendChild(card);
-    });
-  }
-
   function resubmit(m) {
     $('sport').value = m.sport; $('locName').value = m.location_name; $('notes').value = m.notes || ''; $('spots').value = m.capacity || '';
     if (map) setPin(L.latLng(m.lat, m.lng), null, 16);
@@ -885,31 +801,30 @@
     d.uses.forEach((u, i) => list.appendChild(el('div', { style: 'padding:8px 0;border-top:1px solid var(--edge)', class: 'sub', text: 'Friend ' + (i + 1) + ' joined ' + new Date(u).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: TZ }) })));
   }
   function showTab(t, keepScroll, noHash) {
+    if (t === 'invite') t = 'account'; // Invite now lives in Account
     curTab = t;
-    if (t !== 'schedule') openId = null;
     document.querySelectorAll('#portal [data-tab]').forEach(n => n.classList.toggle('tabhide', n.dataset.tab !== t));
     document.querySelectorAll('#tabbar button').forEach(b => { const on = b.dataset.go === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (!noHash) { try { history.replaceState(null, '', '#' + t); } catch (e) {} }
-    const names = { home: 'Home', schedule: 'Schedule', captain: 'Captain', invite: 'Invite', account: 'Account' };
+    if (t !== 'games' && window.MacGames) MacGames.leave();
+    const names = { home: 'Home', games: 'Games', schedule: 'Schedule', captain: 'Captain', account: 'Account' };
     document.title = names[t] + ' | Mansfield Athletic Club';
     if (!keepScroll) { window.scrollTo(0, 0); const h = document.querySelector('#portal [data-tab="' + t + '"]:not(.tabhide) :is(h1,h2)'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
     if (t === 'home') loadHome();
-    if (t === 'invite') loadInvite();
+    if (t === 'account') loadInvite();
     if (t === 'captain' && map) setTimeout(() => map.invalidateSize(), 50);
   }
   document.querySelectorAll('#tabbar button').forEach(b => { b.onclick = () => {
-    // Tapping Schedule while a game is open returns to the list.
-    if (b.dataset.go === 'schedule' && openId) { openId = null; try { history.replaceState(null, '', '#schedule'); } catch (e) {} refreshEvents(); window.scrollTo(0, 0); return; }
     showTab(b.dataset.go);
+    if (b.dataset.go === 'games') MacGames.showTabGames(); // tapping Games always returns to the list
   }; });
   // Phone back (arrow or left swipe) steps back one screen: game -> schedule list -> previous tab.
   window.addEventListener('popstate', () => {
     if ($('portal').hidden) return;
-    const hh = location.hash, m = /^#ev-(\d+)$/.exec(hh);
-    const ev = m && (state.events || []).find(x => String(x.id) === m[1]);
-    if (ev) { openId = ev.id; sel = dayKey(ev.starts_at); weekStart = weekStartOf(sel); showTab('schedule', true, true); refreshEvents(); window.scrollTo(0, 0); return; }
-    const t = hh === '#schedule' ? 'schedule' : hh === '#account' ? 'account' : hh === '#invite' ? 'invite' : hh === '#captain' && state.captain ? 'captain' : 'home';
-    openId = null; showTab(t, true, true); refreshEvents(); window.scrollTo(0, 0);
+    const hh = location.hash;
+    if (MacGames.route()) return;
+    const t = hh === '#schedule' ? 'schedule' : hh === '#account' || hh === '#invite' ? 'account' : hh === '#captain' && state.captain ? 'captain' : 'home';
+    showTab(t, true, true); refreshEvents(); window.scrollTo(0, 0);
   });
   // Signed in: the club name returns to Home inside the account, never out to the public site and its quiz.
   document.querySelector('header .brand').addEventListener('click', e => { if (!$('portal').hidden) { e.preventDefault(); showTab('home'); } });
@@ -939,11 +854,11 @@
       const b = el('button', { type: 'button', class: 'sched' }, [
         el('div', { class: 'toprow' }, [el('span', { class: 'time', text: fmt(n.starts_at) }), el('span', { class: 'st going', text: 'Going' })]),
         el('div', { class: 'ttl', text: n.sport }), el('div', { class: 'sub2', text: n.location_name })]);
-      b.onclick = () => { openId = n.id; sel = dayKey(n.starts_at); weekStart = weekStartOf(sel); showTab('schedule'); try { history.pushState({ ev: n.id }, '', '#ev-' + n.id); } catch (e) {} refreshEvents(); };
+      b.onclick = () => MacGames.open(n.id);
       nx.appendChild(b);
     } else {
       nx.appendChild(el('p', { class: 'sub', text: 'Nothing reserved yet.' }));
-      nx.appendChild(el('button', { type: 'button', text: 'Find a pickup', onclick: () => showTab('schedule') }));
+      nx.appendChild(el('button', { type: 'button', text: 'Find a game', onclick: () => { showTab('games'); MacGames.showTabGames(); } }));
     }
     const g = $('homeGoal'); g.textContent = '';
     g.appendChild(el('h2', { text: 'Move 2x per month on average' }));
@@ -971,13 +886,25 @@
     if (state.admin === true) $('approvalNote').textContent = 'Your games post right away.';
     $('adminLink').hidden = state.admin !== true;
     $('captainTab').hidden = !state.captain; $('tabbar').classList.toggle('four', Boolean(state.captain));
+    window.MacPortal = { curTab: () => curTab, showTab, duplicate, refreshSchedule: () => { refreshEvents(); } };
+    MacGames.start({ state });
     refreshEvents();
     loadBillingCard();
     loadPhotoCard();
     if (state.captain) initCaptain();
     $('tabbar').hidden = false;
-    const hh = location.hash;
-    showTab(/^#ev-\d+$/.test(hh) || hh === '#schedule' ? 'schedule' : hh === '#account' ? 'account' : hh === '#invite' ? 'invite' : hh === '#captain' && state.captain ? 'captain' : 'home', true);
+    // /games is the same portal (vercel.json rewrite); with no hash it opens the Games tab.
+    const hh = location.hash || (location.pathname === '/games' ? '#games' : '');
+    if (/^#(g|ev)-\d+(-chat)?$/.test(hh)) {
+      // Deep link (email or old RSVP link): land on the game with the Games list behind it, so Back works.
+      showTab('games', true, true); MacGames.renderList();
+      const m = /^#(?:g|ev)-(\d+)(-chat)?$/.exec(hh);
+      try { history.replaceState(null, '', '#games'); } catch (e) {}
+      MacGames.open(Number(m[1]), { chat: Boolean(m[2]) });
+      return;
+    }
+    showTab(hh === '#games' ? 'games' : hh === '#schedule' ? 'schedule' : hh === '#account' || hh === '#invite' ? 'account' : hh === '#captain' && state.captain ? 'captain' : 'home', true);
+    if (hh === '#games') MacGames.renderList();
   }
 
   // + and - steppers for roster and sub spots. Blank is allowed: no limit for roster spots, none for subs.

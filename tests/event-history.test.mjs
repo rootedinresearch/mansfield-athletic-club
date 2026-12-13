@@ -12,12 +12,14 @@ test('weekly repeat keeps 2:30 PM Chicago across the daylight-saving change', ()
   assert.equal(weeklyStart(sun, 1).getTime() - sun.getTime(), 7 * 86400000 - 3600000);
 });
 
-test('only the host sees how a past game was rated', () => {
-  const row = { id: 1, sport: 'ultimate frisbee', starts_at: 'x', location_name: 'p', going: 4, attended: 3, my_stars: 5, my_again: true, avg_stars: 4.5, rating_count: 2, again_count: 2 };
+test('members see the average rating on a past game; only the host sees the do-it-again count', () => {
+  const row = { id: 1, sport: 'ultimate frisbee', starts_at: 'x', location_name: 'p', going: 4, attended: 3, my_stars: 5, my_again: true, avg_stars: 4.5, rating_count: 2, again_count: 2, joined: true };
   const member = presentPast({ ...row, hosted: false });
   assert.equal(member.myStars, 5);
-  assert.equal('avgStars' in member, false);
+  assert.equal(member.avgStars, 4.5);
+  assert.equal(member.joined, true);
   assert.equal('againCount' in member, false);
+  assert.equal(presentPast({ ...row, joined: false, hosted: false }).joined, false);
   const host = presentPast({ ...row, hosted: true });
   assert.equal(host.avgStars, 4.5);
   assert.equal(host.againCount, 2);
@@ -32,9 +34,11 @@ test('rating is refused unless the member RSVPd to a finished game', async () =>
   assert.equal(await rateEvent(yes, 7, 1, 9, { stars: 4, again: true }), true);
 });
 
-test('portal wires past games, rating, duplicate and weekly repeat', () => {
+test('portal wires past games (Games tab, Past filter), rating, duplicate and weekly repeat', () => {
   const h = readFileSync(new URL('../portal.html', import.meta.url), 'utf8');
-  for (const needle of ['id="pastGames"', 'function renderPast', 'action=rate', 'function duplicate', 'id="repeat"', 'repeatWeeks']) assert.ok(h.includes(needle), needle);
+  const g = readFileSync(new URL('../assets/games.js', import.meta.url), 'utf8');
+  for (const needle of ['function duplicate', 'id="repeat"', 'repeatWeeks', 'id="gamesRoot"']) assert.ok(h.includes(needle), needle);
+  for (const needle of ['function pastRow', "A + 'rate'", 'Do this again', 'Run it again', ' played', ' rating']) assert.ok(g.includes(needle), needle);
 });
 
 test('admin Today view is wired and owner-only', async () => {
