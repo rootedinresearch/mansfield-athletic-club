@@ -234,6 +234,11 @@ async function setup() {
     utm_source TEXT,
     environment TEXT)`;
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS campus_signups_unique ON campus_signups (email, campus_key)`;
+  for (const col of ["ref_hash TEXT", "status TEXT NOT NULL DEFAULT 'lead'", "plan TEXT", "terms_version TEXT", "terms_accepted_at TIMESTAMPTZ",
+    "stripe_customer_id TEXT", "stripe_subscription_id TEXT", "trial_ends_at TIMESTAMPTZ", "cancel_at_period_end BOOLEAN NOT NULL DEFAULT false", "step INTEGER NOT NULL DEFAULT 1"]) {
+    await sql.query(`ALTER TABLE campus_signups ADD COLUMN IF NOT EXISTS ${col}`);
+  }
+  await sql`CREATE INDEX IF NOT EXISTS campus_signups_sub ON campus_signups (stripe_subscription_id)`;
   console.log('Neon roster_signups table ready.');
   await setupStripeSandbox();
 

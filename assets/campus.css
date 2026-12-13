@@ -100,3 +100,25 @@ footer p{margin:0 0 8px;max-width:680px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 @media (max-width:520px){.hero{padding:44px 0 40px}section{padding:44px 0}.cta .btn,form .btn{width:100%;text-align:center}.cta .btn{flex:1 1 100%}}
 @media (max-width:720px){.hero .court{width:100%;opacity:.14}.brand{font-size:12.5px;letter-spacing:.08em;white-space:nowrap}}
+
+/* paid signup wizard */
+.dots{display:flex;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.dots li{flex:1;height:6px;background:var(--edge)}.dots li.on{background:var(--brand)}.dots li.done{background:var(--accent)}
+.stepno{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--ash);margin:0 0 6px}
+[data-step] h3{font-size:24px;letter-spacing:.03em;margin:0 0 6px}[data-step] h3:focus{outline:none}
+[data-step] .sub{color:var(--ash);font-size:15px;margin:0 0 4px}
+[hidden]{display:none!important}
+.row2{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.row2 .btn{flex:1 1 160px;text-align:center}
+.plans{display:grid;gap:10px;margin:16px 0 0}
+.plan{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--edge);background:var(--void);padding:14px;cursor:pointer}
+.plan:has(input:checked){border-color:var(--brand)}
+.plan input{accent-color:var(--brand);width:20px;height:20px;margin-top:3px;flex:none}
+.plan b{display:block;font-size:17px}.plan span{color:var(--ash);font-size:14px}
+.plan .save{display:inline-block;margin-left:8px;background:var(--brand);color:var(--brand-ink);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px}
+.trial{background:var(--void);border:1px solid var(--edge);border-left:4px solid var(--brand);padding:14px;margin:16px 0 0;font-size:15px}
+.trial b{color:var(--bone)}
+.acks{margin-top:6px}
+.finish{max-width:640px;background:var(--card);border:1px solid var(--edge);border-top:4px solid var(--brand);padding:28px}
+.finish h3{font-size:28px;margin:0 0 8px}.finish p{color:var(--ash);margin:0}
+.legal{max-width:760px}.legal h2{font-size:22px;margin:34px 0 10px}.legal p,.legal li{color:var(--ash);font-size:15px}.legal li{margin-bottom:6px}.legal strong{color:var(--bone)}
+.legal .caps{color:var(--bone);font-size:14px}

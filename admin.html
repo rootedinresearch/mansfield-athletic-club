@@ -236,6 +236,7 @@ body.adm{display:block}
 
   /* ---------- data ---------- */
   var members = [], leads = [], waitAll = [], campusAll = [], csum = null, wsum = null, leadFrom = '', people = [];
+  var CSTAT = { lead: 'signup started', checkout_started: 'at checkout', trialing: 'trialing', active: 'paying', past_due: 'past due', canceled: 'canceled' };
   var CROLE = { student: 'Student', grad: 'Grad student', alum: 'Alum', staff: 'Faculty or staff', other: 'Nearby' };
   var CSPORT = { basketball: 'Basketball', 'sand-volleyball': 'Sand volleyball', 'ultimate-frisbee': 'Ultimate frisbee', softball: 'Softball', 'flag-football': 'Flag football', soccer: 'Soccer', pickleball: 'Pickleball', spikeball: 'Spikeball', 'wiffle-ball': 'Wiffle ball', 'disc-golf': 'Disc golf', running: 'Running', 'hill-sprints': 'Hill sprints', cycling: 'Mountain biking / cycling', rucks: 'Weighted vest rucks', 'strava-challenges': 'Strava segment challenges' };
   function campusLabel(r) { return r.campus === 'other' ? 'Campus request: ' + (r.campusName || 'unnamed') : r.campus === 'arlington' ? 'Arlington campus' : r.campus; }
@@ -262,7 +263,7 @@ body.adm{display:block}
     return f === 'all' || (f === 'lead' && p.kind === 'lead') || (f === 'member' && p.kind === 'member') || (f === 'waitlist' && p.kind === 'waitlist') || (f === 'campus' && p.kind === 'campus') ||
       (f === 'captain' && p.kind === 'member' && p.raw.captain) || (f === 'admin' && p.kind === 'member' && p.raw.admin);
   }
-  function stageLabel(p) { if (p.kind === 'campus') return 'Campus'; return p.kind === 'member' ? (p.raw.captain ? 'Captain' : 'Member') : p.kind === 'lead' ? 'Lead' : 'Waitlist'; }
+  function stageLabel(p) { if (p.kind === 'campus') return p.raw.campus === 'other' ? 'Campus request' : 'Campus · ' + (CSTAT[p.raw.status] || p.raw.status || 'lead'); return p.kind === 'member' ? (p.raw.captain ? 'Captain' : 'Member') : p.kind === 'lead' ? 'Lead' : 'Waitlist'; }
   function stageClass(p) { return p.kind === 'member' ? (p.raw.captain ? 'captain' : 'member') : p.kind; }
   function signal(p) {
     var r = p.raw;
@@ -418,7 +419,7 @@ body.adm{display:block}
       fact(f, 'Signed up', fmtWhen(r.created)); fact(f, 'Source', r.source || 'direct'); fact(f, 'Plan', r.plan); fact(f, 'Checkout', r.checkout ? 'Reached' : 'Not reached');
       fact(f, 'Qualified', r.qualified ? 'Yes' : 'No'); fact(f, 'SMS', r.sms ? 'Opted in' + (r.smsAt ? ' ' + fmtWhen(r.smsAt) : '') : 'Not opted in (email only)'); fact(f, 'Quiz', fitLine(r)); fact(f, 'Emails', sentLine(r));
     } else if (p.kind === 'campus') {
-      fact(f, 'Joined', fmtWhen(r.created)); fact(f, 'Campus', campusLabel(r)); fact(f, 'Connection', CROLE[r.role] || r.role); fact(f, 'Sports', String(r.sports || '').split(',').filter(Boolean).map(function (x) { return CSPORT[x] || x; }).join(', ')); fact(f, 'Source', r.source || 'direct'); fact(f, 'Note', r.note);
+      fact(f, 'Joined', fmtWhen(r.created)); fact(f, 'Campus', campusLabel(r)); fact(f, 'Connection', CROLE[r.role] || r.role); fact(f, 'Sports', String(r.sports || '').split(',').filter(Boolean).map(function (x) { return CSPORT[x] || x; }).join(', ')); fact(f, 'Source', r.source || 'direct'); fact(f, 'Status', CSTAT[r.status] || r.status); fact(f, 'Plan', r.plan === 'annual' ? '$19.99 per year' : r.plan === 'monthly' ? '$4.99 per month' : ''); fact(f, 'Trial ends', r.trialEnds ? fmtWhen(r.trialEnds) : ''); fact(f, 'Note', r.note);
     } else {
       fact(f, 'Joined', fmtWhen(r.created)); fact(f, 'Zip', r.zip); fact(f, 'Wants', WLABEL[r.interest] || r.interest); fact(f, 'Source', r.source || 'direct'); fact(f, 'Note', r.note);
     }

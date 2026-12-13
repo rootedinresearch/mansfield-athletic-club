@@ -20,4 +20,5 @@
 
 ## Campus Pickup Series
 - [Campus Pickup Series](https://mansfield-athletic-club.vercel.app/campus): independent pickup game communities built around college campuses
-- [Arlington campus pickup](https://mansfield-athletic-club.vercel.app/campus/arlington): free founding roster for students, alumni, faculty and staff near the Arlington, TX campus (18 and older)
+- [Arlington campus pickup](https://mansfield-athletic-club.vercel.app/campus/arlington): pickup games for students, alumni, faculty and staff near the Arlington, TX campus; 14-day free trial, then $4.99 a month or $19.99 a year (18 and older)
+- [Campus Pickup Series terms](https://mansfield-athletic-club.vercel.app/campus/terms): free trial and billing, location access responsibility, assumption of risk and release
