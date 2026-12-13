@@ -214,7 +214,7 @@ body.adm{display:block}
   /* ---------- data ---------- */
   var members = [], leads = [], waitAll = [], wsum = null, leadFrom = '', people = [];
   var WLABEL = { coed: 'Coed club', womens: "Women's club", 'mens-other-area': "Men's club, other zip" };
-  var REASON = { man: 'not a man', age: 'age outside 30-49', local: 'not local', athlete: 'no athletic background', mile: 'mile no', commit: 'cannot commit 2x/week', afford: 'cannot afford' };
+  var REASON = { man: 'not a man', age: 'age not in the 30s or 40s', local: 'not local', athlete: 'no athletic background', mile: 'mile no', commit: 'cannot commit 2x/week', afford: 'cannot afford' };
   function fitLine(m) { return m.meets === true ? 'Meets the full profile' : m.meets === false ? 'Outside profile (' + (m.reasons || '').split(',').filter(Boolean).map(function (r) { return REASON[r] || r; }).join(', ') + ')' : ''; }
   function fitSummary(rows) {
     var known = rows.filter(function (m) { return m.meets === true || m.meets === false; }), out = known.filter(function (m) { return m.meets === false; }), tally = {};
