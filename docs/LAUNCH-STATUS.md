@@ -287,3 +287,10 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - App icon: default is concept A (MAC monogram). Concepts A/B/C live in assets/icons (concept-*.svg); swap by re-rendering icon-192/512, icon-maskable-512 and apple-touch-icon from the chosen SVG.
 - Mile proof: members upload in portal > Account (`proof-upload`); table `mile_proofs` is created on first use; owner gets an email and an admin banner ("N mile proofs waiting") with approve (awards badge) / reject. Admin can enlarge any member photo; admin list now shows photos (it was blank before). Portal home photo refreshes after saving.
 - Preview with no analytics: /join?checkout=success&preview=1 (&captain=1).
+
+## Game group chat and Games tab (PR: game group chat)
+- Built and tested locally (231 unit tests, real Postgres, 390px browser run). See docs/pickup-events.md "Games tab and group chat".
+- Migration runs on the next Vercel build (`scripts/setup-services.mjs`, idempotent).
+- Needs the existing external pinger on `/api/cron-digest?job=reminders` for 15-minute chat digests.
+- Nav bar is now dark (gold badges need contrast). Invite card moved to the Account tab.
+- No lint or typecheck scripts exist in this repo. Web push is a TODO.

@@ -90,7 +90,7 @@ body.adm{display:block}
   <a href="#people" data-v="people">People <em id="navCount"></em></a>
   <a href="#emails" data-v="emails">Emails</a>
   <a href="#referrals" data-v="referrals">Referrals</a>
-  <a href="#events" data-v="events">Events</a>
+  <a href="#events" data-v="events">Games</a>
   <a href="#tools" data-v="tools">Tools</a>
 </nav>
 <div class="content">
@@ -177,7 +177,7 @@ body.adm{display:block}
 </section>
 
 <section id="v-events" hidden>
-  <h1>Events</h1><p class="lede">Every game on the schedule, any status. New Captain games also reach you by email to approve or decline.</p>
+  <h1>Games</h1><p class="lede">Every game on the schedule, any status, with its group chat. New Captain games also reach you by email to approve or decline.</p>
   <div class="panel" id="gb" style="margin-top:10px">
     <h2 style="margin:0 0 4px;font-size:18px">Add games</h2>
     <p class="sub" style="margin:0 0 10px">Tap Preload 10 games for a starter schedule, then change the date, time or anything else. Games post live when you publish.</p>
@@ -189,7 +189,7 @@ body.adm{display:block}
     </div>
   </div>
   <div class="count" id="esum"></div>
-  <div class="toolbar" style="margin-top:10px"><select id="estatus" aria-label="Filter by status" style="max-width:220px"><option value="">All statuses</option></select><input id="eq" placeholder="Search sport, place or captain" aria-label="Search events"></div>
+  <div class="toolbar" style="margin-top:10px"><select id="estatus" aria-label="Filter by status" style="max-width:220px"><option value="">All statuses</option></select><input id="eq" placeholder="Search sport, place or captain" aria-label="Search games"></div>
   <div class="count" id="ecount"></div>
   <div class="panel" style="margin-top:8px"><div id="elist"></div></div>
 </section>
@@ -197,11 +197,11 @@ body.adm{display:block}
 <section id="v-tools" hidden>
   <h1>Tools</h1><p class="lede">Occasional utilities.</p>
   <div class="panel">
-    <h2>Demo events</h2>
+    <h2>Demo games</h2>
     <p class="sub">Adds six sample games over the coming week, hosted by the Captain you name. Each is marked [DEMO]. No emails are sent. Remove them when the demo is over.</p>
     <label for="demoEmail" style="margin-top:0">Captain's email</label>
     <input id="demoEmail" type="email" autocomplete="off" placeholder="captain@example.com" style="max-width:360px">
-    <div class="btnrow"><button class="pri" id="demoLoad" type="button">Load demo events</button><button id="demoRemove" type="button">Remove demo events</button></div>
+    <div class="btnrow"><button class="pri" id="demoLoad" type="button">Load demo games</button><button id="demoRemove" type="button">Remove demo games</button></div>
   </div>
 </section>
 
@@ -636,13 +636,47 @@ body.adm{display:block}
   function renderEvents() {
     var q = $('eq').value.trim().toLowerCase(), st = $('estatus').value, list = $('elist'); list.textContent = '';
     var rows = evAll.filter(function (e) { return (!st || e.status === st) && (!q || (e.sport + ' ' + e.location + ' ' + e.creator).toLowerCase().indexOf(q) >= 0); });
-    $('ecount').textContent = rows.length + ' of ' + evAll.length + ' events.';
-    if (!rows.length) list.appendChild(el('p', 'sub', 'No events.'));
+    $('ecount').textContent = rows.length + ' of ' + evAll.length + ' games.';
+    if (!rows.length) list.appendChild(el('p', 'sub', 'No games.'));
     rows.forEach(function (e) {
       var row = el('div', 'arow'), who = el('div', 'who');
       who.appendChild(el('strong', '', e.sport + ' · ' + fmtWhen(e.startsAt) + ' · ' + e.status.toUpperCase()));
       who.appendChild(el('small', '', e.location + ' · by ' + e.creator + ' (' + e.creatorEmail + ') · ' + e.players + (e.capacity ? ' of ' + e.capacity : '') + ' in' + (e.subs ? ', ' + e.subs + ' sub(s)' : '') + (e.notes ? ' · ' + e.notes : '') + (e.ownerComment ? ' · Your note: ' + e.ownerComment : '')));
-      row.appendChild(who); list.appendChild(row);
+      var chatBox = el('div', 'chatadmin'); chatBox.hidden = true; chatBox.style.flexBasis = '100%';
+      var cb = btn('Chat (' + (e.chatMessages || 0) + ')', 'ghost', function () { chatBox.hidden = !chatBox.hidden; if (!chatBox.hidden) loadChat(e, chatBox, cb); });
+      row.appendChild(who); row.appendChild(cb); row.appendChild(chatBox); list.appendChild(row);
+    });
+  }
+  /* ---------- per-game chat: read, delete, pin ---------- */
+  function adminCall(method, action, query, data) {
+    var opts = { method: method, credentials: 'same-origin' };
+    if (data !== undefined) { opts.headers = { 'Content-Type': 'application/json' }; opts.body = JSON.stringify(data); }
+    return fetch('/api/account?action=' + action + (query || ''), opts).then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); });
+  }
+  function loadChat(e, box, opener) {
+    box.textContent = ''; box.appendChild(el('p', 'count', 'Loading…'));
+    adminCall('GET', 'admin-chat-messages', '&id=' + e.id).then(function (r) {
+      box.textContent = '';
+      if (!r.ok) { box.appendChild(el('p', 'count', r.body.message || 'Could not load the chat.')); return; }
+      var live = r.body.messages.filter(function (m) { return !m.deleted && m.kind === 'user'; }).length;
+      opener.textContent = 'Chat (' + live + ')';
+      if (!r.body.messages.length) box.appendChild(el('p', 'count', 'No messages yet.'));
+      r.body.messages.forEach(function (m) {
+        var line = el('div', 'arow'), who = el('div', 'who');
+        who.appendChild(el('strong', '', m.author + ' · ' + fmtWhen(m.createdAt) + (m.kind === 'system' ? ' · SYSTEM' : '') + (m.pinned ? ' · PINNED' : '') + (m.deleted ? ' · DELETED' : '')));
+        var t = el('small', '', m.body); t.style.whiteSpace = 'pre-wrap'; t.style.color = m.deleted ? 'var(--line)' : 'var(--bone)'; if (m.deleted) t.style.textDecoration = 'line-through';
+        who.appendChild(t); line.appendChild(who);
+        if (m.kind === 'user' && !m.deleted) {
+          line.appendChild(btn(m.pinned ? 'Unpin' : 'Pin', 'ghost', function () {
+            adminCall('PATCH', 'admin-chat-pin', '', { id: m.id, pinned: !m.pinned }).then(function (x) { say('', x.ok ? (m.pinned ? 'Unpinned.' : 'Pinned.') : (x.body.message || 'Could not save.'), x.ok); if (x.ok) loadChat(e, box, opener); });
+          }));
+          line.appendChild(btn('Delete', 'ghost', function () {
+            if (!confirm('Delete this message for everyone?')) return;
+            adminCall('DELETE', 'admin-chat-delete', '&id=' + m.id).then(function (x) { say('', x.ok ? 'Deleted.' : (x.body.message || 'Could not delete.'), x.ok); if (x.ok) loadChat(e, box, opener); });
+          }));
+        }
+        box.appendChild(line);
+      });
     });
   }
   /* ---------- today: games, roster, new-member progress ---------- */
@@ -684,11 +718,11 @@ body.adm{display:block}
   $('todayRefresh').onclick = loadToday;
   function loadEvents() {
     return api('admin-events').then(function (r) {
-      if (!r.ok) { say('', r.body.message || 'Could not load events.'); return; }
+      if (!r.ok) { say('', r.body.message || 'Could not load games.'); return; }
       evAll = r.body.events; gbSpots = r.body.spots || []; var c = r.body.counts, keys = Object.keys(c), sel = $('estatus'), cur2 = sel.value;
       sel.textContent = ''; var allo = el('option', '', 'All statuses'); allo.value = ''; sel.appendChild(allo);
       keys.forEach(function (k) { var o = el('option', '', k + ' (' + c[k] + ')'); o.value = k; sel.appendChild(o); }); sel.value = cur2;
-      $('esum').textContent = evAll.length + ' events total. ' + keys.map(function (k) { return k + ': ' + c[k]; }).join(' · ');
+      $('esum').textContent = evAll.length + ' games total. ' + keys.map(function (k) { return k + ': ' + c[k]; }).join(' · ');
       renderEvents();
     });
   }
@@ -789,11 +823,11 @@ body.adm{display:block}
   /* ---------- tools and sign-in ---------- */
   $('demoLoad').onclick = function () {
     $('demoLoad').disabled = true;
-    api('admin-demo-load', { email: $('demoEmail').value }).then(function (r) { $('demoLoad').disabled = false; say('', r.ok ? r.body.added + ' demo events added.' : (r.body.message || 'Could not add.'), r.ok); });
+    api('admin-demo-load', { email: $('demoEmail').value }).then(function (r) { $('demoLoad').disabled = false; say('', r.ok ? r.body.added + ' demo games added.' : (r.body.message || 'Could not add.'), r.ok); });
   };
   $('demoRemove').onclick = function () {
-    if (!confirm('Remove all demo events and their RSVPs?')) return;
-    api('admin-demo-remove', {}).then(function (r) { say('', r.ok ? r.body.removed + ' demo events removed.' : (r.body.message || 'Could not remove.'), r.ok); });
+    if (!confirm('Remove all demo games and their reservations?')) return;
+    api('admin-demo-remove', {}).then(function (r) { say('', r.ok ? r.body.removed + ' demo games removed.' : (r.body.message || 'Could not remove.'), r.ok); });
   };
   $('sendLink').onclick = function () {
     $('sendLink').disabled = true;

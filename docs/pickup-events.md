@@ -38,3 +38,15 @@ Portal access requires `payment_status = 'paid'`. Billing webhooks set past_due/
 - 15 minutes before a game the host gets "Starts in 15 minutes" with the roster. `GET /api/cron-digest?job=reminders` (header `Authorization: Bearer $CRON_SECRET`) sends any due reminders. Vercel Hobby crons are daily only, so an external pinger must call it every 5 minutes. Table `event_host_reminders` makes each event send once. The daily cron also runs it as a backstop.
 - Hosts can tap "Email me this roster" on any of their games (`action=roster-email`).
 - "Start now" in Captain tools posts a game that starts this minute (`startNow: true`). Times up to 5 minutes in the past are accepted, and a time 15 minutes ahead is valid. Owner-created games post without review. Started games stay visible to members for 3 hours.
+
+## Games tab and group chat (PR: game group chat)
+
+- "Events" is now "Games" everywhere members see it. `/events` redirects to `/games`; `/rsvp` is a redirect stub. The portal Games tab lives in `assets/games.js` and `assets/games.css`; hash routes are `#games`, `#g-<id>` and `#g-<id>-chat`.
+- RSVP is one tap, no confirmation: "Reserve", then "Cancel reservation" (5-second Undo toast). A full game shows "Join waitlist". Waitlist, sub and promotion logic is unchanged.
+- Chat: any signed-in paid member can read; only a reserved, waitlisted or sub member, that game's Captain, or an admin can post. Cancelling keeps old messages and removes posting. Read-only 7 days after the game (`CHAT_READONLY_AFTER_DAYS` in `lib/chat-core.mjs`). 1000 characters max, 10 posts a minute per member.
+- Tables (created by `scripts/setup-services.mjs`): `game_messages`, `game_chat_reads`, `game_chat_prefs` (all | mentions | mute). Extra columns beyond the spec: `game_messages.kind` (user | system) and `game_chat_prefs.emailed_at` (digest claim).
+- Routes (all in `/api/events?action=`): `chat-get` (`since`, 204 when none), `chat-post`, `chat-read`, `chat-unread` (`counts=1`), `chat-prefs` (GET/PUT), `chat-delete` (DELETE), `chat-pin` (PATCH). Admin: `admin-chat-messages`, `admin-chat-delete`, `admin-chat-pin` under `/api/account`.
+- Unread: counts other people's posts after `greatest(last read, my reservation time)`, only for games I hold a spot in. `mentions` mode counts @mentions and replies to me. `mute` counts nothing. System lines and deleted posts never count.
+- Email (AgentMail, magic-link login): immediate to reserved members for @mentions, replies and Captain/admin posts; `all` mode also gets a digest at most every 15 minutes per game. Never the author, never muted. Digests run inside the existing `GET /api/cron-digest?job=reminders` call, so the external pinger that hits it every ~5 minutes also sends them. The daily Vercel cron runs them too.
+- TODO (not in this PR): web push notifications. In-app badges and email only for now.
+- Past rows now show the average rating to every member. The "again" count stays host-only.
