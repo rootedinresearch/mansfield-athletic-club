@@ -1,4 +1,4 @@
-# Campus Pickup Series
+# Campus Pickup Games
 
 Siloed community pages, one per college campus. Each has its own page, nav and spirit colors, and feeds the same roster table and the same `/admin` dashboard. They do not link into the Mansfield club.
 

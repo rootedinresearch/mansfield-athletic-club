@@ -1,4 +1,4 @@
-// Campus Pickup Series signup. Any <form data-campus-form data-campus="slug"> posts to /api/account?action=campus-join.
+// Campus Pickup Games signup. Any <form data-campus-form data-campus="slug"> posts to /api/account?action=campus-join.
 (function () {
   var params = new URLSearchParams(location.search);
   var source = (params.get('utm_source') || 'direct').slice(0, 60);

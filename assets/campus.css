@@ -1,4 +1,4 @@
-/* Campus Pickup Series. One stylesheet, one theme block per campus (set data-campus on <html>).
+/* Campus Pickup Games. One stylesheet, one theme block per campus (set data-campus on <html>).
    Colors only: no school names, logos, mascots or marks. */
 :root{--void:#0A0B0E;--card:#14161B;--edge:#262A33;--bone:#F5F6F8;--ash:#B8BEC9;--brand:#E8EAEE;--brand-ink:#0A0B0E;--accent:#9AA3B2;--err:#FF9A8F;--ok:#8FE3A3}
 html[data-campus="arlington"]{--void:#060E1A;--card:#0C1B2E;--edge:#1F3552;--bone:#F4F7FB;--ash:#B7C6D9;--brand:#F58025;--brand-ink:#060E1A;--accent:#0A6BC2;--accent-soft:#0F4C8A}

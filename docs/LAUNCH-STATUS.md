@@ -48,7 +48,7 @@ Detail: [payments-handoff.md](payments-handoff.md) (live catalog IDs, sandbox ev
   - **Privacy policy** at `/privacy`, linked from every footer and set as the Billing Portal `privacy_policy_url`. Counsel review of Terms and Privacy completed (owner confirmed 2026-12-01).
   - Schema added by `vercel-build`: `membership_cancellations` (+ unique open-row index), `roster_signups.cancel_at_period_end`, `roster_signups.current_period_end`, `captain_tokens.new_email`.
 
-- Campus Pickup Series (2026-12-12): siloed `/campus` hub and `/campus/arlington` page, free 18+ roster saved to `campus_signups`, shown in `/admin` People. See [campus-series.md](campus-series.md).
+- Campus Pickup Games (2026-12-12): siloed `/campus` hub and `/campus/arlington` page, free 18+ roster saved to `campus_signups`, shown in `/admin` People. See [campus-series.md](campus-series.md).
 
 ## Task list to first sale (do in order)
 

@@ -18,7 +18,7 @@
 - [Contact](https://mansfield-athletic-club.vercel.app/contact): questions about membership and games
 - [Club waitlist](https://mansfield-athletic-club.vercel.app/waitlist): coed, women's and other zip codes
 
-## Campus Pickup Series
-- [Campus Pickup Series](https://mansfield-athletic-club.vercel.app/campus): independent pickup game communities built around college campuses
+## Campus Pickup Games
+- [Campus Pickup Games](https://mansfield-athletic-club.vercel.app/campus): independent pickup game communities built around college campuses
 - [Arlington campus pickup](https://mansfield-athletic-club.vercel.app/campus/arlington): pickup games for students, alumni, faculty and staff near the Arlington, TX campus; 14-day free trial, then $4.99 a month or $19.99 a year (18 and older)
-- [Campus Pickup Series terms](https://mansfield-athletic-club.vercel.app/campus/terms): free trial and billing, location access responsibility, assumption of risk and release
+- [Campus Pickup Games terms](https://mansfield-athletic-club.vercel.app/campus/terms): free trial and billing, location access responsibility, assumption of risk and release
