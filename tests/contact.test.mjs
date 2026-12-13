@@ -11,7 +11,7 @@ test('inquiry: validates name, email and message; keeps only known quiz-style an
   assert.match(cleanInquiry({ ...good, name: '' }).error, /name/i);
   assert.match(cleanInquiry({ ...good, email: 'nope' }).error, /email/i);
   assert.match(cleanInquiry({ ...good, message: '   ' }).error, /know/i);
-  const odd = cleanInquiry({ ...good, gender: 'x', age: '70s', local: 'maybe' });
+  const odd = cleanInquiry({ ...good, gender: 'x', age: '90s', local: 'maybe' });
   assert.deepEqual({ g: odd.gender, a: odd.age, l: odd.local }, { g: '', a: '', l: '' });
 });
 

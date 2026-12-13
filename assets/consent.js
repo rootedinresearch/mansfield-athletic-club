@@ -11,8 +11,18 @@
   // Global Privacy Control: a visitor's browser signal to opt out of sale or sharing. Honored as Decline, with no banner.
   if (navigator.globalPrivacyControl === true) return;
   var choice = null; try { choice = localStorage.getItem(KEY); } catch (e) {}
-  if (choice === 'granted') { loadAnalytics(); return; }
+  if (choice === 'granted') { loadAnalytics(); loadMetaPixel(); return; }
   if (choice === 'denied') return;
+  // Meta (Facebook) pixel: same choice as analytics. Loads only after Accept.
+  function loadMetaPixel() {
+    if (!window.fbq) {
+      var n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      window._fbq = n; n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+    }
+    var s = document.createElement('script'); s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(s);
+    fbq('init', '1146083675004600'); fbq('track', 'PageView');
+  }
   function ready(fn) { document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn(); }
   ready(function () {
     var bar = document.createElement('div');
@@ -24,7 +34,7 @@
     bar.addEventListener('click', function (e) {
       var c = e.target && e.target.getAttribute && e.target.getAttribute('data-c'); if (!c) return;
       try { localStorage.setItem(KEY, c); } catch (err) {}
-      bar.remove(); if (c === 'granted') loadAnalytics();
+      bar.remove(); if (c === 'granted') { loadAnalytics(); loadMetaPixel(); }
     });
     document.body.appendChild(bar);
   });

@@ -270,17 +270,18 @@ test('terms v7: flat 14-day refund; founding offer is first month free', async (
   assert.match(join, /THE STARTING LINEUP/);
 });
 
-test('age gate: quiz asks the 30-to-49 question and DOB must land in 30..49 inclusive (server and form)', async () => {
+test('age gate: quiz asks for an age band and the club is for men over 30 (server and form)', async () => {
   const { scoreQuiz, QUIZ } = await import('../lib/qualify.mjs');
   const today = new Date('2026-12-01T12:00:00Z');
-  assert.ok(QUIZ.some(q => q.id === 'age' && Object.keys(q.options).join() === '20s,30s,40s,50s,60s' && q.pass.join() === '30s,40s'));
-  assert.deepEqual(scoreQuiz({ ...payload.quiz, age: '60s' }, '1990-05-01', today).reasons, ['age']);
+  assert.ok(QUIZ.some(q => q.id === 'age' && Object.keys(q.options).join() === '20s,30s,40s,50s,60s,70s,80s' && q.pass.join() === '30s,40s,50s,60s,70s,80s'));
+  assert.deepEqual(scoreQuiz({ ...payload.quiz, age: '20s' }, '1990-05-01', today).reasons, ['age']);
+  assert.equal(scoreQuiz({ ...payload.quiz, age: '60s' }, '1990-05-01', today).meetsProfile, true);
   assert.equal(scoreQuiz({ ...payload.quiz }, '1990-05-01', today).qualified, true);
-  // Boundaries on 2026-12-01: born 1996-12-01 is exactly 30; 1996-12-02 is 29; 1976-12-02 is 49; 1976-12-01 is 50.
+  // Boundaries on 2026-12-01: born 1996-12-01 is exactly 30 (passes); 1996-12-02 is 29 (fails); 1926-12-01 is 100 (no upper limit).
   assert.equal(scoreQuiz(payload.quiz, '1996-12-01', today).meetsProfile, true);
   assert.deepEqual(scoreQuiz(payload.quiz, '1996-12-02', today).reasons, ['age']);
-  assert.equal(scoreQuiz(payload.quiz, '1976-12-02', today).qualified, true);
-  assert.deepEqual(scoreQuiz(payload.quiz, '1976-12-01', today).reasons, ['age']);
+  assert.equal(scoreQuiz(payload.quiz, '1976-12-02', today).meetsProfile, true);
+  assert.equal(scoreQuiz(payload.quiz, '1926-12-01', today).meetsProfile, true);
   // A missing age answer no longer blocks, but it is recorded as outside the profile.
   const { age: _omit, ...noAge } = payload.quiz;
   assert.equal(scoreQuiz(noAge, '1990-05-01', today).qualified, true);
@@ -288,7 +289,7 @@ test('age gate: quiz asks the 30-to-49 question and DOB must land in 30..49 incl
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
   assert.match(html, /id="quiz_age"/);
   assert.equal((html.match(/data-dot="\d"/g) || []).length, QUIZ.length);
-  assert.match(html, /dobAge < 30 \|\| dobAge > 49/);
+  assert.match(html, /dobAge < 30\)/);
 });
 
 test('bot protection: honeypot, too-fast submits and rate limit', async () => {
@@ -315,14 +316,14 @@ test('any man qualifies; the rest of the quiz is recorded for reporting', async 
   const r = scoreQuiz({ ...payload.quiz, mile: 'no', local: 'no', athlete: 'no' }, '1960-01-01', today);
   assert.equal(r.qualified, true);
   assert.equal(r.meetsProfile, false);
-  assert.deepEqual(r.reasons.sort(), ['age', 'athlete', 'local', 'mile']);
+  assert.deepEqual(r.reasons.sort(), ['athlete', 'local', 'mile']); // age 66 is over 30, so it is not a reason
   assert.equal(r.age, 66);
   assert.equal(scoreQuiz({ ...payload.quiz, gender: 'female' }, '1990-05-01', today).qualified, false);
   assert.equal(scoreQuiz(payload.quiz, '1990-05-01', today).meetsProfile, true);
   let saved;
   const handler = createSignupHandler(async e => { saved = e; return { id: 9, inserted: true }; }, { checkoutEnabled: () => false });
   await handler(request({ ...payload, requestId: randomUUID(), dob: '1960-01-01', quiz: { ...payload.quiz, mile: 'no' } }));
-  assert.equal(saved.qualified, true); assert.equal(saved.meetsProfile, false); assert.equal(saved.quizReasons, 'mile,age'); assert.equal(saved.quizAnswers.mile, 'no');
+  assert.equal(saved.qualified, true); assert.equal(saved.meetsProfile, false); assert.equal(saved.quizReasons, 'mile'); assert.equal(saved.quizAnswers.mile, 'no');
 });
 
 test('join page has no nested form and no hidden required inputs that block the signup submit', async () => {
@@ -338,14 +339,14 @@ test('join page has no nested form and no hidden required inputs that block the 
   }
 });
 
-test('quiz: Male qualifies, Female goes to the waitlist; age is a 20s to 60s choice; only 30s and 40s fit the profile', async () => {
+test('quiz: Male qualifies, Female goes to the waitlist; under 30 does not fit; 30s and up do', async () => {
   const { scoreQuiz, QUIZ } = await import('../lib/qualify.mjs');
   const base = { gender: 'male', age: '40s', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' };
   assert.equal(scoreQuiz(base, '').qualified, true);
   assert.equal(scoreQuiz({ ...base, gender: 'female' }, '').qualified, false);
-  for (const age of ['20s', '50s', '60s']) assert.deepEqual(scoreQuiz({ ...base, age }, '').reasons, ['age']);
-  for (const age of ['30s', '40s']) assert.equal(scoreQuiz({ ...base, age }, '').meetsProfile, true);
-  assert.equal(scoreQuiz({ ...base, age: '70s', gender: 'yes' }, '').answers.age, ''); // unknown values are dropped
+  assert.deepEqual(scoreQuiz({ ...base, age: '20s' }, '').reasons, ['age']);
+  for (const age of ['30s', '40s', '50s', '60s', '70s', '80s']) assert.equal(scoreQuiz({ ...base, age }, '').meetsProfile, true);
+  assert.equal(scoreQuiz({ ...base, age: '90s', gender: 'yes' }, '').answers.age, ''); // unknown values are dropped
   assert.match(QUIZ.find(q => q.id === 'commit').question, /^Can you participate in a pickup game once a month or more, on average\?$/);
   assert.match(QUIZ.find(q => q.id === 'afford').question, /^Can you afford \$7\.99 per month to be a part of this community\? \(Your first month is free, automatically, if you are one of the first 20 founding members\.\)$/);
   const html = await readFile(new URL('../join.html', import.meta.url), 'utf8');
