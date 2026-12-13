@@ -8,6 +8,8 @@
     var s = document.createElement('script'); s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID; document.head.appendChild(s);
   }
+  // Global Privacy Control: a visitor's browser signal to opt out of sale or sharing. Honored as Decline, with no banner.
+  if (navigator.globalPrivacyControl === true) return;
   var choice = null; try { choice = localStorage.getItem(KEY); } catch (e) {}
   if (choice === 'granted') { loadAnalytics(); return; }
   if (choice === 'denied') return;
