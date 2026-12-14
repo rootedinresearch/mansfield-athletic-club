@@ -186,6 +186,7 @@ async function setup() {
     id SMALLINT PRIMARY KEY CHECK (id = 1),
     enabled BOOLEAN NOT NULL DEFAULT false,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  await sql`ALTER TABLE lead_series_settings ADD COLUMN IF NOT EXISTS starts_at TIMESTAMPTZ`;
   await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS referred_by_code TEXT`;
   // How the member wants the schedule of upcoming pickup games: email, text or both.
   await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS schedule_delivery TEXT NOT NULL DEFAULT 'email'`;
