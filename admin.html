@@ -35,6 +35,7 @@ body.adm{display:block}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
 @media(max-width:900px){.two,.cols{grid-template-columns:1fr}}
 .fun{margin:8px 0}.fun .bar{height:10px;background:var(--edge)}.fun .bar i{display:block;height:10px;background:var(--gold)}.fun small{display:flex;justify-content:space-between;color:var(--ash);font-size:13px;margin-bottom:4px}
+.trend svg{width:100%;height:auto;display:block}.trend .lg{display:flex;gap:16px;font-size:13px;color:var(--ash);margin-bottom:6px}.trend .lg i{display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .toolbar input{flex:1 1 240px;max-width:380px}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
@@ -124,6 +125,7 @@ body.adm{display:block}
 <section id="v-dashboard" hidden>
   <h1>Dashboard</h1><p class="lede">Where the club stands today. Tap any number to open that list.</p>
   <div class="tiles" id="tiles"></div>
+  <div class="panel"><h2>Leads and conversions over time</h2><div id="trend"></div></div>
   <div class="two">
     <div class="panel"><h2>Funnel</h2><div id="funnel"></div></div>
     <div class="panel"><h2>Follow up now</h2><div id="todo"></div></div>
@@ -326,6 +328,7 @@ body.adm{display:block}
       var h = el('small'); h.appendChild(el('span', '', s[0])); h.appendChild(el('span', '', s[1] + ' (' + pct + '%)')); w.appendChild(h);
       var bar = el('div', 'bar'), i = el('i'); i.style.width = pct + '%'; bar.appendChild(i); w.appendChild(bar); fun.appendChild(w);
     });
+    renderTrend();
     var todo = $('todo'); todo.textContent = '';
     var hot = leads.filter(function (l) { return !l.sentCount; }).sort(function (a, b) { return (b.checkout ? 1 : 0) - (a.checkout ? 1 : 0) || new Date(b.created) - new Date(a.created); });
     todo.appendChild(el('p', 'count', hot.length + ' lead' + (hot.length === 1 ? '' : 's') + ' not emailed yet. Reached-checkout leads first.'));
@@ -338,6 +341,39 @@ body.adm{display:block}
     var dm = $('demand'); dm.textContent = '';
     dm.appendChild(el('p', '', fitSummary(members.concat(leads))));
     if (wsum) dm.appendChild(el('p', '', 'Waitlist: ' + wsum.total + ' total' + (wsum.topZips && wsum.topZips.length ? '. Top zips: ' + wsum.topZips.map(function (z) { return z.zip + ' (' + z.n + ')'; }).join(', ') : '') + '.'));
+  }
+  /* weekly leads (everyone who filled in the join form) vs conversions (paid members) */
+  function renderTrend() {
+    var box = $('trend'); box.textContent = ''; box.className = 'trend';
+    var W = 7 * 864e5;
+    function wk(d) { var t = new Date(d); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); return t.getTime(); }
+    var lead = [], conv = [];
+    leads.forEach(function (l) { if (l.created) lead.push(wk(l.created)); });
+    members.forEach(function (m) { if (m.joined) { lead.push(wk(m.joined)); conv.push(wk(m.joined)); } });
+    if (!lead.length) { box.appendChild(el('p', 'count', 'No leads yet.')); return; }
+    var start = Math.min.apply(null, lead), end = wk(Date.now()), n = Math.min(Math.round((end - start) / W) + 1, 52);
+    start = end - (n - 1) * W;
+    var L = [], C = [], i, mx = 1;
+    for (i = 0; i < n; i++) { L.push(0); C.push(0); }
+    lead.forEach(function (t) { var k = Math.round((t - start) / W); if (k >= 0 && k < n) L[k]++; });
+    conv.forEach(function (t) { var k = Math.round((t - start) / W); if (k >= 0 && k < n) C[k]++; });
+    L.concat(C).forEach(function (v) { if (v > mx) mx = v; });
+    var lg = el('div', 'lg');
+    [['Leads', '#6aa6ff'], ['Conversions (paid)', '#D9A441']].forEach(function (x) { var s = el('span'); var b = el('i'); b.style.background = x[1]; s.appendChild(b); s.appendChild(document.createTextNode(x[0] + ' per week')); lg.appendChild(s); });
+    box.appendChild(lg);
+    var NS = 'http://www.w3.org/2000/svg', w = 640, h = 220, pl = 30, pr = 10, pt = 10, pb = 26;
+    function mk(t, a, tx) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (tx != null) e.textContent = tx; return e; }
+    var svg = mk('svg', { viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': 'Weekly leads and conversions' });
+    var top = mx <= 4 ? mx : Math.ceil(mx / 4) * 4, X = function (j) { return pl + (n === 1 ? (w - pl - pr) / 2 : j * (w - pl - pr) / (n - 1)); }, Y = function (v) { return pt + (h - pt - pb) * (1 - v / top); };
+    for (i = 0; i <= 4; i++) { var v = Math.round(top * i / 4), y = Y(top * i / 4); svg.appendChild(mk('line', { x1: pl, x2: w - pr, y1: y, y2: y, stroke: '#333', 'stroke-width': 1 })); svg.appendChild(mk('text', { x: pl - 6, y: y + 4, 'text-anchor': 'end', fill: '#999', 'font-size': 11 }, String(v))); }
+    var every = Math.max(1, Math.ceil(n / 8));
+    for (i = 0; i < n; i += every) svg.appendChild(mk('text', { x: X(i), y: h - 6, 'text-anchor': i === 0 ? 'start' : 'middle', fill: '#999', 'font-size': 11 }, fmtShort(start + i * W)));
+    [[L, '#6aa6ff', 'leads'], [C, '#D9A441', 'conversions']].forEach(function (s) {
+      svg.appendChild(mk('polyline', { points: s[0].map(function (v, j) { return X(j).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' '), fill: 'none', stroke: s[1], 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
+      s[0].forEach(function (v, j) { var c = mk('circle', { cx: X(j), cy: Y(v), r: 3.5, fill: s[1] }); c.appendChild(mk('title', {}, 'Week of ' + fmtShort(start + j * W) + ': ' + v + ' ' + s[2])); svg.appendChild(c); });
+    });
+    box.appendChild(svg);
+    box.appendChild(el('p', 'count', 'Weeks start Monday. Leads counts everyone who filled in the join form, including those who later paid; conversions are paid members by join date. Tap a point for the number.'));
   }
   function miniRow(key, name, sub) {
     var r = el('div', 'arow'); r.style.cursor = 'pointer'; r.tabIndex = 0;
