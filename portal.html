@@ -307,7 +307,7 @@
     return s ? 'Full · ' + s + (s === 1 ? ' sub spot open' : ' sub spots open') : 'Full · waitlist open';
   };
   const roleLabel = r => r === 'sub' ? 'Sub' : r === 'wait' ? 'Waitlist' : 'Going';
-  let sel = null, weekStart = null, openId = null, monthOpen = window.matchMedia('(min-width:1024px)').matches, monthKey = null, monthSyncSel = null;
+  let sel = null, weekStart = null, openId = null, monthOpen = false, monthKey = null, monthSyncSel = null;
 
   function toast(text) {
     let box = document.getElementById('toastbox');
@@ -885,7 +885,8 @@
     $('captainTools').hidden = !state.captain;
     if (state.admin === true) $('approvalNote').textContent = 'Your games post right away.';
     $('adminLink').hidden = state.admin !== true;
-    $('captainTab').hidden = !state.captain; $('tabbar').classList.toggle('four', Boolean(state.captain));
+    $('captainTab').hidden = true; $('tabbar').classList.remove('four'); // Captain page is reached from the Schedule button, not the nav
+    $('addGame').innerHTML = state.captain ? '<span aria-hidden="true">+</span> Book a game on the Captain page' : '<span aria-hidden="true">+</span> Become a Captain to schedule games';
     window.MacPortal = { curTab: () => curTab, showTab, duplicate, refreshSchedule: () => { refreshEvents(); } };
     MacGames.start({ state });
     refreshEvents();
