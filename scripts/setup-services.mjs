@@ -178,6 +178,14 @@ async function setup() {
     status TEXT NOT NULL,
     error TEXT)`;
   await sql`CREATE INDEX IF NOT EXISTS lead_emails_signup_idx ON lead_emails (roster_signup_id, sent_at DESC)`;
+  // Lead email series: which step an email was, the owner's on/off switch, and a per-lead unsubscribe.
+  await sql`ALTER TABLE lead_emails ADD COLUMN IF NOT EXISTS series_step SMALLINT`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS lead_emails_series_unique ON lead_emails (roster_signup_id, series_step) WHERE series_step IS NOT NULL AND status IN ('sent', 'pending')`;
+  await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS series_unsubscribed_at TIMESTAMPTZ`;
+  await sql`CREATE TABLE IF NOT EXISTS lead_series_settings (
+    id SMALLINT PRIMARY KEY CHECK (id = 1),
+    enabled BOOLEAN NOT NULL DEFAULT false,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
   await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS referred_by_code TEXT`;
   // How the member wants the schedule of upcoming pickup games: email, text or both.
   await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS schedule_delivery TEXT NOT NULL DEFAULT 'email'`;

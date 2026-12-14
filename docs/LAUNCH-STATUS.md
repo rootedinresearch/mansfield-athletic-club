@@ -296,3 +296,11 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Needs the existing external pinger on `/api/cron-digest?job=reminders` for 15-minute chat digests.
 - Nav bar is now dark (gold badges need contrast). Invite card moved to the Account tab.
 - No lint or typecheck scripts exist in this repo. Web push is a TODO.
+
+## Lead email series and Funnel view (PR pending)
+- /admin has a Funnel tab: every lead (not paid, last 40 days) with a horizontal badge bar, one badge per series email: sent (green check and date), next ("in 3 days"), later ("Day 9"), skipped, and a final Joined badge. Plus the on/off switch.
+- The series: 5 emails at 1 hour, day 2, day 5, day 9 and day 14 after the join form (`lib/lead-series.mjs`, wording editable in Emails as "Lead series 1 to 5"). It stops when the lead pays, unsubscribes, or the series ends. Quiz-qualified leads only.
+- **It ships OFF.** Nothing is sent until the owner turns it on in Funnel. Review the five emails first (email 1 reuses the existing follow-up wording, including the 30-day free trial line).
+- Sent by the same pinger job as chat digests (`/api/cron-digest?job=reminders`) and the daily cron, live site only, up to 25 per run, at least ~20 hours between a lead's emails. Steps overdue by more than 72 hours are skipped, so switching it on does not flood older leads.
+- Every email has an unsubscribe link (page with a confirm button; `roster_signups.series_unsubscribed_at`) and the club address line. New: `lead_emails.series_step`, `lead_series_settings`.
+- Open: confirm the postal address line and the wording of emails 2 to 5 before turning it on.
