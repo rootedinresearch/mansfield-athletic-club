@@ -522,7 +522,7 @@ body.adm{display:block}
     var bar = el('div', 'badges'), nextIdx = -1;
     l.steps.forEach(function (s) {
       var b = el('div', 'bdg ' + s.state), ic = el('span', 'ic', s.icon); ic.setAttribute('aria-hidden', 'true');
-      var st = s.state === 'sent' ? '\u2713 ' + fmtShort(s.sentAt) : s.state === 'next' ? (l.status === 'paused' ? 'next: ' : '') + l.next.in : s.state === 'skipped' ? 'skipped' : 'Day ' + s.day;
+      var st = s.state === 'sent' ? '\u2713 ' + fmtShort(s.sentAt) : (s.state === 'next' || s.state === 'later') && s.in ? s.in + (s.dueAt ? ' \u00b7 ' + fmtShort(s.dueAt) : '') : s.state === 'skipped' ? 'skipped' : 'Day ' + s.day;
       b.append(ic, el('b', '', s.badge), el('span', 'bs', st));
       b.setAttribute('aria-label', s.badge + ': ' + st);
       bar.appendChild(b);
@@ -537,7 +537,7 @@ body.adm{display:block}
       if (!r.ok) { say('', r.body.message || 'Could not load the funnel.'); return; }
       fnData = r.body; var s = fnData.summary;
       $('fnSwitch').className = 'fnsw' + (fnData.enabled ? ' on' : '');
-      $('fnState').textContent = fnData.enabled ? 'Series is ON. Emails send automatically.' : 'Series is OFF. Nothing is being sent.';
+      $('fnState').textContent = fnData.enabled ? 'Series is ON. Emails send automatically.' : 'Series is OFF. Nothing is being sent. The days on the badges show when each email would go if you turn it on today: it starts tomorrow morning, and each lead keeps the clock from the day they signed up.';
       $('fnSum').textContent = s.inSeries + ' in the series · ' + s.sentTotal + ' emails sent · ' + s.joined + ' joined after an email · ' + s.unsubscribed + ' unsubscribed';
       $('fnToggle').textContent = fnData.enabled ? 'Turn off' : 'Turn on';
       var box = $('fnList'); box.textContent = '';
@@ -547,7 +547,7 @@ body.adm{display:block}
         var label = { active: 'In the series', paused: 'Waiting (series is off)', joined: 'Joined', unsubscribed: 'Unsubscribed', done: 'Series finished', 'too-old': 'Too old to enroll', 'not-eligible': 'Not eligible' }[l.status] || l.status;
         top.append(el('strong', '', l.name + ' · ' + label), el('small', '', l.email + ' · signed up ' + fmtShort(l.created)));
         card.append(top, badgeBar(l));
-        if (l.next && (l.status === 'active' || l.status === 'paused')) card.appendChild(el('small', 'count', 'Next: "' + l.next.badge + '" email ' + l.next.in + (l.status === 'paused' ? ' (once the series is on)' : '') + '.'));
+        if (l.next && (l.status === 'active' || l.status === 'paused')) card.appendChild(el('small', 'count', 'Next: "' + l.next.badge + '" email ' + l.next.in + (l.status === 'paused' ? ' (if you turn the series on today)' : '') + '.'));
         box.appendChild(card);
       });
     });
@@ -555,7 +555,7 @@ body.adm{display:block}
   $('fnToggle').onclick = function () {
     if (!fnData) return;
     var on = !fnData.enabled;
-    if (!confirm(on ? 'Turn the series ON? Leads from the last 40 days will start getting emails (up to 25 per run). Each email has an unsubscribe link.' : 'Turn the series off? Nothing more will be sent.')) return;
+    if (!confirm(on ? 'Turn the series ON? Nothing is sent today. Starting tomorrow morning, leads from the last 40 days get whichever email their signup day says is next (up to 25 per run); an email 1 you already sent by hand counts as sent. Each email has an unsubscribe link.' : 'Turn the series off? Nothing more will be sent.')) return;
     $('fnToggle').disabled = true;
     api('admin-lead-series-toggle', { enabled: on }).then(function (r) { $('fnToggle').disabled = false; say('', r.ok ? (on ? 'Series is on.' : 'Series is off.') : (r.body.message || 'Could not change it.'), r.ok); loadFunnel(); });
   };

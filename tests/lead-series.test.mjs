@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { SERIES, seriesState, inText, leadUnsubToken, verifyLeadUnsubToken, runLeadSeries, buildSeriesEmail, STALE_AFTER_HOURS } from '../lib/lead-series.mjs';
+import { SERIES, seriesState, inText, leadUnsubToken, verifyLeadUnsubToken, runLeadSeries, buildSeriesEmail, STALE_AFTER_HOURS, startOfTomorrowCT, withLegacyFirst } from '../lib/lead-series.mjs';
 import { TEMPLATES, cleanTemplate } from '../lib/email-templates.mjs';
 
 const now = new Date('2026-12-14T12:00:00Z');
@@ -118,4 +118,31 @@ test('wiring: migration, routes, cron, admin Funnel view', () => {
   assert.match(ev, /'lead-unsubscribe': \['GET', leadUnsubPage\]/); assert.match(ev, /'lead-unsubscribe-set': \['POST', leadUnsubSet\]/); assert.match(ev, /runLeadSeries\(sqlc\(\)\)/);
   const html = read('admin.html');
   assert.ok(html.includes('id="v-funnel"') && html.includes('data-v="funnel"') && html.includes("'funnel'") && html.includes('function badgeBar'));
+});
+
+test('start gate: turning it on today starts tomorrow, and each lead keeps the clock from their signup day', () => {
+  const start = startOfTomorrowCT(now);
+  assert.equal(start.toISOString(), '2026-12-15T06:00:00.000Z'); // midnight Dec 15 in Texas (CST)
+  assert.equal(startOfTomorrowCT(new Date('2026-07-01T20:00:00Z')).toISOString(), '2026-07-02T05:00:00.000Z'); // CDT
+  // signed up 4 days ago, email 1 sent by hand: email 2 (day 2) is overdue so it goes first thing tomorrow; the rest keep their signup days
+  const s = seriesState({ lead: { created: ago(96), paid: false, unsubscribed: false, qualified: true }, sent: [{ n: 1, sentAt: ago(90) }], now, enabled: false, startAt: start });
+  assert.equal(s.steps[1].in, 'tomorrow'); assert.equal(s.next.n, 2);
+  assert.deepEqual(s.steps.slice(2).map(x => x.days), [2, 5, 10]); // email 3 would be due day 5 (tomorrow) but keeps a day after email 2; days 9 and 14 from signup
+  assert.equal(s.steps[2].in, 'in 2 days'); assert.equal(s.steps[4].in, 'in 10 days');
+  assert.equal(s.steps[0].in, ''); // sent steps carry no countdown
+});
+
+test('start gate: nothing is due before the start; an email sent by hand counts as email 1', () => {
+  const start = startOfTomorrowCT(now);
+  const s = seriesState({ lead: { created: ago(0.2), paid: false, unsubscribed: false, qualified: true }, now, enabled: true, startAt: start });
+  assert.equal(s.next.due, false); assert.equal(s.next.days, 1);
+  const w = withLegacyFirst([], ago(30));
+  assert.deepEqual(w.map(x => x.n), [1]); assert.deepEqual(withLegacyFirst([{ n: 1, sentAt: ago(5) }], ago(30)).length, 1);
+});
+
+test('runner: waits until the start time after being switched on', async () => {
+  const mm = mailer();
+  const sql = fake([[/FROM lead_series_settings/, [{ enabled: true, starts_at: '2026-12-15T06:00:00Z' }]], [/FROM roster_signups r/, [lead]], [/INSERT INTO lead_emails/, [{ id: 7 }]]]);
+  assert.equal(await runLeadSeries(sql, env, mm.f, now), 0);
+  assert.equal(await runLeadSeries(sql, env, mm.f, new Date('2026-12-15T13:00:00Z')), 1);
 });
