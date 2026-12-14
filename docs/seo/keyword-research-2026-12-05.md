@@ -75,7 +75,7 @@ Do not build: "pickup basketball mansfield" alone, "mens sports club near me", "
 - URL = primary keyword. H1 contains it. First paragraph is a plain two-sentence answer.
 - Unique content per page; 4+ FAQ questions people actually ask; FAQ visible on the page.
 - Add to `sitemap.xml` (`lastmod`), `llms.txt`, footer links and `tests/seo.test.mjs`.
-- Facts must match the site: men 30-49, former athletes, sub-13:00 mile with proof within 14 days, two workouts a week, $7.99/month or $79.99/year, first month free for the first 20 (monthly only). No invented address, phone or reviews. No specific meetup time. Say "ultimate frisbee".
+- Facts must match the site: men 30-49, former athletes, sub-13:00 mile with proof within 14 days, two workouts a month on average, $7.99/month or $79.99/year, first month free for the first 20 (monthly only). No invented address, phone or reviews. No specific meetup time. Say "ultimate frisbee".
 
 ## 5. Open data gaps
 1. Search volumes (Keyword Planner CSV).

@@ -179,6 +179,8 @@ async function setup() {
     error TEXT)`;
   await sql`CREATE INDEX IF NOT EXISTS lead_emails_signup_idx ON lead_emails (roster_signup_id, sent_at DESC)`;
   await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS referred_by_code TEXT`;
+  // How the member wants the schedule of upcoming pickup games: email, text or both.
+  await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS schedule_delivery TEXT NOT NULL DEFAULT 'email'`;
   await sql`CREATE TABLE IF NOT EXISTS referral_codes (
     id SERIAL PRIMARY KEY,
     member_id INTEGER NOT NULL REFERENCES roster_signups(id) ON DELETE CASCADE,
@@ -218,6 +220,30 @@ async function setup() {
     utm_source TEXT,
     environment TEXT)`;
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS waitlist_signups_unique ON waitlist_signups (email, interest, zip)`;
+  // Game group chat: one board per game. Soft delete keeps an audit trail; reads and prefs are per member per game.
+  await sql`CREATE TABLE IF NOT EXISTS game_messages (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    author_id BIGINT NOT NULL REFERENCES roster_signups(id),
+    body TEXT NOT NULL CHECK (char_length(body) BETWEEN 1 AND 1000),
+    reply_to_id BIGINT REFERENCES game_messages(id) ON DELETE SET NULL,
+    pinned BOOLEAN NOT NULL DEFAULT false,
+    kind TEXT NOT NULL DEFAULT 'user',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at TIMESTAMPTZ)`;
+  await sql`CREATE INDEX IF NOT EXISTS game_messages_event_created ON game_messages (event_id, created_at)`;
+  await sql`CREATE INDEX IF NOT EXISTS game_messages_author_created ON game_messages (author_id, created_at)`;
+  await sql`CREATE TABLE IF NOT EXISTS game_chat_reads (
+    event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    member_id BIGINT NOT NULL REFERENCES roster_signups(id) ON DELETE CASCADE,
+    last_read_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (event_id, member_id))`;
+  await sql`CREATE TABLE IF NOT EXISTS game_chat_prefs (
+    event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    member_id BIGINT NOT NULL REFERENCES roster_signups(id) ON DELETE CASCADE,
+    mode TEXT NOT NULL DEFAULT 'all' CHECK (mode IN ('all', 'mentions', 'mute')),
+    emailed_at TIMESTAMPTZ,
+    UNIQUE (event_id, member_id))`;
   console.log('Neon roster_signups table ready.');
   await setupStripeSandbox();
 

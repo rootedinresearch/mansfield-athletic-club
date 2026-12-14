@@ -26,7 +26,7 @@ export async function setupStripeSandbox(env = process.env, fetchImpl = fetch) {
   const productId = 'mac_club_captain_v1';
   let product = await stripe(`products/${productId}`);
   if (product.status === 404 || product.data?.error?.code === 'resource_missing') {
-    product = await stripe('products', { id: productId, name: 'Club Captain', description: 'Help organize meetups and competitive recreational games.' });
+    product = await stripe('products', { id: productId, name: 'Club Captain', description: 'Help organize pickup games and competitive recreational games.' });
   }
   if (!product.ok || product.data.livemode !== false) throw new Error('Stripe sandbox Captain product setup failed.');
   for (const [key, amount, interval] of [[plans.captainMonthly, 700, 'month'], [plans.captainAnnual, 8400, 'year']]) {

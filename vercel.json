@@ -12,12 +12,30 @@
       "source": "/captain",
       "destination": "/portal",
       "permanent": false
+    },
+    {
+      "source": "/events",
+      "destination": "/games",
+      "permanent": true
+    },
+    {
+      "source": "/events/:path*",
+      "destination": "/games",
+      "permanent": true
     }
   ],
   "rewrites": [
     {
       "source": "/googlee818e94c5fb0885a.html",
       "destination": "/assets/google-verify.txt"
+    },
+    {
+      "source": "/games",
+      "destination": "/portal"
+    },
+    {
+      "source": "/games/:path*",
+      "destination": "/portal"
     }
   ],
   "functions": {

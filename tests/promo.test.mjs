@@ -7,7 +7,7 @@ import { createCheckout, lookupPromotion, OfferError } from '../lib/stripe-check
 import { checkPromo, resolveOffer } from '../lib/promo-api.mjs';
 import { createSignupHandler } from '../lib/signup-handler.mjs';
 
-const env = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x' };
+const env = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', TRIAL_DAYS: '0' };
 const FOUNDING_ENV = { ...env, STRIPE_FOUNDING_COUPON_ID: 'FOUND20' };
 const MEMBERSHIP = 799, CAPTAIN = 700;
 
@@ -192,7 +192,7 @@ test('promo-check reports whether a free code covers Club Captain', async () => 
 
 test('signup: an offer Stripe will not honor returns an error to /join (422), not a checkout link or a soft retry message', async () => {
   const payload = { elapsedMs: 20000, name: 'A B', phone: '', email: 'a@b.co', competitions: '', pageUrl: 'https://x/join', termsAccepted: true, promoCode: 'FREE1', clubCaptain: true, billingPeriod: 'monthly',
-    quiz: { gender: 'male', age: '30s', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
+    quiz: { gender: 'male', zip: '76063', athlete: 'yes', mile: 'yes', trial: 'yes' } };
   const h = createSignupHandler(async () => ({ id: 9, inserted: true }), { checkoutEnabled: () => true, startCheckout: async () => { throw new OfferError('We could not apply code FREE1 to your checkout.'); } });
   const res = await h(new Request('https://x/api/signup', { method: 'POST', headers: { origin: 'https://x' }, body: JSON.stringify({ ...payload, requestId: randomUUID() }) }));
   const body = await res.json();
@@ -236,8 +236,8 @@ test('join page: invite-link and typed codes open the box in green, Remove drops
   assert.match(html, /document\.getElementById\('promoBox'\)\.open = true; document\.getElementById\('promoInput'\)\.value = refCode; applyPromo\(refCode, true\)/);
   assert.match(html, /id="promoClear"/);
   assert.match(html, /refCode: \(typeof refDismissed !== 'undefined' && refDismissed\) \? '' :/);
-  assert.match(html, /applied automatically at checkout while spots last\. No code needed/);
-  assert.match(html, /It replaces the automatic founding offer \(one free month per checkout\)/);
+  assert.match(html, /applied automatically at checkout\. No code needed/);
+  assert.match(html, /It replaces the automatic free trial \(one free offer per checkout\)/);
   assert.match(html, /state === 'cancel' \|\| state === 'offer'/);
 });
 
@@ -251,10 +251,10 @@ test('signup keeps terms evidence (ip, browser, page) and treats a typed MAC cod
   const h = createSignupHandler(async c => { saved = c; return { id: 9, inserted: true }; });
   const payload = { elapsedMs: 20000, name: 'A B', phone: '', email: 'a@b.co', competitions: '', pageUrl: 'https://x/join?q=1', requestId: randomUUID(), termsAccepted: true,
     promoCode: 'mac-k7p2qx', termsMeta: { label: 'I agree to the full Terms and Conditions.', acceptedAt: '2026-12-05T21:00:00Z', tz: 'America/Chicago', tzOffsetMin: 360, screen: '1920x1080', lang: 'en-US' },
-    quiz: { gender: 'male', age: '30s', local: 'yes', athlete: 'yes', mile: 'yes', commit: 'yes', afford: 'yes' } };
+    quiz: { gender: 'male', zip: '76063', athlete: 'yes', mile: 'yes', trial: 'yes' } };
   const res = await h(new Request('https://x/api/signup', { method: 'POST', headers: { 'x-forwarded-for': '203.0.113.9, 10.0.0.1', 'user-agent': 'TestBrowser/1', origin: 'https://x' }, body: JSON.stringify(payload) }));
   assert.equal(res.status, 200);
   assert.equal(saved.termsIp, '203.0.113.9'); assert.equal(saved.refCode, 'MAC-K7P2QX');
-  assert.equal(saved.termsEvidence.userAgent, 'TestBrowser/1'); assert.equal(saved.termsEvidence.tz, 'America/Chicago'); assert.equal(saved.termsEvidence.termsVersion, '2026-12-05-v9');
+  assert.equal(saved.termsEvidence.userAgent, 'TestBrowser/1'); assert.equal(saved.termsEvidence.tz, 'America/Chicago'); assert.equal(saved.termsEvidence.termsVersion, '2026-12-11-v11');
   assert.ok(saved.termsEvidence.serverAcceptedAt);
 });

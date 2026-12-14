@@ -39,7 +39,7 @@ F. 5 bullet observations of anything surprising (for example suggestions that na
 ```
 Read docs/template/SEO-STANDARD.md, docs/seo/keyword-research-2026-12-05.md and the new data below (Search Console queries, autocomplete, People Also Ask, competitor table).
 Build the next landing pages from the page map, highest priority first (start with /pickup-basketball-mansfield-tx, /adult-flag-football-arlington-tx, /ultimate-frisbee-dfw). For each page: unique content (not a city-swapped copy), H1 with the primary keyword, a plain two-sentence answer paragraph, 4+ FAQ questions taken from People Also Ask where they apply to us, visible FAQ plus FAQPage JSON-LD, unique title (40-60 chars) and description (145-160), canonical, Open Graph, footer link from every public page, sitemap entry with lastmod, llms.txt entry, and tests in tests/seo.test.mjs.
-Facts must match the site: men 30-49, former athletes, sub-13:00 mile with proof within 14 days, two workouts a week, $7.99/month or $79.99/year, first month free for the first 20 (monthly only). No invented address, phone, rating or meetup time. Say "ultimate frisbee". Do not change prices, checkout or tracking.
+Facts must match the site: men 30-49, former athletes, sub-13:00 mile with proof within 14 days, two workouts a month on average, $7.99/month or $79.99/year, first month free for the first 20 (monthly only). No invented address, phone, rating or meetup time. Say "ultimate frisbee". Do not change prices, checkout or tracking.
 Run npm test (the 9 DB-dependent failures on main are known), check pages at phone width, open one PR, then update the "Status" column of the page map in the keyword report. After merge, tell me which URLs to Request indexing for in Search Console.
 
 DATA:

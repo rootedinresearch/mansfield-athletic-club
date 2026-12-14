@@ -36,6 +36,7 @@ Detail: [payments-handoff.md](payments-handoff.md) (live catalog IDs, sandbox ev
 - Captain roster and check-in: each approved game (upcoming and the last 30 days) has a "Roster & check-in" panel with checkboxes. Stored in `event_rsvps.checked_in_at`. Needs the schema columns `events.owner_comment`, `events.decided_at`, `event_rsvps.checked_in_at`, which `npm run vercel-build` adds automatically.
 - Live switch is code-complete and gated: live key is used only when `VERCEL_ENV=production` AND `LIVE_PAYMENTS_ENABLED=1` AND `LIVE_STRIPE_SECRET_KEY` is a live key.
 
+- Portal desktop layout (2026-12-10): at 1024px and wider the member portal uses a left sidebar for the tabs, two-column cards, a month calendar beside the schedule list, and a two-column Captain form (details left, location and map right). Phone layout is unchanged. The Schedule tab has an **Add a pickup game** button: Captains go straight to the Captain form; other members get the one-tap Club Captain upgrade panel ($7/mo, charged today, via `/api/account?action=captain-upgrade`). CSS lives at the end of `assets/portal.css`; test in `tests/portal-desktop.test.mjs`.
 - Member self-service (portal cards, API in `lib/account-api.mjs` and `lib/billing.mjs`, route `api/account.mjs`):
   - **Membership & billing:** plan and price, status, next payment date and amount, billing history with Stripe receipt links. All read live from Stripe for the signed-in member's own customer and subscription.
   - **Cancel membership:** stops renewal at the end of the paid period (`cancel_at_period_end`), so access continues until then (matches the Terms). It immediately removes the member from sessions that start after that date, emails a confirmation, and a **Keep my membership** button undoes it. New RSVPs and Captain-hosted games beyond the paid-through date are blocked while cancelling. When Stripe reports the subscription ended (`customer.subscription.deleted`), the member is removed from every remaining future session and any future games they host are cancelled (attendees emailed).
@@ -256,3 +257,40 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Fix: one discount always. With Captain, referral codes use a per-member `MAC-XXXXXX-C` variant (same limits) on a coupon covering membership and Captain; the automatic founding offer uses a combined coupon capped at the same 20 spots; typed Stripe codes are used as-is only if their coupon covers Captain, otherwise /join shows a clear error.
 - A validated offer Stripe will not honor now returns an error to /join (422) instead of a full-price checkout. The retry endpoints (/api/checkout, /api/pay) now carry the saved code, and a resubmission keeps the latest plan, Captain and code choices.
 - /join: Annual shows only the monthly-only warning; Monthly restores code, tag and total. A code in use opens its box in green, with a Remove code link. Founding copy now says it is automatic (first 20, no code) and that a code replaces it.
+
+## Dec 11, 2026 — simpler checkout, early lead capture
+- Quiz result screen now asks for name + email ("Claim my spot"). `POST /api/account?action=quiz-lead` (lib/lead-api.mjs) saves a qualified lead to `roster_signups` immediately and emails the owner. `/api/signup` later completes the same row (same request id); paid rows are never rewritten.
+- Meta `Lead` now fires at that capture. Checkout start fires `InitiateCheckout` (was `Lead`).
+- Checkout page: name/email hidden when already captured (Change link), Monthly only by default (Annual under "Pay yearly instead"), Captain checkbox and FAQ removed (Captain is added from the member account after joining), promo box only shows when a referral code is in the link, "14-day refund" dropped from the trust line, banner says "free 1-month trial".
+- Open: the intro paragraph above the quiz still mentions a game-day text list and weekend afternoon meetups. Games are emailed and no meetup time goes in copy; edit when copy is next touched.
+
+## Dec 11, 2026 (later) — capture before result, schedule delivery, sports picker
+- Name + email are now asked as the LAST quiz step, before the result is shown. The same step asks how the member wants the schedule of upcoming pickup games: Email, Text or Both (Text/Both ask for a mobile number and an SMS consent box). Saved in `roster_signups.schedule_delivery` (new column, added by setup-services) and shown in the new-lead email. The site stores the preference; it does not send texts itself.
+- Non-qualified visitors skip the lead save; their name/email prefill the waitlist form.
+- Nav: MEETUPS is now SCHEDULE and PICKUP LINEUP is now SPORTS on every page.
+- Home page: each of the 15 sports opens a picker (View the schedule / Schedule a game). Both go to `/join?sport=...&intent=view|host`; a banner on /join explains what joining unlocks and links to member login. Scheduling a game requires Club Captain.
+- Still stale: the "Weekend afternoon meetups ... 75 minutes" section on the home page (#meetups) and the intro paragraph on /join (4 options sent to Greg).
+
+## 2026-12-11 — Open to everyone + guided chat
+- Quiz is now 4 steps: zip code, "Did you play sports?" (High school, college, club or military), "Can you run a 13-minute mile?", "Do you want a free trial before your membership begins?". No gender or age gate; any valid 5-digit zip qualifies; other answers are recorded only.
+- Home page: removed "Men 30s & 40s" and the founding-member box. Sports renamed (Flag Football, Soccer, Sand Volleyball, Disc Golf, Mountain Biking / Cycling, etc.).
+- Chat widget: four guided steps (Discover, Value, Offer, Join); prompts return after every answer; visitor can jump steps or type freely.
+- Still open: /pickup-games-mansfield-tx page and server-side free-month logic still mention the first-20 offer.
+
+## 2026-12-11 — 30-day free trial for everyone
+- Default monthly checkout now creates a real Stripe subscription trial (`trial_period_days`). Length: env `TRIAL_DAYS` (unset = 30, `0` = off and fall back to the capped Starting Lineup coupon, 1 to 90 = days). To shrink the trial later: set `TRIAL_DAYS` in Vercel (Production) and redeploy. No code change needed.
+- Promo codes and referral links keep their own free first month and never stack with the trial. Annual plans have no trial.
+- No refunds after the trial; cancel anytime, access ends at the end of the billing period (terms v11).
+
+## 2026-12-11 — Confirmation page, app install, mile proof
+- Confirmation page: one "Check your email for your login link" card; "Download The App" (home-screen web app via manifest.webmanifest, start /portal); optional "How to become a verified Badass" (collapsed).
+- App icon: default is concept A (MAC monogram). Concepts A/B/C live in assets/icons (concept-*.svg); swap by re-rendering icon-192/512, icon-maskable-512 and apple-touch-icon from the chosen SVG.
+- Mile proof: members upload in portal > Account (`proof-upload`); table `mile_proofs` is created on first use; owner gets an email and an admin banner ("N mile proofs waiting") with approve (awards badge) / reject. Admin can enlarge any member photo; admin list now shows photos (it was blank before). Portal home photo refreshes after saving.
+- Preview with no analytics: /join?checkout=success&preview=1 (&captain=1).
+
+## Game group chat and Games tab (PR: game group chat)
+- Built and tested locally (231 unit tests, real Postgres, 390px browser run). See docs/pickup-events.md "Games tab and group chat".
+- Migration runs on the next Vercel build (`scripts/setup-services.mjs`, idempotent).
+- Needs the existing external pinger on `/api/cron-digest?job=reminders` for 15-minute chat digests.
+- Nav bar is now dark (gold badges need contrast). Invite card moved to the Account tab.
+- No lint or typecheck scripts exist in this repo. Web push is a TODO.

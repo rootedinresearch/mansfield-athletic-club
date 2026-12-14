@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { homeStats, WEEK_GOAL, MONTH_GOAL, weekStartOf, addDays } from '../lib/home.mjs';
+import { homeStats, MONTH_GOAL, weekStartOf, addDays } from '../lib/home.mjs';
 
 // 2026-12-02 is a Wednesday, so the week runs Sun 2026-11-29 to Sat 2026-12-05.
-test('goals match the club rule: two a week, eight a month', () => { assert.equal(WEEK_GOAL, 2); assert.equal(MONTH_GOAL, 8); });
+test('goal matches the club rule: two a month on average', () => { assert.equal(MONTH_GOAL, 2); });
 
 test('weeks run Sunday to Saturday', () => {
   assert.equal(weekStartOf('2026-12-02'), '2026-11-29');
@@ -22,11 +22,11 @@ test('ignores future days and junk values', () => {
   assert.equal(s.allTime, 1);
 });
 
-test('streak counts consecutive weeks that hit two, and does not reset mid-week', () => {
-  const days = ['2026-11-22', '2026-11-23', '2026-11-15', '2026-11-16', '2026-11-08', '2026-11-09'];
-  assert.equal(homeStats(days, '2026-12-02').streak, 3, 'current week empty so far: previous 3 weeks still count');
-  assert.equal(homeStats([...days, '2026-11-29', '2026-12-01'], '2026-12-02').streak, 4, 'current week met: it counts too');
-  assert.equal(homeStats(['2026-11-22'], '2026-12-02').streak, 0, 'a week with one move breaks the streak');
+test('streak counts consecutive months that hit two, and does not reset mid-month', () => {
+  const days = ['2026-11-22', '2026-11-23', '2026-10-15', '2026-10-16', '2026-09-08', '2026-09-09'];
+  assert.equal(homeStats(days, '2026-12-02').streak, 3, 'this month empty so far: previous 3 months still count');
+  assert.equal(homeStats([...days, '2026-12-01', '2026-12-02'], '2026-12-02').streak, 4, 'this month met: it counts too');
+  assert.equal(homeStats(['2026-11-22'], '2026-12-02').streak, 0, 'a month with one move breaks the streak');
 });
 
 test('home and workout log require a session', async () => {

@@ -4,7 +4,7 @@
   function stored() { try { var v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : null; } catch (e) { return null; } }
   function remember(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* private mode: choice lasts this visit only */ } }
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
-  var system = function () { return mq && mq.matches ? 'light' : 'dark'; };
+  var system = function () { if (window.MAC_DEFAULT_THEME) return window.MAC_DEFAULT_THEME; return mq && mq.matches ? 'light' : 'dark'; };
   root.setAttribute('data-theme', stored() || system());
   if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (!stored()) { root.setAttribute('data-theme', system()); sync(); } });
 
