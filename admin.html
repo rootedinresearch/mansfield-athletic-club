@@ -172,6 +172,7 @@ body.adm{display:block}
 <section id="v-referrals" hidden>
   <h1>Referrals</h1><p class="lede">Every paying member gets one code that 10 friends can use. At 10 paid uses the member gets a $23.97 credit (3 months) on their Stripe account.</p>
   <div class="count" id="rsum" style="margin-bottom:12px"></div>
+  <div class="panel"><h2>Email members their referrals</h2><p class="lede">Sends each paying member their own link, code and how many friends have joined. Once per member, ten at a time. Members also get one automatically each time a friend joins.</p><button type="button" id="refEmailAll">Email members who have not had it</button></div>
   <div class="panel"><h2>Members</h2><div id="rmembers"></div></div>
   <div class="panel"><h2>Recent redemptions</h2><div id="rrecent"></div></div>
 </section>
@@ -591,6 +592,11 @@ body.adm{display:block}
   $('tplPick').onchange = function () { tplShow(); };
   $('tplOptions').onchange = function () { var t = tplCur(), o = (t.options || [])[Number($('tplOptions').value)]; if (!o) return; $('tplSubject').value = o.subject; $('tplText').value = o.text; tplPreview(); say('', 'Wording loaded. Save it to make it the default.', true); };
   $('tplMember').onchange = tplPreview;
+  $('refEmailAll').onclick = function () {
+    if (!confirm('Email every member who has not had their referral email yet (up to 10 now)?')) return;
+    var b = $('refEmailAll'); b.disabled = true;
+    api('admin-referral-email-all', {}).then(function (r) { b.disabled = false; say('', r.ok ? r.body.sent + ' sent' + (r.body.more ? '. More members are waiting: tap again.' : '. Everyone has had it.') : (r.body.message || 'Could not send.'), r.ok); });
+  };
   $('tplMakeCodes').onclick = function () {
     $('tplMakeCodes').disabled = true;
     api('admin-referral-codes', {}).then(function (r) { $('tplMakeCodes').disabled = false; say('', r.ok ? r.body.made + ' code(s) created' + (r.body.more ? '. More members are waiting: tap again.' : '.') : (r.body.message || 'Could not create codes.'), r.ok); if (r.ok) loadTemplates($('tplPick').value); });

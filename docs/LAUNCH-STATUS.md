@@ -211,6 +211,8 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Member view: portal Invite tab (code, progress bar, Copy link, Share on Facebook, ready-to-post message, "I just joined" share). Owner view: /admin Referrals tab (members, code, uses, credits, recent redemptions with friend name and email).
 - Facebook: apps cannot post to groups or pages for a member, so the buttons open Facebook's share dialog with the member's link and copy the post text to paste. Open Graph tags added to `/` and `/join`.
 - Limits: a friend who types the code into Stripe's own promo box instead of using the link gets the discount but is not counted.
+- Personal referral email (`lib/referral-email.mjs`): each member gets their own link, code, friends joined so far and what is left. Owner sends it from /admin Referrals ("Email members who have not had it", once per member, 10 per tap; creates missing codes first). Members also get it automatically when a friend's payment completes ("3 of 10") and at 10 (reward). Column `referral_codes.status_emailed_at` marks who has had the first one.
+- Stripe check (2026-12-14, read-only, live Mansfield Athletic Club account): 7 members have codes, each with a base code on `mac_starting_lineup_live_v1` (7 of 20 used, valid) and a `-F` fallback on `mac_referral_first_month_live_v1` (valid, uncapped). All 14 promotion codes active, max 10 uses, first-time customers only, 0 redeemed. Not tested: an actual checkout with a code.
 - Before going live: sandbox test of a full 10-friend run.
 
 ## Admin: Events and Emails tabs (PR #78)
