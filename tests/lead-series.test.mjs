@@ -117,7 +117,7 @@ test('wiring: migration, routes, cron, admin Funnel view', () => {
   const ev = read('lib/events-api.mjs');
   assert.match(ev, /'lead-unsubscribe': \['GET', leadUnsubPage\]/); assert.match(ev, /'lead-unsubscribe-set': \['POST', leadUnsubSet\]/); assert.match(ev, /runLeadSeries\(sqlc\(\)\)/);
   const html = read('admin.html');
-  assert.ok(html.includes('id="v-funnel"') && html.includes('data-v="funnel"') && html.includes("'funnel'") && html.includes('function badgeBar'));
+  assert.ok(html.includes('id="v-funnel"') && html.includes('data-v="funnel"') && html.includes("'funnel'") && html.includes('function badgeCells'));
 });
 
 test('start gate: turning it on today starts tomorrow, and each lead keeps the clock from their signup day', () => {

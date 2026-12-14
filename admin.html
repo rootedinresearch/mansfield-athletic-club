@@ -73,17 +73,18 @@ body.adm{display:block}
 .signcard{max-width:420px;margin:60px auto;padding:0 16px}
 @media(max-width:820px){.shell{display:block}.side{width:auto;height:auto;position:sticky;top:62px;z-index:25;background:var(--void);display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--edge);padding:4px 8px}.side a{white-space:nowrap;border-left:0;border-bottom:3px solid transparent;padding:10px 12px}.side a.on{border-bottom-color:var(--gold)}.content{padding:16px 14px 60px}.tiles{grid-template-columns:repeat(2,1fr)}.adm header .who2 .nav:first-child{display:none}}
 /* lead funnel badge bar */
-.fnl{border:1px solid var(--edge);background:var(--card);padding:14px 14px 12px;margin-bottom:12px}
-.fnl .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:10px}
-.fnl .top strong{font-size:15px}.fnl .top small{color:var(--ash);font-size:12px}
-.badges{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.bdg{flex:0 0 78px;scroll-snap-align:start;text-align:center}
-.bdg .ic{width:56px;height:56px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:#14301f;border:2px solid #2f9e5b}
-.bdg.next .ic{background:#2a2108;border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,164,65,.25)}
-.bdg.later .ic,.bdg.skipped .ic{background:transparent;border:2px dashed #6a6a75;filter:grayscale(1);opacity:.6}
+.fnscroll{overflow-x:auto;border:1px solid var(--edge);background:var(--card);margin-bottom:12px}
+.fnh,.fnl{display:grid;grid-template-columns:minmax(190px,1.5fr) repeat(6,minmax(88px,1fr));gap:4px;align-items:center;min-width:820px;padding:0 10px}
+.fnh{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--edge);padding-top:6px;padding-bottom:6px;font-size:11px;color:var(--ash);text-align:left}
+.fnh span{display:flex;gap:4px;align-items:center;white-space:nowrap}
+.fnl{height:36px;border-bottom:1px solid var(--edge)}.fnl:last-child{border-bottom:0}
+.fnl .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.fnl .nm strong{font-size:13px}.fnl .nm small{color:var(--ash);font-size:11px;margin-left:6px}
+.bdg{display:flex;align-items:center;gap:5px;white-space:nowrap;min-width:0}
+.bdg .ic{flex:0 0 22px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;background:#14301f;border:1.5px solid #2f9e5b}
+.bdg.next .ic{background:#2a2108;border-color:var(--gold)}
+.bdg.later .ic,.bdg.skipped .ic{background:transparent;border:1.5px dashed #6a6a75;filter:grayscale(1);opacity:.6}
 .bdg.joined .ic{background:var(--gold);border-color:var(--gold)}
-.bdg b{display:block;margin-top:6px;font-size:12px;line-height:1.25;color:var(--bone,#F4F4F6)}
-.bdg .bs{display:block;margin-top:3px;font-size:12px;font-weight:700;color:var(--okc,#4cc27f)}
+.bdg .bs{font-size:11px;font-weight:700;color:var(--okc,#4cc27f);overflow:hidden;text-overflow:ellipsis}
 .bdg.next .bs{color:var(--gold)}.bdg.later .bs,.bdg.skipped .bs{color:var(--ash);font-weight:400}
 .fnsw{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--edge);background:var(--card);padding:12px 14px;margin-bottom:14px}
 .fnsw.on{border-color:var(--gold)}
@@ -518,19 +519,16 @@ body.adm{display:block}
 
   /* ---------- lead funnel ---------- */
   var fnData = null;
-  function badgeBar(l) {
-    var bar = el('div', 'badges'), nextIdx = -1;
+  function badgeCells(l, row) {
     l.steps.forEach(function (s) {
       var b = el('div', 'bdg ' + s.state), ic = el('span', 'ic', s.icon); ic.setAttribute('aria-hidden', 'true');
-      var st = s.state === 'sent' ? '\u2713 ' + fmtShort(s.sentAt) : (s.state === 'next' || s.state === 'later') && s.in ? s.in + (s.dueAt ? ' \u00b7 ' + fmtShort(s.dueAt) : '') : s.state === 'skipped' ? 'skipped' : 'Day ' + s.day;
-      b.append(ic, el('b', '', s.badge), el('span', 'bs', st));
-      b.setAttribute('aria-label', s.badge + ': ' + st);
-      bar.appendChild(b);
+      var st = s.state === 'sent' ? '\u2713 ' + fmtShort(s.sentAt) : (s.state === 'next' || s.state === 'later') && s.in ? s.in + (s.dueAt && s.in !== 'sending soon' ? ' \u00b7 ' + fmtShort(s.dueAt) : '') : s.state === 'skipped' ? 'skipped' : 'Day ' + s.day;
+      b.append(ic, el('span', 'bs', st)); b.title = s.badge + ': ' + st; b.setAttribute('aria-label', s.badge + ': ' + st);
+      row.appendChild(b);
     });
     var j = el('div', 'bdg ' + (l.status === 'joined' ? 'joined' : 'later')), jic = el('span', 'ic', '\ud83c\udfc6'); jic.setAttribute('aria-hidden', 'true');
-    j.append(jic, el('b', '', 'Joined'), el('span', 'bs', l.status === 'joined' ? '\u2713' : ''));
-    bar.appendChild(j);
-    return bar;
+    j.append(jic, el('span', 'bs', l.status === 'joined' ? '\u2713 Joined' : '')); j.title = 'Joined';
+    row.appendChild(j);
   }
   function loadFunnel() {
     return api('admin-lead-funnel').then(function (r) {
@@ -542,14 +540,18 @@ body.adm{display:block}
       $('fnToggle').textContent = fnData.enabled ? 'Turn off' : 'Turn on';
       var box = $('fnList'); box.textContent = '';
       if (!fnData.leads.length) { box.appendChild(el('p', 'empty', 'No leads yet.')); return; }
+      var wrap = el('div', 'fnscroll'), head = el('div', 'fnh'); head.appendChild(el('span', '', 'Lead'));
+      fnData.series.concat([{ icon: '\ud83c\udfc6', badge: 'Joined' }]).forEach(function (s) { head.appendChild(el('span', '', s.icon + ' ' + s.badge)); });
+      wrap.appendChild(head);
       fnData.leads.forEach(function (l) {
-        var card = el('div', 'fnl'), top = el('div', 'top');
+        var card = el('div', 'fnl'), nm = el('div', 'nm');
         var label = { active: 'In the series', paused: 'Waiting (series is off)', joined: 'Joined', unsubscribed: 'Unsubscribed', done: 'Series finished', 'too-old': 'Too old to enroll', 'not-eligible': 'Not eligible' }[l.status] || l.status;
-        top.append(el('strong', '', l.name + ' · ' + label), el('small', '', l.email + ' · signed up ' + fmtShort(l.created)));
-        card.append(top, badgeBar(l));
-        if (l.next && (l.status === 'active' || l.status === 'paused')) card.appendChild(el('small', 'count', 'Next: "' + l.next.badge + '" email ' + l.next.in + (l.status === 'paused' ? ' (if you turn the series on today)' : '') + '.'));
-        box.appendChild(card);
+        nm.append(el('strong', '', l.name), el('small', '', label + ' · signed up ' + fmtShort(l.created)));
+        nm.title = l.name + ' · ' + l.email + ' · ' + label;
+        card.appendChild(nm); badgeCells(l, card);
+        wrap.appendChild(card);
       });
+      box.appendChild(wrap);
     });
   }
   $('fnToggle').onclick = function () {
