@@ -120,6 +120,12 @@ async function setup() {
   await sql`ALTER TABLE event_rsvps ADD COLUMN IF NOT EXISTS checked_in_at TIMESTAMPTZ`;
   await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN NOT NULL DEFAULT false`;
   await sql`ALTER TABLE roster_signups ADD COLUMN IF NOT EXISTS current_period_end TIMESTAMPTZ`;
+  // Charge reminders: when the free trial ends, what the next payment is, and which reminders already went out.
+  await sql`ALTER TABLE roster_signups
+    ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS renewal_amount_cents INTEGER,
+    ADD COLUMN IF NOT EXISTS trial_reminded_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS renewal_reminded_for TIMESTAMPTZ`;
   // Badass Badge, profile photo and public roster.
   await sql`ALTER TABLE roster_signups
     ADD COLUMN IF NOT EXISTS badge_verified_at TIMESTAMPTZ,

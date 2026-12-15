@@ -304,3 +304,10 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Sent by the same pinger job as chat digests (`/api/cron-digest?job=reminders`) and the daily cron, live site only, up to 25 per run, at least ~20 hours between a lead's emails. Steps overdue by more than 72 hours are skipped, so switching it on does not flood older leads.
 - Every email has an unsubscribe link (page with a confirm button; `roster_signups.series_unsubscribed_at`) and the club address line. New: `lead_emails.series_step`, `lead_series_settings`.
 - Open: confirm the postal address line and the wording of emails 2 to 5 before turning it on.
+
+## 2026-12-14 — Trial-ending and renewal reminders
+- `lib/charge-reminders.mjs`, run by the cron (the 5-minute `?job=reminders` ping and the daily run). One email 3 days before a free trial ends (`CHARGE_REMINDER_DAYS`, 1 to 14) with the date and amount of the first payment, and one email 7 days before an annual renewal. Monthly renewals after the first payment get none (Stripe receipt covers them).
+- New `roster_signups` columns: `trial_ends_at`, `renewal_amount_cents`, `trial_reminded_at`, `renewal_reminded_for`. Filled by checkout and by the Stripe webhook; trial members who joined earlier are looked up from Stripe, 20 per run.
+- Each reminder is claimed in the database before sending and released if the send fails.
+- Terms (Refund Policy) and the FAQ now state the 3-day and 7-day notices. `tests/charge-reminders.test.mjs` fails if the text and the code drift apart.
+- **Owner:** in Stripe, add `customer.subscription.trial_will_end` to the webhook endpoint's events (optional, it only refreshes trial dates sooner). If you change `CHARGE_REMINDER_DAYS`, update the "3 days" wording in `terms.html` and `lib/faq.md`.
