@@ -34,5 +34,6 @@ Club-only modules you can **drop or replace**: Captain add-on and pickup events 
 - [GO-LIVE-PLAYBOOK.md](GO-LIVE-PLAYBOOK.md): ordered phases from empty repo to first ad.
 - [AGENT-COSTS.md](AGENT-COSTS.md): which tool does what (Claude, Muse, Gemini, Grok, browser), automation order, and how to save tokens without buying credits.
 - [../WAIVER-CHECKLIST.md](../WAIVER-CHECKLIST.md): clause checklist to hand a lawyer when the new business has physical activity or events.
+- [LEAD-FUNNEL-PROMPT.md](LEAD-FUNNEL-PROMPT.md): prompt to rebuild the Admin Funnel page and lead email series for another product, plus how opt-outs work (email today, SMS design).
 - [MUSE-PROMPT.md](MUSE-PROMPT.md): reusable context prompt for Muse, the ad tool the owner uses. Fill in the business, then paste it first.
 - [LESSONS-LEARNED.md](LESSONS-LEARNED.md): bugs and traps already paid for.
