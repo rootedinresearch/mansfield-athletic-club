@@ -237,6 +237,16 @@ async function setup() {
     utm_source TEXT,
     environment TEXT)`;
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS waitlist_signups_unique ON waitlist_signups (email, interest, zip)`;
+  // Cookie-banner counts: one counter per hour x event x page x device x source group. No per-visitor rows, no IDs.
+  await sql`CREATE TABLE IF NOT EXISTS consent_counts (
+    hour TIMESTAMPTZ NOT NULL,
+    event TEXT NOT NULL,
+    path TEXT NOT NULL,
+    device TEXT NOT NULL,
+    source TEXT NOT NULL,
+    environment TEXT NOT NULL,
+    n INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (hour, event, path, device, source, environment))`;
   // Game group chat: one board per game. Soft delete keeps an audit trail; reads and prefs are per member per game.
   await sql`CREATE TABLE IF NOT EXISTS game_messages (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
