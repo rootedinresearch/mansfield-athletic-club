@@ -128,20 +128,22 @@ test('welcome email only for new qualified signups; failures never block signup'
   await dup(request()); assert.equal(mails, 1);
 });
 
-test('stripe checkout applies founding coupon, falls back when exhausted', async () => {
+test('stripe checkout never auto-applies a founding coupon, even when one is configured and the trial is off', async () => {
   const { createCheckout } = await import('../lib/stripe-checkout.mjs');
   const env = { TRIAL_DAYS: '0', STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', STRIPE_FOUNDING_COUPON_ID: 'FOUNDING20' };
   const calls = [];
-  const fake = exhausted => async (url, opts) => { const p = new URLSearchParams(opts.body); calls.push(p);
-    const coupon = p.get('discounts[0][coupon]');
-    return { ok: !(coupon && exhausted), json: async () => ({ url: coupon ? 'https://checkout/free' : 'https://checkout/full' }) }; };
-  const a = await createCheckout({ signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' }, env, fake(false));
-  assert.equal(a.url, 'https://checkout/free'); assert.equal(a.foundingFreeMonth, true);
+  const fake = () => async (url, opts) => { const p = new URLSearchParams(opts.body); calls.push(p);
+    return { ok: true, json: async () => ({ url: 'https://checkout/full' }) }; };
+  const a = await createCheckout({ signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' }, env, fake());
+  assert.equal(a.url, 'https://checkout/full'); assert.equal(a.foundingFreeMonth, false);
+  assert.equal(calls[0].get('discounts[0][coupon]'), null);
+  assert.equal(calls[0].get('allow_promotion_codes'), 'true');
   assert.match(calls[0].get('success_url'), /session_id=\{CHECKOUT_SESSION_ID\}/);
   assert.match(calls[0].get('cancel_url'), /\/join\?checkout=cancel$/); assert.match(calls[0].get('success_url'), /\/join\?checkout=success/);
   assert.equal(calls[0].get('mode'), 'subscription');
-  const b = await createCheckout({ signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' }, env, fake(true));
+  const b = await createCheckout({ signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' }, { ...env, FOUNDING_MODE: 'auto' }, fake());
   assert.equal(b.url, 'https://checkout/full'); assert.equal(b.foundingFreeMonth, false);
+  assert.equal(calls[1].get('discounts[0][coupon]'), null);
 });
 
 test('quiz comes first; DOB is a MM/DD/YYYY text field converted to ISO', async () => {
@@ -236,7 +238,7 @@ test('homepage has no form; CTAs go to /join; SMS consent optional and stored', 
   await handler(request({ ...payload, requestId: randomUUID(), smsConsent: true })); assert.equal(saved.smsConsent, true);
 });
 
-test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MODE=code', async () => {
+test('promo codes: monthly field shown when trial is off, whatever the retired founding settings say', async () => {
   const { createCheckout } = await import('../lib/stripe-checkout.mjs');
   const signup = { signup: { id: 1, email: 'a@b.co' }, origin: 'https://x' };
   const run = async (env, couponOk = true) => { const calls = [];
@@ -246,9 +248,11 @@ test('promo codes: field shown unless founding coupon auto-applied; FOUNDING_MOD
       return { ok: p.get('discounts[0][coupon]') ? couponOk : true, json: async () => ({ id: 'cs_1', url: 'u' }) }; });
     return { r, calls }; };
   let { r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: 'C' });
-  assert.equal(r.foundingFreeMonth, true); assert.equal(calls.length, 1); assert.equal(calls[0].get('allow_promotion_codes'), null);
-  ({ r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: 'C' }, false));
-  assert.equal(r.foundingFreeMonth, false); assert.equal(calls[1].get('allow_promotion_codes'), 'true'); assert.equal(calls[1].get('discounts[0][coupon]'), null);
+  assert.equal(r.foundingFreeMonth, false); assert.equal(calls.length, 1);
+  assert.equal(calls[0].get('discounts[0][coupon]'), null); assert.equal(calls[0].get('allow_promotion_codes'), 'true');
+  ({ r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: 'C', FOUNDING_MODE: 'auto' }));
+  assert.equal(r.foundingFreeMonth, false); assert.equal(calls.length, 1);
+  assert.equal(calls[0].get('discounts[0][coupon]'), null); assert.equal(calls[0].get('allow_promotion_codes'), 'true');
   ({ r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: '' }));
   assert.equal(calls.length, 1); assert.equal(calls[0].get('allow_promotion_codes'), 'true');
   ({ r, calls } = await run({ STRIPE_FOUNDING_COUPON_ID: 'C', FOUNDING_MODE: 'code' }));
@@ -379,7 +383,11 @@ test('default monthly checkout is a real 30-day Stripe trial (TRIAL_DAYS), never
   const m = await run('monthly');
   assert.equal(m.get('subscription_data[trial_period_days]'), '30'); assert.equal(m.get('discounts[0][coupon]'), null);
   assert.equal((await run('monthly', { TRIAL_DAYS: '14' })).get('subscription_data[trial_period_days]'), '14');
-  assert.equal((await run('monthly', { TRIAL_DAYS: '0' })).get('subscription_data[trial_period_days]'), null);
+  const off = await run('monthly', { TRIAL_DAYS: '0' });
+  assert.equal(off.get('subscription_data[trial_period_days]'), null); assert.equal(off.get('discounts[0][coupon]'), null);
+  const annual = await run('annual');
+  assert.equal(annual.get('subscription_data[trial_period_days]'), null); assert.equal(annual.get('discounts[0][coupon]'), null);
+  assert.equal(annual.get('allow_promotion_codes'), null);
 });
 
 test('join page: ?preview=1 shows the post-payment page without tracking; analytics only via the consent banner', async () => {

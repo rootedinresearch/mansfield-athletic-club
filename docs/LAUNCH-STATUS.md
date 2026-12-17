@@ -311,3 +311,8 @@ When you finish an item: tick it, add the date and one line of evidence (log lin
 - Each reminder is claimed in the database before sending and released if the send fails.
 - Terms (Refund Policy) and the FAQ now state the 3-day and 7-day notices. `tests/charge-reminders.test.mjs` fails if the text and the code drift apart.
 - **Owner:** in Stripe, add `customer.subscription.trial_will_end` to the webhook endpoint's events (optional, it only refreshes trial dates sooner). If you change `CHARGE_REMINDER_DAYS`, update the "3 days" wording in `terms.html` and `lib/faq.md`.
+
+## 2026-12-17 — Founding offer removed in code (branch, not merged)
+- Owner decision: no more automatic "first 20 founding members get the first month free." Every monthly membership gets the standard 30-day free trial (`TRIAL_DAYS`, default 30); annual plans have no trial. `TRIAL_DAYS=0` now means full-price monthly checkout, not a founding-coupon fallback.
+- Code-only scope: the founding auto-apply branch in `lib/stripe-checkout.mjs` is deleted, and sandbox setup no longer creates/validates a founding coupon. Existing Stripe coupons, promotion codes, discounts and subscriptions are untouched, and promo/referral free-month behavior is unchanged (separate owner decision still open). Referral codes still sit on the starting-lineup coupon.
+- Still open: `terms.html` §01 still mentions the Starting Lineup twenty redemptions — owner/legal wording change, not edited here. Branch `claude/remove-founding-offer`; do not merge until the owner says "publish."

@@ -145,19 +145,14 @@ test('a promised discount Stripe will not apply is an error, never a silent full
   }
 });
 
-test('automatic founding offer (no code): with Captain it is one combined coupon sharing the same 20 spots', async () => {
-  let f = stripeFake();
+test('no automatic founding offer (no code): Captain monthly pays full price when the trial is off, no combined coupon is created', async () => {
+  const f = stripeFake();
   const r = await createCheckout({ ...sign, clubCaptain: true }, FOUNDING_ENV, f);
-  assert.equal(r.foundingFreeMonth, true);
+  assert.equal(r.foundingFreeMonth, false);
   const p = f.sessions[0];
-  assert.equal(f.invoice(p).discounts, 1); assert.equal(p.get('allow_promotion_codes'), null);
-  assert.deepEqual({ today: f.invoice(p).today, then: f.invoice(p).then }, { today: 0, then: 1499 });
-  assert.equal(f.coupons.mac_founding_free_month_both_v1.max_redemptions, 20);
-  f = stripeFake({ founding: { max: 20, used: 20 } }); // all 20 used: normal price, nothing promised
-  const full = await createCheckout({ ...sign, clubCaptain: true }, FOUNDING_ENV, f);
-  assert.equal(full.foundingFreeMonth, false); assert.equal(f.invoice(f.sessions[0]).today, 1499); assert.equal(f.invoice(f.sessions[0]).discounts, 0);
-  f = stripeFake({ founding: { max: 20, used: 19 } }); f.coupons.mac_founding_free_month_both_v1 = { id: 'mac_founding_free_month_both_v1', valid: true, percent_off: 100, times_redeemed: 1, applies_to: { products: ['prod_base', 'prod_cap'] } };
-  assert.equal((await createCheckout({ ...sign, clubCaptain: true }, FOUNDING_ENV, f)).foundingFreeMonth, false); // 19 + 1 = 20 spots gone
+  assert.equal(f.invoice(p).discounts, 0); assert.equal(p.get('allow_promotion_codes'), null);
+  assert.deepEqual({ today: f.invoice(p).today, then: f.invoice(p).then }, { today: 1499, then: 1499 });
+  assert.equal(f.coupons.mac_founding_free_month_both_v1, undefined);
 });
 
 test('Annual never carries a code or a discount; the offer error never applies to annual', async () => {

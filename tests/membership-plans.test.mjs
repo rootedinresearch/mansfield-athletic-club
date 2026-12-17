@@ -4,7 +4,7 @@ import { createCheckout, checkoutConfigured } from '../lib/stripe-checkout.mjs';
 import { membershipConfig, SANDBOX_MONTHLY_PRICE, SANDBOX_ANNUAL_PRICE, SANDBOX_PRODUCT } from '../lib/membership-plans.mjs';
 import { setupStripeSandbox } from '../scripts/setup-stripe-sandbox.mjs';
 
-test('monthly uses monthly price with founding discount; annual never discounts or accepts promo codes', async () => {
+test('monthly uses monthly price with no founding discount (even with trial off); annual never discounts or accepts promo codes', async () => {
   const env = { STRIPE_SECRET_KEY: 'sk_test_mock', TRIAL_DAYS: '0' };
   const calls = [];
   const mock = async (url, options) => {
@@ -13,9 +13,10 @@ test('monthly uses monthly price with founding discount; annual never discounts 
   };
   const base = { signup: { id: 1, email: 'test@example.com' }, origin: 'https://example.com' };
   const monthly = await createCheckout({ ...base, billingPeriod: 'monthly' }, env, mock);
-  assert.equal(monthly.foundingFreeMonth, true);
+  assert.equal(monthly.foundingFreeMonth, false);
   assert.equal(calls[0].get('line_items[0][price]'), SANDBOX_MONTHLY_PRICE);
-  assert.ok(calls[0].get('discounts[0][coupon]'));
+  assert.equal(calls[0].get('discounts[0][coupon]'), null);
+  assert.equal(calls[0].get('allow_promotion_codes'), 'true');
   const annual = await createCheckout({ ...base, billingPeriod: 'annual' }, env, mock);
   assert.equal(annual.foundingFreeMonth, false);
   assert.equal(calls[1].get('line_items[0][price]'), SANDBOX_ANNUAL_PRICE);
@@ -28,9 +29,8 @@ test('monthly uses monthly price with founding discount; annual never discounts 
   assert.equal(membershipConfig({ STRIPE_SECRET_KEY: 'sk_live_mock' }).annual, '');
 });
 
-test('sandbox migration carries redemption count and scopes discount to base product', async () => {
+test('sandbox setup provisions prices/Captain only and never creates or deletes a founding coupon', async () => {
   const calls = [];
-  let createdCoupon;
   await setupStripeSandbox({ STRIPE_SECRET_KEY: 'sk_live_mock' }, async () => { throw new Error('live call'); });
   const mock = async (url, options) => {
     const path = new URL(url).pathname;
@@ -45,21 +45,14 @@ test('sandbox migration carries redemption count and scopes discount to base pro
     else if (path.endsWith('/prices')) {
       const monthly = new URL(url).searchParams.get('lookup_keys[]')?.includes('monthly');
       data = { data: [{ active: true, livemode: false, product: 'mac_club_captain_v1', currency: 'usd', unit_amount: monthly ? 700 : 8400, recurring: { interval: monthly ? 'month' : 'year', interval_count: 1 } }] };
-    } else if (path.endsWith('mac_starting_lineup_monthly_v2')) { status = createdCoupon ? 200 : 404; data = createdCoupon || {}; }
-    else if (path.endsWith('mac_monthly_founders_20_v1')) data = options.method === 'DELETE' ? { deleted: true } : { times_redeemed: 3 };
-    else if (path.endsWith('/coupons')) {
-      assert.equal(params.get('max_redemptions'), '17');
-      assert.equal(params.get('applies_to[products][0]'), SANDBOX_PRODUCT);
-      assert.equal(params.get('name'), 'THE STARTING LINEUP');
-      data = createdCoupon = { livemode: false, percent_off: 100, duration: 'once', max_redemptions: 17, name: 'THE STARTING LINEUP', applies_to: { products: [SANDBOX_PRODUCT] }, metadata: { previous_redemptions: '3' } };
-    }
+    } else if (path.includes('/coupons')) throw new Error(`sandbox setup must not touch coupons: ${options.method} ${path}`);
     return { ok: status === 200, status, json: async () => data };
   };
   await setupStripeSandbox({ STRIPE_SECRET_KEY: 'sk_test_mock' }, mock);
-  assert.ok(calls.some(c => c.method === 'DELETE' && c.path.endsWith('mac_monthly_founders_20_v1')));
+  assert.ok(calls.length > 0 && !calls.some(c => c.path.includes('/coupons')));
 });
 
-test('Captain uses a separate recurring price and requires a product-scoped founding coupon', async () => {
+test('Captain uses a separate recurring price and gets no founding discount', async () => {
   for (const period of ['monthly', 'annual']) {
     let posted;
     const mock = async (url, options) => {
@@ -74,9 +67,9 @@ test('Captain uses a separate recurring price and requires a product-scoped foun
     assert.equal(posted.get('line_items[1][price]'), 'price_captain');
     assert.equal(posted.get('metadata[club_captain]'), 'true');
     assert.equal(posted.get('allow_promotion_codes'), null);
-    assert.equal(result.foundingFreeMonth, period === 'monthly');
+    assert.equal(result.foundingFreeMonth, false);
+    assert.equal(posted.get('discounts[0][coupon]'), null);
   }
-  await assert.rejects(createCheckout({ signup: { id: 1 }, origin: 'https://example.com', clubCaptain: true }, { TRIAL_DAYS: '0', STRIPE_SECRET_KEY: 'sk_test_mock' }, async url => ({ ok: true, json: async () => url.includes('prices?') ? { data: [{ id: 'p', active: true, currency: 'usd', unit_amount: 700, recurring: { interval: 'month' } }] } : {} })), /restricted to base/);
 });
 
 import { stripeSecretKey, isLiveMode, LIVE_MONTHLY_PRICE, LIVE_ANNUAL_PRICE, LIVE_FOUNDING_COUPON, LIVE_MEMBERSHIP_PRODUCT } from '../lib/membership-plans.mjs';
@@ -97,7 +90,7 @@ test('live key is never used unless Production AND LIVE_PAYMENTS_ENABLED=1', () 
   assert.equal(isLiveMode({ STRIPE_SECRET_KEY: sandbox }), false);
 });
 
-test('live mode uses live catalog, ignores env overrides, and validates price and coupon scope', async () => {
+test('live mode uses live catalog, ignores env overrides, validates price, and applies no founding coupon', async () => {
   const env = { TRIAL_DAYS: '0', VERCEL_ENV: 'production', LIVE_PAYMENTS_ENABLED: '1', LIVE_STRIPE_SECRET_KEY: 'sk_live_mock', STRIPE_PRICE_ID: 'price_sandbox', STRIPE_FOUNDING_COUPON_ID: 'sandbox_coupon' };
   assert.equal(membershipConfig(env).monthly, LIVE_MONTHLY_PRICE);
   assert.equal(membershipConfig(env).coupon, LIVE_FOUNDING_COUPON);
@@ -114,15 +107,13 @@ test('live mode uses live catalog, ignores env overrides, and validates price an
   };
   const base = { signup: { id: 1, email: 'a@b.com' }, origin: 'https://example.com' };
   const monthly = await createCheckout({ ...base, billingPeriod: 'monthly' }, env, mk());
-  assert.equal(monthly.foundingFreeMonth, true);
+  assert.equal(monthly.foundingFreeMonth, false);
   assert.equal(posts[0].get('line_items[0][price]'), LIVE_MONTHLY_PRICE);
-  assert.equal(posts[0].get('discounts[0][coupon]'), LIVE_FOUNDING_COUPON);
+  assert.equal(posts[0].get('discounts[0][coupon]'), null);
   const annual = await createCheckout({ ...base, billingPeriod: 'annual' }, env, mk());
   assert.equal(annual.foundingFreeMonth, false);
   assert.equal(posts[1].get('line_items[0][price]'), LIVE_ANNUAL_PRICE);
   assert.equal(posts[1].get('discounts[0][coupon]'), null);
-  // coupon not restricted to base product -> refuse
-  await assert.rejects(createCheckout({ ...base, billingPeriod: 'monthly' }, env, mk({ couponProducts: ['other'] })), /restricted to base/);
   // price that is not live-mode -> refuse
   await assert.rejects(createCheckout({ ...base, billingPeriod: 'monthly' }, env, mk({ livemode: false })), /Live membership price invalid/);
 });

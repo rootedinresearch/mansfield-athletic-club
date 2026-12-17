@@ -1,4 +1,4 @@
-import { membershipConfig, SANDBOX_PRODUCT, LEGACY_FOUNDING_COUPON } from '../lib/membership-plans.mjs';
+import { membershipConfig, SANDBOX_PRODUCT } from '../lib/membership-plans.mjs';
 
 export async function setupStripeSandbox(env = process.env, fetchImpl = fetch) {
   // Never provision or change live Stripe resources from a deployment build.
@@ -41,30 +41,5 @@ export async function setupStripeSandbox(env = process.env, fetchImpl = fetch) {
     }
     if (price.livemode !== false || !price.active || price.product !== productId || price.unit_amount !== amount || price.currency !== 'usd' || price.recurring?.interval !== interval || price.recurring?.interval_count !== 1) throw new Error('Stripe sandbox Captain price validation failed.');
   }
-  let coupon = await stripe(`coupons/${encodeURIComponent(plans.coupon)}?expand[]=applies_to`);
-  if (coupon.status === 404 || coupon.data?.error?.code === 'resource_missing') {
-    const old = await stripe(`coupons/${LEGACY_FOUNDING_COUPON}`);
-    if (!old.ok && old.status !== 404 && old.data?.error?.code !== 'resource_missing') throw new Error('Stripe sandbox legacy redemption count unavailable.');
-    const used = old.ok && !old.data.deleted ? Number(old.data.times_redeemed || 0) : 0;
-    const remaining = 20 - used;
-    if (remaining <= 0) throw new Error('Stripe sandbox founding offer exhausted; disable the offer before adding Captain.');
-    coupon = await stripe('coupons', { id: plans.coupon, name: 'THE STARTING LINEUP',
-      percent_off: '100', duration: 'once', max_redemptions: String(remaining),
-      'applies_to[products][0]': SANDBOX_PRODUCT,
-      'metadata[previous_redemptions]': String(used),
-      'metadata[tagline]': 'Twenty guys. The original roster. Where Mansfield Athletic Club began.' });
-  }
-  if (coupon.ok) coupon = await stripe(`coupons/${encodeURIComponent(plans.coupon)}?expand[]=applies_to`);
-  if (!coupon.ok || coupon.data.livemode !== false || coupon.data.percent_off !== 100 || coupon.data.duration !== 'once' ||
-      coupon.data.name !== 'THE STARTING LINEUP' || coupon.data.max_redemptions + Number(coupon.data.metadata?.previous_redemptions || 0) !== 20 ||
-      coupon.data.applies_to?.products?.length !== 1 || coupon.data.applies_to.products[0] !== SANDBOX_PRODUCT) {
-    throw new Error(`Stripe sandbox Starting Lineup coupon validation failed (HTTP ${coupon.status}; name ${coupon.data.name || 'missing'}; cap ${coupon.data.max_redemptions ?? 'missing'}; previous ${coupon.data.metadata?.previous_redemptions ?? 'missing'}; products ${JSON.stringify(coupon.data.applies_to || null)}; detail ${String(coupon.data?.error?.message || '').slice(0, 200)}).`);
-  }
-  // Stop the old unrestricted coupon from discounting Captain through manual codes.
-  const old = await stripe(`coupons/${LEGACY_FOUNDING_COUPON}`);
-  if (old.ok && !old.data.deleted) {
-    const retired = await stripe(`coupons/${LEGACY_FOUNDING_COUPON}`, undefined, 'DELETE');
-    if (!retired.ok) throw new Error('Stripe sandbox old coupon retirement failed.');
-  }
-  console.log('Stripe sandbox: Captain +$7/month or +$84/year; THE STARTING LINEUP discounts base membership only.');
+  console.log('Stripe sandbox: Captain +$7/month or +$84/year.'); // Founding coupon is no longer provisioned; existing sandbox coupons/promotion codes are left untouched.
 }
