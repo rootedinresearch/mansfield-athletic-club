@@ -1466,6 +1466,7 @@
                         elapsedMs: Date.now() - pageLoadedAt,
                         termsAccepted: document.getElementById('termsCheck').checked,
                         smsConsent: Boolean(document.getElementById('smsConsent') && document.getElementById('smsConsent').checked),
+                        trackingOptOut: window.macTrackingOptOut === true,
                         utmSource: utmSource || 'direct',
                         utmCampaign: (typeof utmCampaign === 'string' ? utmCampaign : (urlParams.get('utm_campaign') || '')),
                         refCode: (typeof refDismissed !== 'undefined' && refDismissed) ? '' : (typeof refCode === 'string' ? refCode : ''),

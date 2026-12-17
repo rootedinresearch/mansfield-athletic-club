@@ -1,6 +1,7 @@
-# Cookie-banner accept rate (first-party, aggregate)
+# Cookie-notice choice rate (first-party, aggregate)
 
-GA4 and Meta load only after Accept, so they cannot measure Accept. We count the banner ourselves.
+The notice is opt-out (PR #141): GA4 and Meta load on page load, and visitors who click Opt out are never seen by either tool. So GA4/Meta cannot measure the opt-out rate. We count the notice ourselves.
+Event names are kept stable for the KPI sheet: `consent_accept` = clicked **Got it** (keeps tracking), `consent_reject` = clicked **Opt out**.
 
 ## What is counted
 `assets/consent.js` sends three event names to `POST /api/account?action=consent-event`:
@@ -16,8 +17,8 @@ Source group: `paid_social` (utm_source facebook/fb/instagram/ig/meta), `other` 
 Path is limited to the public pages; anything else is stored as `other`.
 
 ## Formulas (rates are among banner views, not all visitors)
-- accept rate = accepts / banner_shown
-- reject rate = rejects / banner_shown
+- accept rate (Got it) = accepts / banner_shown
+- reject rate (Opt out) = rejects / banner_shown
 - no-choice rate = 1 - accept - reject (floored at 0)
 
 Returning visitors who already chose never see the banner, and visitors sending Global Privacy Control get no banner, so neither is counted. A visitor who ignores the banner on the landing page and clicks on a later page adds an accept with no extra banner_shown, so rates can drift slightly high.

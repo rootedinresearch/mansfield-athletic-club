@@ -1627,6 +1627,7 @@ const utmSource = urlParams.get('utm_source') || '';
 
     <script src="/assets/carousel.js" defer></script>
     <!-- Sticky mobile CTA: keeps the qualifier one tap away on phones -->
+    <style>#stickyCta{bottom:var(--consent-h,0px)!important}</style>
     <div id="stickyCta" class="sticky-cta md:hidden fixed inset-x-0 bottom-0 z-40 bg-void/95 border-t border-gold/40 px-4 py-3 backdrop-blur" hidden>
         <a href="/join" onclick="trackCtaClick('Sticky Mobile Qualify')" class="flex items-center justify-center gap-2 bg-gold hover:bg-goldbright text-void font-display font-bold uppercase tracking-[0.14em] text-sm py-3.5 rounded-sm">
             Start Your Free Trial <span aria-hidden="true">→</span>

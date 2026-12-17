@@ -5,7 +5,7 @@ import { neon } from '@neondatabase/serverless';
 
 // Stripe Dashboard -> Webhooks -> endpoint https://<site>/api/stripe-webhook,
 // events: checkout.session.completed, checkout.session.async_payment_succeeded,
-// customer.subscription.updated, customer.subscription.deleted (renewal failures, cancellations, Captain add-on removal).
+// customer.subscription.updated, customer.subscription.deleted, customer.subscription.trial_will_end (renewal failures, cancellations, Captain add-on removal).
 export default {
   async fetch(request) {
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
@@ -21,7 +21,7 @@ export default {
         if (r?.retry) { console.error('Captain invite will be retried'); return new Response('Retry', { status: 500 }); }
       } catch { console.error('Webhook update failed'); return new Response('Retry', { status: 500 }); }
     }
-    if (['customer.subscription.updated', 'customer.subscription.deleted'].includes(event.type) && process.env.DATABASE_URL) {
+    if (['customer.subscription.updated', 'customer.subscription.deleted', 'customer.subscription.trial_will_end'].includes(event.type) && process.env.DATABASE_URL) {
       try { await syncSubscription(neon(process.env.DATABASE_URL), event.data.object, process.env, event.created); }
       catch { console.error('Subscription sync failed'); return new Response('Retry', { status: 500 }); }
     }
