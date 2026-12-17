@@ -55,7 +55,8 @@ async function setup() {
     ADD COLUMN IF NOT EXISTS captain_active BOOLEAN NOT NULL DEFAULT false,
     ADD COLUMN IF NOT EXISTS captain_granted BOOLEAN NOT NULL DEFAULT false,
     ADD COLUMN IF NOT EXISTS captain_invited_at TIMESTAMPTZ,
-    ADD COLUMN IF NOT EXISTS notify_pref TEXT NOT NULL DEFAULT 'realtime'`;
+    ADD COLUMN IF NOT EXISTS notify_pref TEXT NOT NULL DEFAULT 'realtime',
+    ADD COLUMN IF NOT EXISTS conversion_sent_at TIMESTAMPTZ`;
   await sql`CREATE TABLE IF NOT EXISTS captain_accounts (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     roster_signup_id BIGINT NOT NULL UNIQUE REFERENCES roster_signups(id),
