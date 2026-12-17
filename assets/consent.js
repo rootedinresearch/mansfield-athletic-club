@@ -1,4 +1,7 @@
-/* Cookie consent: Google Analytics loads only after the visitor accepts. Declining keeps analytics off. */
+/* Cookie notice (opt-out model): Google Analytics and the Meta pixel load as soon as the page loads, so visits are counted
+   before the notice is read. Visitors can opt out from the notice, and a browser Global Privacy Control signal is honored
+   as an opt-out with no notice. The choice is saved on this device and also exposed as window.macTrackingOptOut so the
+   signup form can pass it to the server, which then skips server-side ad conversions for that person. */
 (function () {
   var KEY = 'mac-analytics-consent', ID = 'G-4NXZP3DL0R';
   function loadAnalytics() {
@@ -8,12 +11,7 @@
     var s = document.createElement('script'); s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID; document.head.appendChild(s);
   }
-  // Global Privacy Control: a visitor's browser signal to opt out of sale or sharing. Honored as Decline, with no banner.
-  if (navigator.globalPrivacyControl === true) return;
-  var choice = null; try { choice = localStorage.getItem(KEY); } catch (e) {}
-  if (choice === 'granted') { loadAnalytics(); loadMetaPixel(); return; }
-  if (choice === 'denied') return;
-  // Meta (Facebook) pixel: same choice as analytics. Loads only after Accept.
+  // Meta (Facebook) pixel.
   function loadMetaPixel() {
     if (!window.fbq) {
       var n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
@@ -24,17 +22,30 @@
     fbq('init', '1146083675004600'); fbq('track', 'PageView');
   }
   function ready(fn) { document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn(); }
+  function stopTracking() {
+    window.macTrackingOptOut = true;
+    window['ga-disable-' + ID] = true;
+    try { if (typeof window.fbq === 'function') window.fbq('consent', 'revoke'); } catch (e) {}
+  }
+
+  var choice = null; try { choice = localStorage.getItem(KEY); } catch (e) {}
+  // Global Privacy Control and an earlier "Opt out" both keep analytics and the pixel off, with no notice.
+  if (navigator.globalPrivacyControl === true || choice === 'denied') { stopTracking(); return; }
+  window.macTrackingOptOut = false;
+  loadAnalytics(); loadMetaPixel();
+  if (choice === 'seen' || choice === 'granted') return; // already acknowledged (an older Accept counts)
+
   ready(function () {
     var bar = document.createElement('div');
-    bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Cookie choice');
+    bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Cookie notice');
     bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:200;background:#111114;color:#F4F4F6;border-top:1px solid rgba(217,164,65,.5);padding:14px 16px;font:14px/1.5 Inter,Arial,sans-serif;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between';
-    bar.innerHTML = '<span style="max-width:640px">We use cookies to see which pages are useful and, if you accept, to show Mansfield Athletic Club ads on Facebook and Instagram. If you accept, Google Analytics and Meta (Facebook) may receive data from your visit for those purposes. Nothing loads until you choose. <a href="/privacy" style="color:#D9A441">Privacy notice</a></span>' +
-      '<span style="display:flex;gap:8px"><button type="button" data-c="denied" style="background:transparent;color:#F4F4F6;border:1px solid #F4F4F6;padding:10px 14px;cursor:pointer;font:700 12px Oswald,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase">Reject non-essential</button>' +
-      '<button type="button" data-c="granted" style="background:#D9A441;color:#08080A;border:0;padding:10px 14px;cursor:pointer;font:700 12px Oswald,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase">Accept</button></span>';
+    bar.innerHTML = '<span style="max-width:640px">We use cookies to see which pages are useful and to show Mansfield Athletic Club ads on Facebook and Instagram. Google Analytics and Meta (Facebook) receive data from your visit for those purposes. You can opt out at any time. <a href="/privacy" style="color:#D9A441">Privacy notice</a></span>' +
+      '<span style="display:flex;gap:8px"><button type="button" data-c="denied" style="background:transparent;color:#F4F4F6;border:1px solid #F4F4F6;padding:10px 14px;cursor:pointer;font:700 12px Oswald,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase">Opt out</button>' +
+      '<button type="button" data-c="seen" style="background:#D9A441;color:#08080A;border:0;padding:10px 14px;cursor:pointer;font:700 12px Oswald,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase">Got it</button></span>';
     bar.addEventListener('click', function (e) {
       var c = e.target && e.target.getAttribute && e.target.getAttribute('data-c'); if (!c) return;
       try { localStorage.setItem(KEY, c); } catch (err) {}
-      bar.remove(); if (c === 'granted') { loadAnalytics(); loadMetaPixel(); }
+      bar.remove(); if (c === 'denied') stopTracking();
     });
     document.body.appendChild(bar);
   });
