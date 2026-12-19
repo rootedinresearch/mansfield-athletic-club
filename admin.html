@@ -89,6 +89,20 @@ body.adm{display:block}
 .bdg.next .bs{color:var(--gold)}.bdg.later .bs,.bdg.skipped .bs{color:var(--ash);font-weight:400}
 .fnsw{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--edge);background:var(--card);padding:12px 14px;margin-bottom:14px}
 .fnsw.on{border-color:var(--gold)}
+.fnmode{display:inline-flex;border:1px solid var(--edge);margin-bottom:10px}
+.fnmode button{border:0;background:transparent;color:var(--ash);padding:6px 14px;cursor:pointer;font:inherit}
+.fnmode button.on{background:var(--gold);color:#000}
+.fnh.fntl,.fnl.fntl{grid-template-columns:minmax(190px,1.5fr) minmax(560px,4fr);min-width:780px}
+.fnaxis{position:relative;height:30px}
+.fnaxis .tk{position:absolute;top:8px;font-size:11px;color:var(--ash);transform:translateX(-50%);white-space:nowrap}
+.fnaxis .tk:first-child{transform:none}.fnaxis .tk:last-child{transform:translateX(-100%)}
+.fntrack{position:relative;height:36px}
+.fntrack::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--edge)}
+.mk{position:absolute;top:50%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;background:#14301f;border:1.5px solid #2f9e5b;z-index:1}
+.mk.next{background:#2a2108;border-color:var(--gold)}
+.mk.later,.mk.skipped{background:var(--card);border:1.5px dashed #6a6a75;filter:grayscale(1);opacity:.6}
+.mk.joined{background:var(--gold);border-color:var(--gold)}
+.fnnow{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--gold);opacity:.7;z-index:0}
 </style></head><body class="adm">
 <header><a class="brand" href="/"><i></i>MAC Admin</a><div class="who2"><a class="nav" href="/portal">Member portal</a><a class="nav" id="out" href="#" hidden>Log out</a></div></header>
 
@@ -191,6 +205,7 @@ body.adm{display:block}
 <section id="v-funnel" hidden>
   <h1>Lead funnel</h1><p class="lede">Five emails over 14 days go to anyone who filled in the join form and has not paid. It stops when they pay or unsubscribe. Edit the wording in Emails (Lead series 1 to 5).</p>
   <div class="fnsw" id="fnSwitch"><div><strong id="fnState"></strong><br><small id="fnSum"></small></div><button type="button" id="fnToggle"></button></div>
+  <div class="fnmode" id="fnMode"><button type="button" data-m="badges" class="on">Badges</button><button type="button" data-m="timeline">Timeline</button></div>
   <div id="fnList"></div>
 </section>
 
@@ -575,6 +590,7 @@ body.adm{display:block}
       $('fnSum').textContent = s.inSeries + ' in the series · ' + s.sentTotal + ' emails sent · ' + s.joined + ' joined after an email · ' + s.unsubscribed + ' unsubscribed';
       $('fnToggle').textContent = fnData.enabled ? 'Turn off' : 'Turn on';
       var box = $('fnList'); box.textContent = '';
+      if (fnMode === 'timeline') { renderTimeline(box); return; }
       if (!fnData.leads.length) { box.appendChild(el('p', 'empty', 'No leads yet.')); return; }
       var wrap = el('div', 'fnscroll'), head = el('div', 'fnh'); head.appendChild(el('span', '', 'Lead'));
       fnData.series.concat([{ icon: '\ud83c\udfc6', badge: 'Joined' }]).forEach(function (s) { head.appendChild(el('span', '', s.icon + ' ' + s.badge)); });
@@ -590,6 +606,39 @@ body.adm{display:block}
       box.appendChild(wrap);
     });
   }
+  var fnMode = 'badges';
+  var FN_STATUS = { active: 'In the series', paused: 'Waiting (series is off)', joined: 'Joined', unsubscribed: 'Unsubscribed', done: 'Series finished', 'too-old': 'Too old to enroll', 'not-eligible': 'Not eligible' };
+  function renderTimeline(box) {
+    var DAYMS = 86400000, SPAN = 14 * DAYMS, now = Date.now();
+    var pct = function (ms) { return Math.min(100, Math.max(0, ms / SPAN * 100)) + '%'; };
+    var wrap = el('div', 'fnscroll');
+    var head = el('div', 'fnh fntl'), axis = el('div', 'fnaxis');
+    head.appendChild(el('span', '', 'Lead \u00b7 days since signup'));
+    [0, 2, 5, 9, 14].forEach(function (d) { var t = el('span', 'tk', 'Day ' + d); t.style.left = (d / 14 * 100) + '%'; axis.appendChild(t); });
+    head.appendChild(axis); wrap.appendChild(head);
+    fnData.leads.forEach(function (l) {
+      var created = Date.parse(l.created), row = el('div', 'fnl fntl'), nm = el('div', 'nm'), tr = el('div', 'fntrack');
+      nm.append(el('strong', '', l.name), el('small', '', (FN_STATUS[l.status] || l.status) + ' \u00b7 signed up ' + fmtShort(l.created)));
+      nm.title = l.name + ' \u00b7 ' + l.email + ' \u00b7 ' + (FN_STATUS[l.status] || l.status);
+      if (now - created <= SPAN) { var nw = el('span', 'fnnow'); nw.style.left = pct(now - created); nw.title = 'Today'; tr.appendChild(nw); }
+      l.steps.forEach(function (s) {
+        var t = s.state === 'sent' ? Date.parse(s.sentAt) : s.dueAt ? Date.parse(s.dueAt) : created + s.day * DAYMS;
+        var st = s.state === 'sent' ? '\u2713 ' + fmtShort(s.sentAt) : (s.state === 'next' || s.state === 'later') && s.in ? s.in + (s.dueAt && s.in !== 'sending soon' ? ' \u00b7 ' + fmtShort(s.dueAt) : '') : s.state === 'skipped' ? 'skipped' : 'Day ' + s.day;
+        var m = el('span', 'mk ' + s.state, s.icon); m.style.left = pct(t - created); m.setAttribute('aria-hidden', 'true');
+        m.title = s.badge + ': ' + st; tr.appendChild(m);
+      });
+      if (l.status === 'joined') { var j = el('span', 'mk joined', '\ud83c\udfc6'); j.style.left = '100%'; j.title = 'Joined (date not recorded in this view)'; tr.appendChild(j); }
+      row.append(nm, tr); wrap.appendChild(row);
+    });
+    box.appendChild(wrap);
+  }
+  document.querySelectorAll('#fnMode button').forEach(function (b) {
+    b.onclick = function () {
+      fnMode = b.getAttribute('data-m');
+      document.querySelectorAll('#fnMode button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      if (fnData) loadFunnel();
+    };
+  });
   $('fnToggle').onclick = function () {
     if (!fnData) return;
     var on = !fnData.enabled;
